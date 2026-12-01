@@ -678,7 +678,7 @@ flowchart TB
 | Kafka (interne Docker) | 29092 | `kafka:29092` |
 | Kafka UI | 8090 | <http://localhost:8090> |
 | Schema Registry (Apicurio) | 8081 | <http://localhost:8081> (`GET /apis/ccompat/v7/subjects`) |
-| JupyterLab | 8888 | <http://localhost:8888> — token : `docker logs jupyterlab` |
+| JupyterLab | 8888 | <http://localhost:8888> — token : `kafka-lab` |
 | Portainer | 9443 / 8000 | <https://localhost:9443> — `setup_token` : `docker logs portainer 2>&1 \| grep -i setup_token` |
 | Python (dev) | — | `docker exec -it python bash` |
 

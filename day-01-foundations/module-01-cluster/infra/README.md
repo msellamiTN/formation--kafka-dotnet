@@ -63,7 +63,7 @@ Les trois stacks (`base`, `single-node`, `cluster`) incluent les services suivan
 | Service | Image | Port | Description |
 |---------|-------|------|-------------|
 | Python | `python:3.12` | - | Conteneur de dev Python (reste actif, usage via `docker exec -it python bash`). Scripts montés dans `./python` |
-| JupyterLab | `jupyter/base-notebook:latest` | 8888 | Notebooks Jupyter, fichiers persistés dans `./notebooks`. Le token d'accès s'affiche via `docker logs jupyterlab` |
+| JupyterLab | `jupyter/base-notebook:latest` | 8888 | Notebooks Jupyter, fichiers persistés dans `./notebooks`. Token d'accès fixe : `kafka-lab` (<http://localhost:8888/lab?token=kafka-lab>) |
 | Portainer | `portainer/portainer-ce:lts` | 9443 | Interface d'administration Docker (https://localhost:9443). `setup_token` via `docker logs portainer 2>&1 \| grep -i setup_token` |
 
 ## Avantages KRaft

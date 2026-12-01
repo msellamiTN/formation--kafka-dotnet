@@ -71,14 +71,14 @@ portainer          Up X minutes
 # Portainer — setup_token à coller dans l'écran d'init (premier démarrage)
 docker logs portainer 2>&1 | grep -i "setup_token"
 
-# JupyterLab — token pour http://localhost:8888
+# JupyterLab — token fixe kafka-lab (ou celui des logs si non défini)
 docker logs jupyterlab 2>&1 | grep -i token
 ```
 
 | Service | Accès |
 |---------|-------|
 | Portainer <https://localhost:9443> | `setup_token` des logs (ou créer l'admin à la 1re ouverture) |
-| JupyterLab <http://localhost:8888> | URL avec `?token=…` dans les logs |
+| JupyterLab <http://localhost:8888> | Token fixe : `kafka-lab` (<http://localhost:8888/lab?token=kafka-lab>) |
 
 ## Étape 5 — Choisir son premier lab
 

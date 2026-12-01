@@ -88,7 +88,7 @@ La stack inclut désormais trois services outils :
 | Service | Image | Accès |
 |---------|-------|-------|
 | `python` | `python:3.12` | `docker exec -it python bash` — conteneur de dev keep-alive |
-| `jupyterlab` | `jupyter/base-notebook:latest` | http://localhost:8888 (token dans `docker logs jupyterlab`) |
+| `jupyterlab` | `jupyter/base-notebook:latest` | http://localhost:8888 (token : `kafka-lab`) |
 | `portainer` | `portainer/portainer-ce:lts` | https://localhost:9443 |
 
 Tous sont sur le réseau **`bhf-kafka-network`**. Depuis un conteneur de ce réseau, le bootstrap server est **`kafka:29092`** (single-node/base) ou **`kafka1:29092,kafka2:29092,kafka3:29092`** (cluster). Depuis votre machine hôte : **`localhost:9092`**.
