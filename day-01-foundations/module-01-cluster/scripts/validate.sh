@@ -25,7 +25,11 @@ done
 # ============== Docker Mode Functions ==============
 
 compose_up() {
-  docker compose -f "$ROOT_DIR/infra/docker-compose.single-node.yml" up -d
+  # Skip if the stack is already up (started via scripts/up.sh with -p bhf-kafka)
+  if docker ps --format '{{.Names}}' | grep -q '^kafka$'; then
+    return 0
+  fi
+  docker compose -p bhf-kafka -f "$MODULE_DIR/infra/docker-compose.single-node.yml" up -d
 }
 
 wait_kafka_docker() {
@@ -189,7 +193,7 @@ main_docker() {
   docker ps --format '{{.Names}}' | grep -q '^kafka$'
   docker ps --format '{{.Names}}' | grep -q '^kafka-ui$'
 
-  curl -fsS http://localhost:8080 >/dev/null
+  curl -fsS http://localhost:8090 >/dev/null
 
   ensure_topic_docker bhf-demo 3
   assert_topic_partitions_docker bhf-demo 3

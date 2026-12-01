@@ -17,16 +17,35 @@ container_conflict() {
     fi
 }
 
+# Wait until a container is healthy (or running if it has no healthcheck)
+wait_ready() {
+    local name=$1
+    for i in $(seq 1 60); do
+        local st hl
+        st=$(docker inspect -f '{{.State.Status}}' "$name" 2>/dev/null || echo "missing")
+        hl=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$name" 2>/dev/null || echo "none")
+        if [ "$hl" = "healthy" ] || { [ "$hl" = "none" ] && [ "$st" = "running" ]; }; then
+            echo "  ✔ $name ready"
+            return 0
+        fi
+        sleep 5
+    done
+    echo "  ⚠ $name not ready after 5 min (check: docker logs $name)"
+    return 1
+}
+
 # Parse command line arguments
 MODE=${1:-single-node}
 
 if [ "$MODE" = "cluster" ]; then
     COMPOSE_FILE="$CLUSTER_FILE"
-    CONTAINERS="kafka1 kafka2 kafka3 kafka-ui"
+    CONTAINERS="kafka1 kafka2 kafka3 kafka-ui schema-registry python jupyterlab"
+    WAIT_FOR="kafka1 kafka2 kafka3 kafka-ui schema-registry jupyterlab"
     echo "Starting Kafka KRaft CLUSTER (3 nodes)..."
 elif [ "$MODE" = "single-node" ]; then
     COMPOSE_FILE="$SINGLE_NODE_FILE"
-    CONTAINERS="kafka kafka-ui"
+    CONTAINERS="kafka kafka-ui schema-registry python jupyterlab"
+    WAIT_FOR="kafka kafka-ui schema-registry jupyterlab"
     echo "Starting Kafka KRaft SINGLE NODE..."
 else
     echo "Usage: $0 [single-node|cluster]"
@@ -35,35 +54,42 @@ else
     exit 1
 fi
 
-# Check for conflicts before starting (Portainer excluded - persistent)
+# Check for conflicts before starting (Portainer excluded - persistent, shared with base stack)
 echo "Checking for existing containers..."
 for container in $CONTAINERS; do
     container_conflict "$container"
 done
 
+# Pre-create bind-mount dirs as the current user — otherwise Docker
+# creates them as root:root and JupyterLab can't write into work/
+mkdir -p "$ROOT_DIR/infra/python" "$ROOT_DIR/infra/notebooks"
+
+# Portainer data lives in an external volume so `down -v` doesn't wipe it
+docker volume create portainer_data >/dev/null
+
 # Start the selected mode
 docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" up -d
 
-# Wait for health
-echo "Waiting for services to be healthy..."
-timeout 300 bash -c "
-    until docker compose -p $PROJECT_NAME -f $COMPOSE_FILE ps --format json | jq -r '.State' | grep -q 'running' && \
-          docker compose -p $PROJECT_NAME -f $COMPOSE_FILE ps --format json | jq -r '.Health' | grep -q 'healthy'; do
-        echo 'Waiting for services...'; sleep 5; done
-"
+# Wait for the Kafka-side services (tools without healthcheck count as ready when running)
+echo "Waiting for services to be ready..."
+for c in $WAIT_FOR; do
+    wait_ready "$c" || true
+done
 
+echo ""
 echo "✅ Kafka KRaft $MODE is ready!"
-echo "Kafka UI: http://localhost:8080"
-echo "Portainer: http://localhost:9443"
-
+echo ""
+echo "URLs :"
+echo "  Kafka UI        : http://localhost:8090"
+echo "  Schema Registry : http://localhost:8081"
+echo "  JupyterLab      : http://localhost:8888/lab?token=kafka-lab"
+echo "  Portainer       : https://localhost:9443"
+echo ""
+echo "Broker endpoints :"
 if [ "$MODE" = "cluster" ]; then
-    echo ""
-    echo "Cluster endpoints:"
-    echo "  kafka1: localhost:9092"
-    echo "  kafka2: localhost:9093" 
-    echo "  kafka3: localhost:9094"
+    echo "  kafka1: localhost:9092   kafka2: localhost:9093   kafka3: localhost:9094"
+    echo "  (containers) kafka1:29092 kafka2:29093 kafka3:29094"
 else
-    echo ""
-    echo "Single node endpoint:"
-    echo "  kafka: localhost:9092"
+    echo "  host       : localhost:9092"
+    echo "  containers : kafka:29092"
 fi

@@ -11,11 +11,11 @@ MODE=${1:-single-node}
 
 if [ "$MODE" = "cluster" ]; then
     COMPOSE_FILE="$CLUSTER_FILE"
-    CONTAINERS="kafka1 kafka2 kafka3 kafka-ui"
+    CONTAINERS="kafka1 kafka2 kafka3 kafka-ui schema-registry python jupyterlab"
     echo "Stopping Kafka KRaft CLUSTER..."
 elif [ "$MODE" = "single-node" ]; then
     COMPOSE_FILE="$SINGLE_NODE_FILE"
-    CONTAINERS="kafka kafka-ui"
+    CONTAINERS="kafka kafka-ui schema-registry python jupyterlab"
     echo "Stopping Kafka KRaft SINGLE NODE..."
 else
     echo "Usage: $0 [single-node|cluster]"
@@ -25,7 +25,13 @@ else
 fi
 
 # Bring down the stack
-docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" down -v --remove-orphans
+docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" down --remove-orphans
+
+# Wipe Kafka data for a clean slate on next up — portainer_data survives
+# (named volume, keeps your admin account across up/down cycles)
+for v in $(docker volume ls -q --filter "name=${PROJECT_NAME}_kafka"); do
+    docker volume rm "$v" >/dev/null 2>&1 || true
+done
 
 # Defensive cleanup for fixed container names (Portainer excluded - persistent)
 for container in $CONTAINERS; do
