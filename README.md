@@ -175,8 +175,8 @@ Toutes exposent une documentation OpenAPI (Swagger UI : `/swagger` ou `/docs`).
 ### 1. Cloner le repository
 
 ```bash
-git clone <repo-url>
-cd formation-kafka-dotnet
+git clone https://github.com/msellamiTN/formation--kafka-dotnet.git
+cd formation--kafka-dotnet
 ```
 
 ### 2. Demarrer l'infrastructure Kafka

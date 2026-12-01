@@ -1,10 +1,17 @@
 # 🚀 Mise en route — Démarrage du cluster & premier lab
 
-> **Le point d'entrée unique de la formation.** Suivre ces 4 étapes une seule fois — ensuite chaque lab fonctionne de la même manière.
+> **Le point d'entrée unique de la formation.** Suivre ces étapes une seule fois — ensuite chaque lab fonctionne de la même manière.
 
 ---
 
-## Étape 0 — Prérequis machine
+## Étape 0 — Récupérer le code
+
+```bash
+git clone https://github.com/msellamiTN/formation--kafka-dotnet.git
+cd formation--kafka-dotnet
+```
+
+## Étape 1 — Prérequis machine
 
 | Outil | Vérification | Minimum |
 |-------|--------------|---------|
@@ -13,7 +20,7 @@
 | *(piste ☕)* JDK + Maven | `java -version && mvn -version` | 17+ |
 | *(piste 🐍)* Python | `python --version` | 3.12+ |
 
-## Étape 1 — Lancer la stack Kafka
+## Étape 2 — Lancer la stack Kafka
 
 ```bash
 cd day-01-foundations/module-01-cluster/infra
@@ -27,7 +34,7 @@ docker compose -f docker-compose.single-node.yml up -d
     | `docker-compose.cluster.yml` | Module 01 uniquement — cluster 3 brokers (réplication, ISR) |
     | `docker-compose.base.yml` | Base commune — outils seuls |
 
-## Étape 2 — Vérifier que tout est `healthy`
+## Étape 3 — Vérifier que tout est `healthy`
 
 ```bash
 docker ps --format "table {{.Names}}\t{{.Status}}"
@@ -44,7 +51,7 @@ python             Up X minutes
 portainer          Up X minutes
 ```
 
-## Étape 3 — Les URLs de la plateforme
+## Étape 4 — Les URLs de la plateforme
 
 | Service | URL | Usage |
 |---------|-----|-------|
@@ -58,7 +65,7 @@ portainer          Up X minutes
 !!! warning "Conflit de port"
     Le port **8080** est réservé aux **APIs des labs** (uvicorn/dotnet/java). Kafka UI a été déplacé sur **:8090** pour éviter la collision.
 
-## Étape 4 — Choisir son premier lab
+## Étape 5 — Choisir son premier lab
 
 → **[Parcours des labs](LABS.md)** : commencer par **LAB 1.2a — Producer basique**, dans la piste de son choix (🟣 .NET · ☕ Java · 🐍 Python).
 
