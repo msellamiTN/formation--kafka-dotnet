@@ -131,7 +131,7 @@ services:
       - bhf-kafka-network
 
   jupyterlab:
-    image: jupyter/base-notebook:python-3.12
+    image: jupyter/base-notebook:latest
     hostname: jupyterlab
     container_name: jupyterlab
     ports:
