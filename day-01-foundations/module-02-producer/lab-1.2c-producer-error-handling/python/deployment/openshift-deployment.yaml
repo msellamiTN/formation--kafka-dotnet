@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ebanking-resilient-producer-python
+  labels:
+    app: ebanking-resilient-producer-python
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ebanking-resilient-producer-python
+  template:
+    metadata:
+      labels:
+        app: ebanking-resilient-producer-python
+    spec:
+      containers:
+        - name: api
+          image: ebanking-resilient-producer-python:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: PORT
+              value: "8080"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-svc:9092"
+            - name: KAFKA_TOPIC
+              value: "banking.transactions"
+            - name: KAFKA_DLQ_TOPIC
+              value: "banking.transactions.dlq"
+          readinessProbe:
+            httpGet:
+              path: /api/transactions/health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/transactions/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ebanking-resilient-producer-python
+  labels:
+    app: ebanking-resilient-producer-python
+spec:
+  selector:
+    app: ebanking-resilient-producer-python
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ebanking-resilient-producer-python
+spec:
+  to:
+    kind: Service
+    name: ebanking-resilient-producer-python
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

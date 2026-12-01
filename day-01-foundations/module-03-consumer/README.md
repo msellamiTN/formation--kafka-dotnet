@@ -109,6 +109,7 @@ Ce module contient 3 labs progressifs qui consomment les messages produits dans 
 
 📁 [`lab-1.3a-consumer-basic/`](./lab-1.3a-consumer-basic/)
 
+🐍 **Python (FastAPI)** : `lab-1.3a-consumer-basic/python/`
 **Ce que vous allez apprendre** :
 
 - Configuration d'un Consumer avec `ConsumerConfig`
@@ -129,6 +130,7 @@ Ce module contient 3 labs progressifs qui consomment les messages produits dans 
 
 📁 [`lab-1.3b-consumer-group/`](./lab-1.3b-consumer-group/)
 
+🐍 **Python (FastAPI)** : `lab-1.3b-consumer-group/python/`
 **Ce que vous allez apprendre** :
 
 - Consumer Groups et partitionnement automatique
@@ -149,6 +151,7 @@ Ce module contient 3 labs progressifs qui consomment les messages produits dans 
 
 📁 [`lab-1.3c-consumer-manual-commit/`](./lab-1.3c-consumer-manual-commit/)
 
+🐍 **Python (FastAPI)** : `lab-1.3c-consumer-manual-commit/python/`
 **Ce que vous allez apprendre** :
 
 - Manual commit (`Commit()` et `StoreOffset()`)

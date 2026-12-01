@@ -4,15 +4,16 @@
 
 ---
 
-## 🔀 Double Piste — Java & .NET
+## 🔀 Multi-Piste — Java, .NET & Python
 
-Ce module contient **3 labs** couvrant le stream processing avec deux approches :
+Ce module contient **4 labs** couvrant le stream processing avec plusieurs approches :
 
 | Lab | Piste | Technologie | Déploiement | README |
 | --- | ----- | ----------- | ----------- | ------ |
 | **3.1a** | Java | Kafka Streams (Spring Boot) | OpenShift S2I | [java/README.md](java/README.md) |
 | **3.1a** | .NET | Confluent.Kafka + BackgroundService | OpenShift S2I | [dotnet/M05StreamsApi/README.md](dotnet/M05StreamsApi/README.md) |
 | **3.1b** | .NET | ksqlDB + C# REST Client | OpenShift + ksqlDB | [dotnet/BankingKsqlDBLab/README.md](dotnet/BankingKsqlDBLab/README.md) |
+| **3.1b** | Python | ksqlDB REST + FastAPI + confluent-kafka | Docker/OpenShift | [python/README.md](python/README.md) |
 
 ### Applications déployées sur OpenShift
 
@@ -21,6 +22,7 @@ Ce module contient **3 labs** couvrant le stream processing avec deux approches 
 | `ebanking-streams-java` | Java | `ebanking-streams-java-secure` | 8080 |
 | `ebanking-streams-dotnet` | .NET | `ebanking-streams-dotnet-secure` | 8080 |
 | `banking-ksqldb-lab` | .NET | `banking-ksqldb-lab-secure` | 8080 |
+| `banking-ksqldb-python` | Python | `banking-ksqldb-python-secure` | 8080 |
 
 ### Déploiement rapide — OpenShift Sandbox
 

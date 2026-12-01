@@ -2,6 +2,9 @@
 
 ## ⏱️ Durée estimée : 60 minutes
 
+> 🐍 **Version Python disponible** : ce lab existe aussi en **Python/FastAPI + confluent-kafka** (même surface API, mêmes concepts Kafka) → voir [`python/README.md`](python/README.md). Guide d'installation complet : [`docs/PYTHON-TRACK.md`](../../../docs/PYTHON-TRACK.md).
+
+
 ## 🏦 Contexte E-Banking
 
 Dans un système bancaire en production, les erreurs sont **inévitables** : pannes réseau, brokers surchargés, timeouts. Une transaction de 10 000€ qui échoue silencieusement peut entraîner une **perte financière**, un **litige client**, ou une **non-conformité réglementaire**. Ce lab implémente les patterns de résilience utilisés dans les vraies banques.

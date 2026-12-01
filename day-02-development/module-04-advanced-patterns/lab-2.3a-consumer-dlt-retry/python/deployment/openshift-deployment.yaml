@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dlt-retry-consumer-python
+  labels:
+    app: dlt-retry-consumer-python
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dlt-retry-consumer-python
+  template:
+    metadata:
+      labels:
+        app: dlt-retry-consumer-python
+    spec:
+      containers:
+        - name: api
+          image: dlt-retry-consumer-python:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: PORT
+              value: "8080"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-svc:9092"
+            - name: KAFKA_TOPIC
+              value: "banking.transactions"
+            - name: KAFKA_GROUP_ID
+              value: "dlt-retry-consumer-group"
+            - name: KAFKA_DLT_TOPIC
+              value: "banking.transactions.dlq"
+            - name: MAX_RETRIES
+              value: "3"
+            - name: RETRY_BACKOFF_MS
+              value: "1000"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dlt-retry-consumer-python
+  labels:
+    app: dlt-retry-consumer-python
+spec:
+  selector:
+    app: dlt-retry-consumer-python
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: dlt-retry-consumer-python
+spec:
+  to:
+    kind: Service
+    name: dlt-retry-consumer-python
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

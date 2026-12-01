@@ -175,7 +175,7 @@ if (-not $SkipTests) {
     # Test 3: POST sale event
     Write-Host ""
     Write-Host "── Test 3/$Total : POST sale event ──" -ForegroundColor Cyan
-    $SaleBody = '{"productId":"PROD-001","quantity":2,"unitPrice":125.00}'
+    $SaleBody = "{""productId"":""PROD-001"",""quantity"":2,""unitPrice"":125.00}"
     try {
         $SaleResponse = Invoke-RestMethod -Uri "https://$RouteUrl/api/v1/sales" -Method POST -Body $SaleBody -ContentType "application/json" -SkipCertificateCheck -ErrorAction Stop
         if ($SaleResponse.status -eq "ACCEPTED") {
@@ -206,13 +206,14 @@ if (-not $SkipTests) {
     # Test 5: POST transaction (banking)
     Write-Host ""
     Write-Host "── Test 5/$Total : POST transaction ──" -ForegroundColor Cyan
-    $TxBody = '{"customerId":"CUST-001","amount":1500.00,"type":"TRANSFER","fromAccount":"FR7630001000111","toAccount":"FR7630001000222"}'
+    $TxBody = "{""customerId"":""CUST-001"",""amount"":1500.00,""type"":""TRANSFER"",""fromAccount"":""FR7630001000111"",""toAccount"":""FR7630001000222""}"
     try {
         $TxResponse = Invoke-RestMethod -Uri "https://$RouteUrl/api/v1/transactions" -Method POST -Body $TxBody -ContentType "application/json" -SkipCertificateCheck -ErrorAction Stop
         if ($TxResponse.status -eq "ACCEPTED") {
-            Write-Host "✅ Transaction accepted (customerId: $($TxResponse.customerId))" -ForegroundColor Green
+            Write-Host "Transaction accepted (customerId: $($TxResponse.customerId))" -ForegroundColor Green
             $Passed++
         } else {
+            Write-Host "Transaction unexpected status" -ForegroundColor Red
             Write-Host "❌ Transaction unexpected status" -ForegroundColor Red
             $Failed++
         }
@@ -252,4 +253,4 @@ if (-not $SkipTests) {
 }
 
 Write-Host ""
-Write-Host "✨ Lab 3.1a (.NET) deployment completed!" -ForegroundColor Green
+echo "Lab 3.1a (.NET) deployment completed."

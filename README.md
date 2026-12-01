@@ -1,6 +1,8 @@
-# Formation Apache Kafka avec .NET
+# Formation Apache Kafka — .NET / Java / Python
 
-> **Programme complet** : 3 jours | **Stack** : .NET 8, Confluent.Kafka, Docker, OpenShift | **Scénario** : E-Banking
+> **Programme complet** : 3 jours | **Stack** : .NET 8 (`Confluent.Kafka`), Java 17 (`spring-kafka`), Python 3.12 (`confluent-kafka` + FastAPI), Docker, OpenShift | **Scénario** : E-Banking
+>
+> Chaque lab applicatif propose trois implémentations équivalentes : `dotnet/` (ou projet .NET à la racine du lab), `java/` et `python/` — mêmes endpoints REST, même configuration Kafka, mêmes concepts.
 
 ---
 
@@ -70,10 +72,22 @@ flowchart LR
 
 ## 📋 Prérequis
 
-- **.NET 8 SDK**
+- **.NET 8 SDK** et/ou **JDK 17 + Maven** et/ou **Python 3.12+**
 - **Docker Desktop 4.x+** (ou accès OpenShift Sandbox)
-- **IDE** : Visual Studio 2022 / VS Code / Rider
-- **Confluent.Kafka** NuGet package (2.3.0+)
+- **IDE** : Visual Studio 2022 / VS Code / Rider / PyCharm
+- Packages : `Confluent.Kafka` (NuGet 2.3.0+), `spring-kafka` (Maven), `confluent-kafka` + `fastapi` (pip)
+
+### Environnements par lab
+
+Chaque lab applicatif contient les implémentations sous forme de sous-dossiers :
+
+| Dossier | Stack | Démarrage local |
+|---------|-------|-----------------|
+| `EBanking*` / `dotnet/` | ASP.NET Core 8 | `dotnet run` |
+| `java/` | Spring Boot 3 + spring-kafka | `mvn spring-boot:run` |
+| `python/` | FastAPI + confluent-kafka (librdkafka) | `pip install -r requirements.txt && uvicorn app.main:app --port 8080` |
+
+Toutes exposent une documentation OpenAPI (Swagger UI : `/swagger` ou `/docs`).
 
 ---
 
@@ -212,13 +226,13 @@ formation-kafka-dotnet/
 ├── day-01-foundations/           # Jour 1 : Fondamentaux
 │   ├── module-01-cluster/       # M01 : Architecture & Setup
 │   ├── module-02-producer/      # M02 : Producer API
-│   │   ├── lab-1.2a-producer-basic/
-│   │   ├── lab-1.2b-producer-keyed/
-│   │   └── lab-1.2c-producer-error-handling/
+│   │   ├── lab-1.2a-producer-basic/   # dotnet/ + java/ + python/
+│   │   ├── lab-1.2b-producer-keyed/   # dotnet/ + java/ + python/
+│   │   └── lab-1.2c-producer-error-handling/  # dotnet/ + java/ + python/
 │   ├── module-03-consumer/      # M03 : Consumer API
-│   │   ├── lab-1.3a-consumer-basic/
-│   │   ├── lab-1.3b-consumer-group/
-│   │   └── lab-1.3c-consumer-manual-commit/
+│   │   ├── lab-1.3a-consumer-basic/        # dotnet/ + java/ + python/
+│   │   ├── lab-1.3b-consumer-group/        # dotnet/ + java/ + python/
+│   │   └── lab-1.3c-consumer-manual-commit/  # dotnet/ + java/ + python/
 │   └── scripts/                 # Scripts de deploiement automatise
 │       ├── bash/
 │       └── powershell/
@@ -243,6 +257,9 @@ formation-kafka-dotnet/
 | ------- | --- | ----------- |
 | Kafka | `localhost:9092` | Bootstrap servers |
 | Kafka UI | <http://localhost:8080> | Interface web de gestion |
+| JupyterLab | <http://localhost:8888> | Notebooks Python (token dans `docker logs jupyterlab`) |
+| Portainer | <https://localhost:9443> | Administration des containers |
+| Python (dev) | — | Conteneur `python` pour exécuter les scripts (`docker exec -it python bash`) |
 | Producer API | <https://localhost:5001/swagger> | Lab 1.2a |
 | Keyed Producer API | <https://localhost:5011/swagger> | Lab 1.2b |
 | Resilient Producer API | <https://localhost:5021/swagger> | Lab 1.2c |

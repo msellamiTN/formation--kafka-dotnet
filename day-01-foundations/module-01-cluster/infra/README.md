@@ -12,6 +12,8 @@ Ce répertoire contient deux modes de déploiement KRaft (Kafka Raft) utilisant 
   - Kafka externe : 9092
   - Kafka interne Docker : 29092
   - Kafka UI : 8080
+  - JupyterLab : 8888
+  - Portainer : 9443 (HTTPS), 8000 (Edge Agents)
 - **Démarrage** : `./scripts/up.sh` ou `./scripts/up.sh single-node`
 - **Arrêt** : `./scripts/down.sh` ou `./scripts/down.sh single-node`
 
@@ -26,6 +28,8 @@ Ce répertoire contient deux modes de déploiement KRaft (Kafka Raft) utilisant 
   - kafka2 : 9093 (externe), 29094 (interne)
   - kafka3 : 9094 (externe), 29096 (interne)
   - Kafka UI : 8080
+  - JupyterLab : 8888
+  - Portainer : 9443 (HTTPS), 8000 (Edge Agents)
 - **Démarrage** : `./scripts/up.sh cluster`
 - **Arrêt** : `./scripts/down.sh cluster`
 
@@ -51,6 +55,16 @@ Les deux modes utilisent KRaft avec :
 - **KAFKA_PROCESS_ROLES** : `broker,controller` (chaque nœud est broker et contrôleur)
 - **KAFKA_CONTROLLER_QUORUM_VOTERS** : Liste des contrôleurs pour le quorum
 - **Healthcheck** : Vérification TCP sur le port 9092 avec `nc -z`
+
+## Services Outils
+
+Les trois stacks (`base`, `single-node`, `cluster`) incluent les services suivants :
+
+| Service | Image | Port | Description |
+|---------|-------|------|-------------|
+| Python | `python:3.12` | - | Conteneur de dev Python (reste actif, usage via `docker exec -it python bash`). Scripts montés dans `./python` |
+| JupyterLab | `jupyter/base-notebook:python-3.12` | 8888 | Notebooks Jupyter, fichiers persistés dans `./notebooks`. Le token d'accès s'affiche via `docker logs jupyterlab` |
+| Portainer | `portainer/portainer-ce:lts` | 9443 | Interface d'administration Docker (https://localhost:9443) |
 
 ## Avantages KRaft
 

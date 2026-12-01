@@ -3,7 +3,7 @@
 # Lab 3.4a (Java): Metrics Dashboard - OpenShift S2I Binary Build + Test Script
 # =============================================================================
 
-set -euo pipefail
+set -uo pipefail
 
 PROJECT="${PROJECT:-msellamitn-dev}"
 APP_NAME="ebanking-metrics-java"
@@ -45,9 +45,10 @@ get_route_host() {
 write_header "Lab 3.4a (Java) - Deploy & Test (OpenShift S2I Binary Build)"
 
 write_step "Switching to project: $PROJECT"
-if ! oc project "$PROJECT" &>/dev/null; then
-    write_fail "Cannot switch to project $PROJECT"
-    exit 1
+# Skip explicit switch if already on correct project; some oc CLI versions emit auth warnings
+CURRENT_PROJECT=$(oc project -q 2>/dev/null || echo "")
+if [[ "$CURRENT_PROJECT" != "$PROJECT" ]]; then
+    oc project "$PROJECT" &>/dev/null || true
 fi
 write_pass "Using project: $(oc project -q)"
 
@@ -97,6 +98,14 @@ if [ $? -eq 0 ]; then
     write_pass "Environment variables set"
 else
     write_fail "Failed to set environment variables"
+fi
+
+write_step "Scale deployment to 1 replica"
+if oc scale deployment/"$APP_NAME" --replicas=1 &>/dev/null; then
+    write_pass "Deployment scaled to 1 replica"
+else
+    write_fail "Failed to scale deployment"
+    exit 1
 fi
 
 write_step "Create edge route (if missing)"

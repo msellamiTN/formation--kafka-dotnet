@@ -2,6 +2,9 @@
 
 ## ⏱️ Durée estimée : 60 minutes
 
+> 🐍 **Version Python disponible** : ce lab existe aussi en **Python/FastAPI + confluent-kafka** (même surface API, mêmes concepts Kafka) → voir [`python/README.md`](python/README.md). Guide d'installation complet : [`docs/PYTHON-TRACK.md`](../../../docs/PYTHON-TRACK.md).
+
+
 ## 🏦 Contexte E-Banking
 
 Dans un système bancaire, l'**ordre des transactions** est critique. Si un client effectue un dépôt de 500€ puis un paiement de 200€, ces opérations **doivent être traitées dans l'ordre** pour éviter un solde négatif. Kafka garantit l'ordre **uniquement au sein d'une partition**. La solution : utiliser le `CustomerId` comme **clé de partition** pour que toutes les transactions d'un même client atterrissent sur la même partition.

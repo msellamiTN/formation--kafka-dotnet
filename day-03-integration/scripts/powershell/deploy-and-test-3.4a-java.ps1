@@ -93,6 +93,10 @@ Write-Step "Set environment variables"
 oc set env deployment/$AppName SERVER_PORT=8080 KAFKA_BOOTSTRAP_SERVERS=kafka-svc:9092 2>$null | Out-Null
 if ($LASTEXITCODE -eq 0) { Write-Pass "Environment variables set" }
 
+Write-Step "Scale deployment to 1 replica"
+oc scale deployment/$AppName --replicas=1 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) { Write-Pass "Deployment scaled to 1 replica" } else { Write-Fail "Failed to scale deployment"; exit 1 }
+
 Write-Step "Create edge route (if missing)"
 $null = oc get route $RouteName 2>$null
 if ($LASTEXITCODE -ne 0) {

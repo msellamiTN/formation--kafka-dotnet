@@ -44,6 +44,8 @@ Ce module contient 3 labs progressifs :
  
 **Java (Spring Boot)** : `lab-1.2a-producer-basic/java/`
 
+
+**Python (FastAPI)** : `lab-1.2a-producer-basic/python/`
 **Ce que vous allez apprendre** :
 - Configuration minimale d'un Producer
 - Envoi de messages avec `ProduceAsync()`
@@ -61,6 +63,8 @@ Ce module contient 3 labs progressifs :
  
 **Java (Spring Boot)** : `lab-1.2b-producer-keyed/java/`
 
+
+**Python (FastAPI)** : `lab-1.2b-producer-keyed/python/`
 **Ce que vous allez apprendre** :
 - Différence entre messages avec et sans clé
 - Partitionnement hash-based (Murmur2)
@@ -78,6 +82,8 @@ Ce module contient 3 labs progressifs :
  
 **Java (Spring Boot)** : `lab-1.2c-producer-error-handling/java/`
 
+
+**Python (FastAPI)** : `lab-1.2c-producer-error-handling/python/`
 **Ce que vous allez apprendre** :
 - Classification des erreurs (retriable vs permanent)
 - Pattern Dead Letter Queue (DLQ)

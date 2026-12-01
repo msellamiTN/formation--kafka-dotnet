@@ -2,6 +2,9 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🐍 **Version Python disponible** : ce lab existe aussi en **Python/FastAPI + confluent-kafka** (même surface API, mêmes concepts Kafka) → voir [`python/README.md`](python/README.md). Guide d'installation complet : [`docs/PYTHON-TRACK.md`](../../../docs/PYTHON-TRACK.md).
+
+
 ## 🏦 Contexte E-Banking
 
 Dans une banque, chaque transaction publiée par l'API Producer (Module 02) doit être **analysée en temps réel** par un service de détection de fraude. Ce service consomme les messages du topic `banking.transactions`, évalue un **score de risque** pour chaque transaction, et déclenche des alertes si le risque est élevé.

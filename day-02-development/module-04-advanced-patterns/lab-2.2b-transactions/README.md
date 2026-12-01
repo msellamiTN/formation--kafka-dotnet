@@ -2,6 +2,9 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🐍 **Version Python disponible** : ce lab existe aussi en **Python/FastAPI + confluent-kafka** (même surface API, mêmes concepts Kafka) → voir [`python/README.md`](python/README.md). Guide d'installation complet : [`docs/PYTHON-TRACK.md`](../../../docs/PYTHON-TRACK.md).
+
+
 ## 🏦 Contexte E-Banking
 
 Pour les transactions financières critiques (virements, paiements), **aucune perte et aucun duplicata** sont acceptables. Le Lab 2.2a a introduit l'idempotence qui élimine les duplicatas, mais ne garantit pas l'atomicité entre lire-traiter-écrire. Les **transactions Kafka** offrent la garantie **exactly-once semantics (EOS)** : un ensemble d'opérations est traité comme une seule unité atomique.

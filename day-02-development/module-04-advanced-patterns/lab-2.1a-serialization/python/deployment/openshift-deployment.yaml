@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ebanking-serialization-python
+  labels:
+    app: ebanking-serialization-python
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ebanking-serialization-python
+  template:
+    metadata:
+      labels:
+        app: ebanking-serialization-python
+    spec:
+      containers:
+        - name: api
+          image: ebanking-serialization-python:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: PORT
+              value: "8080"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-svc:9092"
+            - name: KAFKA_TOPIC
+              value: "banking.transactions"
+            - name: SCHEMA_REGISTRY_URL
+              value: "http://schema-registry-svc:8081"
+          readinessProbe:
+            httpGet:
+              path: /api/schemaregistry/health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/schemaregistry/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ebanking-serialization-python
+  labels:
+    app: ebanking-serialization-python
+spec:
+  selector:
+    app: ebanking-serialization-python
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: ebanking-serialization-python
+spec:
+  to:
+    kind: Service
+    name: ebanking-serialization-python
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

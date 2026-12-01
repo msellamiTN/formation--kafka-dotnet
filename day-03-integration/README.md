@@ -384,6 +384,16 @@ salesStream
     .aggregate(/* ... */);
 ```
 
+#### 🐍 Piste Python
+> **[lab-3.1b — ksqlDB Stream Processing (Python)](./module-05-kafka-streams-ksqldb/python/README.md)**
+
+**Objectifs du lab** :
+
+1. Administrer ksqlDB via l'API REST `/ksql` (streams, tables, drop/create)
+2. Exécuter des push queries (`/query`) et parser le flux de lignes
+3. Produire des transactions aléatoires et observer le pipeline `transactions` → `verified_transactions` → `fraud_alerts`
+4. Requêter les tables `account_balances` / `hourly_stats` (pull queries)
+
 ---
 
 ## 🔌 Bloc 3.2 — Kafka Connect (45 min)
@@ -567,6 +577,15 @@ Map<TopicPartition, OffsetAndMetadata> offsets =
     adminClient.listConsumerGroupOffsets(groupId)
         .partitionsToOffsetAndMetadata().get();
 ```
+
+#### 🐍 Piste Python
+> **[module-08 — Consumer DLT instrumenté (Python)](./module-08-observability/python/README.md)**
+
+**Objectifs du lab** :
+
+1. Instrumenter un consumer Kafka avec **OpenTelemetry** (spans `process_message` / `send_to_dlt`)
+2. Exposer des métriques **Prometheus** sur `/metrics` (counters messages, erreurs, DLT)
+3. Reproduire le consumer DLT-retry du lab 2.3a de bout en bout en Python
 
 ---
 

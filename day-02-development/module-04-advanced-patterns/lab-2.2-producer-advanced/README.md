@@ -2,6 +2,9 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🐍 **Version Python disponible** : ce lab existe aussi en **Python/FastAPI + confluent-kafka** (même surface API, mêmes concepts Kafka) → voir [`python/README.md`](python/README.md). Guide d'installation complet : [`docs/PYTHON-TRACK.md`](../../../docs/PYTHON-TRACK.md).
+
+
 ## 🏦 Contexte E-Banking
 
 Dans une banque moderne, les transactions financières doivent être **exactement une fois** - aucune duplication, aucune perte. Le Day 01 utilisait des producers basiques avec `Acks = Acks.Leader` et `EnableIdempotence = false`, mais en production cela pose des problèmes critiques :

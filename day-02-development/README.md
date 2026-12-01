@@ -128,6 +128,9 @@ using var producer = new ProducerBuilder<string, Transaction>(producerConfig)
 #### 📂 Piste Java
 > **[lab-2.1a — Serialization (Java)](./module-04-advanced-patterns/lab-2.1a-serialization/java/README.md)**
 
+#### 🐍 Piste Python
+> **[lab-2.1a — Serialization (Python)](./module-04-advanced-patterns/lab-2.1a-serialization/python/README.md)**
+
 **Objectifs du lab** :
 
 1. Implémenter des `Serializer<T>` et `Deserializer<T>` personnalisés
@@ -235,6 +238,9 @@ var config = new ProducerConfig
 #### 📂 Piste Java
 > **[lab-2.2a — Producer Idempotent (Java)](./module-04-advanced-patterns/lab-2.2-producer-advanced/java/README.md)**
 
+#### 🐍 Piste Python
+> **[lab-2.2a — Producer Idempotent (Python)](./module-04-advanced-patterns/lab-2.2-producer-advanced/python/README.md)**
+
 **Objectifs du lab** :
 
 1. Configurer `enable.idempotence=true` et observer le Producer ID
@@ -282,6 +288,9 @@ using var producer = new ProducerBuilder<string, Transaction>(config)
 
 #### 📂 Piste Java
 > **[lab-2.2b — Kafka Transactions (Java)](./module-04-advanced-patterns/lab-2.2b-transactions/java/README.md)**
+
+#### 🐍 Piste Python
+> **[lab-2.2b — Kafka Transactions (Python)](./module-04-advanced-patterns/lab-2.2b-transactions/python/README.md)**
 
 **Objectifs du lab** :
 
@@ -381,6 +390,9 @@ await Task.Delay(delay);
 
 #### 📂 Piste Java
 > **[lab-2.3a — Consumer DLT & Retry (Java)](./module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/java/README.md)**
+
+#### 🐍 Piste Python
+> **[lab-2.3a — Consumer DLT & Retry (Python)](./module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/python/README.md)**
 
 **Objectifs du lab** :
 

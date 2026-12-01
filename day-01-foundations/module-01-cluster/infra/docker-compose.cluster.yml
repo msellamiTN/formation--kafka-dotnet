@@ -119,10 +119,52 @@ services:
       timeout: 10s
       retries: 10
 
+  python:
+    image: python:3.12
+    hostname: python
+    container_name: python
+    working_dir: /app
+    volumes:
+      - ./python:/app
+    command: ["tail", "-f", "/dev/null"]
+    networks:
+      - bhf-kafka-network
+
+  jupyterlab:
+    image: jupyter/base-notebook:python-3.12
+    hostname: jupyterlab
+    container_name: jupyterlab
+    ports:
+      - "8888:8888"
+    environment:
+      JUPYTER_ENABLE_LAB: "yes"
+    volumes:
+      - ./notebooks:/home/jovyan/work
+    networks:
+      - bhf-kafka-network
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8888"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  portainer:
+    container_name: portainer
+    image: portainer/portainer-ce:lts
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    ports:
+      - 9443:9443
+      - 8000:8000  # Remove if you do not intend to use Edge Agents
+
 volumes:
   kafka1-data:
   kafka2-data:
   kafka3-data:
+  portainer_data:
+    name: portainer_data
 
 networks:
   bhf-kafka-network:

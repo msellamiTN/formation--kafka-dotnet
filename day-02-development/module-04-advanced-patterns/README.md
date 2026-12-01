@@ -41,6 +41,7 @@ Ce module contient 3 labs progressifs :
 
 📁 [`lab-2.1a-serialization/`](./lab-2.1a-serialization/)
 
+🐍 **Python (FastAPI)** : `lab-2.1a-serialization/python/`
 **Ce que vous allez apprendre** :
 - `ISerializer<T>` et `IDeserializer<T>` Confluent.Kafka
 - Validation de schéma côté producer avant envoi
@@ -56,6 +57,7 @@ Ce module contient 3 labs progressifs :
 
 📁 [`lab-2.2-producer-advanced/`](./lab-2.2-producer-advanced/)
 
+🐍 **Python (FastAPI)** : `lab-2.2-producer-advanced/python/`
 **Ce que vous allez apprendre** :
 - `EnableIdempotence = true` et ses implications
 - PID (Producer ID) et sequence numbers
@@ -71,6 +73,7 @@ Ce module contient 3 labs progressifs :
 
 📁 [`lab-2.3a-consumer-dlt-retry/`](./lab-2.3a-consumer-dlt-retry/)
 
+🐍 **Python (FastAPI)** : `lab-2.3a-consumer-dlt-retry/python/`
 **Ce que vous allez apprendre** :
 - `EnableAutoOffsetStore = false` + `StoreOffset()` + `Commit()`
 - Dead Letter Topic (DLT) avec 7 headers de traçabilité

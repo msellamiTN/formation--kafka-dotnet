@@ -4,6 +4,8 @@
 |-------|--------|-----------|
 | 2 heures | Intermédiaire | Modules 01-07 complétés |
 
+> 🐍 **Version Python disponible** : consumer DLT-retry instrumenté (OpenTelemetry + Prometheus) en **FastAPI + confluent-kafka** → voir [`python/README.md`](python/README.md).
+
 ## 🎯 Objectifs d'apprentissage
 
 À la fin de ce module, vous serez capable de :
