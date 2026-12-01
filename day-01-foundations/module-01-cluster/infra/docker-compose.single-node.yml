@@ -75,6 +75,8 @@ services:
     environment:
       JUPYTER_ENABLE_LAB: "yes"
       JUPYTER_TOKEN: "kafka-lab"
+      CHOWN_HOME: "yes"
+      CHOWN_HOME_OPTS: "-R"
     volumes:
       - ./notebooks:/home/jovyan/work
     networks:
