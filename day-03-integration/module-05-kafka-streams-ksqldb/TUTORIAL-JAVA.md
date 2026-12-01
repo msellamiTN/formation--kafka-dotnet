@@ -1105,7 +1105,7 @@ docker exec -it kafka kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 \
   --from-beginning
 
-# Consulter Kafka UI : http://localhost:8080
+# Consulter Kafka UI : http://localhost:8090
 ```
 
 ### 12.8 Arrêter les services

@@ -44,7 +44,7 @@ services:
       kafka:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - "8090:8080"   # host :8090 — :8080 is reserved for lab APIs
     environment:
       KAFKA_CLUSTERS_0_NAME: BHF-Training
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
@@ -55,6 +55,20 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
+
+  schema-registry:
+    image: quay.io/apicurio/apicurio-registry-mem:2.5.11.Final
+    hostname: schema-registry
+    container_name: schema-registry
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    environment:
+      QUARKUS_HTTP_PORT: "8081"
+    networks:
+      - bhf-kafka-network
 
   python:
     image: python:3.12

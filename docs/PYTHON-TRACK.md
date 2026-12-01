@@ -229,7 +229,7 @@ p.produce("test", key="k1", value="hello")
 p.flush()
 ```
 
-- Token d'accès : `docker logs jupyterlab 2>&1 | grep token`
+- Token d'accès : `kafka-lab` (fixe dans le compose ; `docker logs jupyterlab` sinon)
 - Notebooks persistés dans `day-01-foundations/module-01-cluster/infra/notebooks/`
 
 **Portainer** (https://localhost:9443) — gestion visuelle des conteneurs (logs, stats, restart, shell in-container). Acceptez le certificat auto-signé au premier accès.

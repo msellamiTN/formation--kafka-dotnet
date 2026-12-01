@@ -969,6 +969,6 @@ curl -k -s "https://$URL/api/transactions/metrics"
 
 ## ➡️ Suite
 
-👉 **[Bloc 2.3 — Consumer Patterns Avancés](../lab-2.3a-consumer-patterns/README.md)**
+👉 **[Bloc 2.3 — Consumer Patterns Avancés](../lab-2.3a-consumer-dlt-retry/)**
 
 Dans le prochain lab, vous explorerez les patterns avancés de consommation : batch processing, backpressure, et monitoring.

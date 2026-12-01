@@ -325,7 +325,7 @@ curl http://localhost:8080/api/v1/stores/sales-per-minute-store/all
 
 ### 5.1 Utiliser Kafka UI (Recommandé)
 
-**Accès** : http://localhost:8080 (si exécutant Docker Kafka)
+**Accès** : http://localhost:8090 (stack Docker)
 
 #### Vérifier les Topics d'Entrée
 1. Naviguer vers **Topics**
@@ -573,7 +573,7 @@ curl http://localhost:8080/api/v1/stores/sales-by-product-store/PROD-001
 
 ### Utiliser Kafka UI
 
-**Docker** : <http://localhost:8080>
+**Docker** : <http://localhost:8090>
 
 1. Aller à **Topics** → **sales-events**
 2. Cliquer sur **Messages**

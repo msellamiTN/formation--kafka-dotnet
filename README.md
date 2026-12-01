@@ -153,7 +153,7 @@ Toutes exposent une documentation OpenAPI (Swagger UI : `/swagger` ou `/docs`).
 
 | Module | Titre | Stack | Description |
 | ------ | ----- | ----- | ----------- |
-| [**M05**](./day-03-integration/module-05-kafka-streams/README.md) | Kafka Streams | Java | KStream, KTable, aggregations, windowing, jointures |
+| [**M05**](./day-03-integration/module-05-kafka-streams-ksqldb/README.md) | Kafka Streams | Java | KStream, KTable, aggregations, windowing, jointures |
 | [**M06**](./day-03-integration/module-06-kafka-connect/README.md) | Kafka Connect | Connect API | Source & Sink connectors, REST API management, SQL Server CDC |
 | [**M07**](./day-03-integration/module-07-testing/README.md) | Testing Kafka | .NET / Java | Unit tests (MockProducer/MockConsumer), integration tests (Testcontainers) |
 | [**M08**](./day-03-integration/module-08-observability/README.md) | Observabilite | Prometheus/Grafana | Metriques JMX, consumer lag, tracing distribue |
@@ -161,7 +161,7 @@ Toutes exposent une documentation OpenAPI (Swagger UI : `/swagger` ou `/docs`).
 <details>
 <summary>Details Day 03</summary>
 
-- **M05** Kafka Streams (Java) — KStream, KTable, windowing. Inclut [tutoriel Java](./day-03-integration/module-05-kafka-streams/TUTORIAL-JAVA.md)
+- **M05** Kafka Streams (Java) — KStream, KTable, windowing. Inclut [tutoriel Java](./day-03-integration/module-05-kafka-streams-ksqldb/TUTORIAL-JAVA.md)
 - **M06** inclut des [exemples SQL Server CDC](./day-03-integration/module-06-kafka-connect/SQLSERVER-CDC-EXAMPLES.md) et un [tutoriel Connect](./day-03-integration/module-06-kafka-connect/TUTORIAL.md)
 - **M07** inclut des tutoriels [.NET](./day-03-integration/module-07-testing/TUTORIAL-DOTNET.md) et [Java](./day-03-integration/module-07-testing/TUTORIAL.md)
 - **M08** inclut un stack Prometheus + Grafana + JMX Exporter preconfigure
@@ -247,7 +247,7 @@ formation-kafka-dotnet/
 │       ├── lab-2.2-producer-advanced/
 │       └── lab-2.3a-consumer-dlt-retry/
 ├── day-03-integration/          # Jour 3 : Production
-│   ├── module-05-kafka-streams/
+│   ├── module-05-kafka-streams-ksqldb/
 │   ├── module-06-kafka-connect/
 │   ├── module-07-testing/
 │   └── module-08-observability/

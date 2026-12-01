@@ -976,7 +976,7 @@ Cliquer sur **GET /api/transactions/health** → **Try it out** → **Execute**
 
 ### Avec Kafka UI
 
-**Docker** : <http://localhost:8080>
+**Docker** : <http://localhost:8090>
 
 1. Aller dans **Topics** → **banking.transactions**
 2. Cliquer sur **Messages**

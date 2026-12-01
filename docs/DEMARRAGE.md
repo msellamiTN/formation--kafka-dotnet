@@ -57,7 +57,7 @@ portainer          Up X minutes
 |---------|-----|-------|
 | **Kafka UI** | <http://localhost:8090> | Topics, messages, consumer groups — *l'œil sur le cluster* |
 | **Schema Registry** | <http://localhost:8081> | Sujets/schemas — `GET /apis/ccompat/v7/subjects` (lab 2.1a) |
-| **JupyterLab** | <http://localhost:8888> | Notebooks Python (token : `docker logs jupyterlab`) |
+| **JupyterLab** | <http://localhost:8888> | Notebooks Python — token fixe `kafka-lab` |
 | **Portainer** | <https://localhost:9443> | Administration Docker |
 | Broker (hôte) | `localhost:9092` | APIs lancées en venv/IDE sur la machine |
 | Broker (conteneurs) | `kafka:29092` | APIs lancées en Docker (`--network bhf-kafka-network`) |

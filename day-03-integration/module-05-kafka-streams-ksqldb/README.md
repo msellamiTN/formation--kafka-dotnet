@@ -480,7 +480,7 @@ data: {"transactionId":"tx-003","amount":75.25,"verifiedAt":"2026-02-12T10:36:05
 
 #### Using Kafka UI
 
-**Docker**: <http://localhost:8080>
+**Docker**: <http://localhost:8090>
 
 1. Aller dans **Topics** → **transactions**
 2. Cliquer sur **Messages**
@@ -1698,7 +1698,7 @@ ksql> SELECT account_id, balance, transaction_count
 ### 4.4 Monitorer avec Kafka UI
 
 ```
-http://localhost:8080
+http://localhost:8090
 ```
 
 **Topics à observer :**
@@ -1856,7 +1856,7 @@ public async IAsyncEnumerable<dynamic> GetDashboard(CancellationToken cancellati
 
 ## ➡️ Suite
 
-👉 **[Bloc 3.2 — Kafka Streams Stateful Processing](../lab-3.2-stateful-processing/README.md)**
+👉 **[Bloc 3.2 — Kafka Streams Stateful Processing](../module-06-kafka-connect/)**
 
 ---
 

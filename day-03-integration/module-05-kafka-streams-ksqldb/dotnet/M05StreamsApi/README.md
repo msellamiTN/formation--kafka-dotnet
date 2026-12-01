@@ -328,7 +328,7 @@ curl http://localhost:5000/api/v1/stores/customer-balances/CUST-001
 
 ### 5.1 Using Kafka UI (Recommended)
 
-**Access**: http://localhost:8080 (if running Docker Kafka)
+**Access**: http://localhost:8090 (Docker stack)
 
 #### Check Input Topics
 1. Navigate to **Topics**
@@ -590,7 +590,7 @@ curl http://localhost:5000/api/v1/stores/sales-by-product/PROD-001
 
 ### Using Kafka UI
 
-**Docker**: <http://localhost:8080>
+**Docker**: <http://localhost:8090>
 
 1. Go to **Topics** → **sales-events**
 2. Click **Messages**

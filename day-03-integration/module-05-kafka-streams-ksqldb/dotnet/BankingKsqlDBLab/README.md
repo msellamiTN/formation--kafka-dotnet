@@ -336,7 +336,7 @@ curl -X POST http://localhost:5000/api/TransactionStream/transactions \
 
 ### 6.1 Utiliser Kafka UI
 
-**Accès** : <http://localhost:8080>
+**Accès** : <http://localhost:8090>
 
 1. **Topics** → **transactions** — Toutes les transactions produites
 2. **Topics** → **verified_transactions** — Transactions avec score de risque

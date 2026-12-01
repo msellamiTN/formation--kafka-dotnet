@@ -332,6 +332,5 @@ kubectl top pods -n kafka
 ## 📚 Documentation associée
 
 - [OpenShift Local (CRC) — Installation & Configuration](README-OPENSHIFT.md)
-- [Guide d'installation OKD Ubuntu](../00-overview/INSTALL-OKD-UBUNTU.md)
-- [Déploiement OpenShift](../00-overview/DEPLOYMENT-OPENSHIFT.md)
-- [Patterns .NET + Kafka](../00-overview/PATTERNS-DOTNET-EF.md)
+- [Installation OpenShift — guide complet](../install_openshift.md)
+- [Scripts d'installation OKD](02-install-okd.sh)

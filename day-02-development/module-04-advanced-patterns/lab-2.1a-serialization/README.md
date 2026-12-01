@@ -1409,7 +1409,7 @@ oc exec kafka-0 -- /opt/kafka/bin/kafka-console-consumer.sh \
 
 ### Avec Kafka UI
 
-**Docker** : <http://localhost:8080>
+**Docker** : <http://localhost:8090>
 
 1. Aller dans **Topics** → **banking.transactions**
 2. Cliquer sur **Messages**

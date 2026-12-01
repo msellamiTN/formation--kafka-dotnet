@@ -208,7 +208,7 @@ oc delete buildconfig <name>
 
 - [Day 01 README](../day-01-foundations/README.md)
 - [Day 02 README](../day-02-development/README.md)
-- [Individual Lab READMEs](../day-01-foundations/module-*/lab-*/README.md)
+- [Parcours des labs](../docs/LABS.md)
 
 ## 🆘 Troubleshooting
 

@@ -277,7 +277,7 @@ curl -X POST http://localhost:8080/api/transactions/batch \
 
 ### Vérification dans Kafka
 
-**Kafka UI** : <http://localhost:8080> → Topics → `banking.transactions` → Messages
+**Kafka UI** : <http://localhost:8090> → Topics → `banking.transactions` → Messages
 
 **CLI** :
 

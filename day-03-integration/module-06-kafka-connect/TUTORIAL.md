@@ -412,7 +412,7 @@ echo "Order 4: Monitor - 299.99" >> data/input/orders.txt
 
 ## 📊 Étape 6 : Monitoring avec Kafka UI
 
-1. Ouvrir http://localhost:8080
+1. Ouvrir http://localhost:8090
 2. Aller dans **Kafka Connect** → Voir les connecteurs
 3. Aller dans **Topics** → `file-orders` → Voir les messages
 

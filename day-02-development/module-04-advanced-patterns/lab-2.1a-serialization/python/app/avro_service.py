@@ -40,6 +40,10 @@ class AvroSerializationService:
 
     def __init__(self, bootstrap_servers: str, registry_url: str, topic: str):
         self._topic = topic
+        # Apicurio expose l'API compatible Confluent sous /apis/ccompat/v7 —
+        # SchemaRegistryClient appelle /subjects etc. à la racine de l'URL donnée.
+        if "/apis/ccompat" not in registry_url:
+            registry_url = registry_url.rstrip("/") + "/apis/ccompat/v7"
         registry_client = SchemaRegistryClient({"url": registry_url})
         self._ctx = SerializationContext(topic, MessageField.VALUE)
 

@@ -962,7 +962,7 @@ data: {"transactionId":"tx-003","amount":75.25,"verifiedAt":"2026-02-12T10:36:05
 
 #### Using Kafka UI
 
-**Docker**: <http://localhost:8080>
+**Docker**: <http://localhost:8090>
 
 1. Aller dans **Topics** → **transactions**
 2. Cliquer sur **Messages**
