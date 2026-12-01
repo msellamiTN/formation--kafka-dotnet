@@ -2,6 +2,8 @@
 
 ## Durée estimée
 
+> 📖 **Théorie associée** : [Bloc 1.1 — Introduction & Architecture](../../docs/COURS.md) · [🚀 Démarrage cluster](../../docs/DEMARRAGE.md) · 🏠 [Vue d'ensemble Jour 1](../README.md) · [Module 02 — Producer ➡️](../module-02-producer/)
+
 ⏱️ **30-45 minutes**
 
 ## Objectifs pédagogiques
@@ -518,7 +520,7 @@ flowchart TB
     end
     
     Terminal -->|"Port 9092"| KB
-    Browser -->|"Port 8080"| UI
+    Browser -->|"Port 8090"| UI
     UI -->|"Port 29092<br/>(interne)"| KB
     KB --> KData
     
@@ -674,7 +676,11 @@ flowchart TB
 |---------|------|-----|
 | Kafka (externe) | 9092 | `localhost:9092` |
 | Kafka (interne Docker) | 29092 | `kafka:29092` |
-| Kafka UI | 8080 | <http://localhost:8080> |
+| Kafka UI | 8090 | <http://localhost:8090> |
+| Schema Registry (Apicurio) | 8081 | <http://localhost:8081> (`GET /apis/ccompat/v7/subjects`) |
+| JupyterLab | 8888 | <http://localhost:8888> — token : `docker logs jupyterlab` |
+| Portainer | 9443 / 8000 | <https://localhost:9443> — `setup_token` : `docker logs portainer 2>&1 \| grep -i setup_token` |
+| Python (dev) | — | `docker exec -it python bash` |
 
 ### ☸️ Mode K3s
 
@@ -848,12 +854,16 @@ ls -la scripts/ infra/scripts/
 ```
 Starting Kafka KRaft SINGLE NODE...
 Checking for existing containers...
-[+] Running 3/3
- ✔ Network bhf-kafka-network  Created
- ✔ Container kafka            Started
- ✔ Container kafka-ui         Started
+[+] Running 7/7
+ ✔ Network bhf-kafka-network     Created
+ ✔ Container kafka               Started
+ ✔ Container kafka-ui            Started
+ ✔ Container schema-registry     Started
+ ✔ Container python              Started
+ ✔ Container jupyterlab          Started
+ ✔ Container portainer           Started
 ✅ Kafka KRaft single-node is ready!
-Kafka UI: <http://localhost:8080>
+Kafka UI: <http://localhost:8090>
 ```
 
 **⏱️ Temps d'attente** : 30-60 secondes pour le premier démarrage.
@@ -959,12 +969,16 @@ docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 **Résultat attendu** :
 
 ```
-NAMES       STATUS                   PORTS
-kafka-ui    Up X minutes (healthy)   0.0.0.0:8080->8080/tcp
-kafka       Up X minutes (healthy)   0.0.0.0:9092->9092/tcp, 0.0.0.0:29092->29092/tcp
+NAMES            STATUS                   PORTS
+kafka            Up X minutes (healthy)   0.0.0.0:9092->9092/tcp, 0.0.0.0:29092->29092/tcp
+kafka-ui         Up X minutes (healthy)   0.0.0.0:8090->8080/tcp
+schema-registry  Up X minutes             0.0.0.0:8081->8081/tcp
+jupyterlab       Up X minutes (healthy)   0.0.0.0:8888->8888/tcp
+python           Up X minutes
+portainer        Up X minutes             0.0.0.0:9443->9443/tcp, 0.0.0.0:8000->8000/tcp
 ```
 
-**✅ Checkpoint 1** : Les deux conteneurs affichent `(healthy)`.
+**✅ Checkpoint 1** : Les conteneurs `kafka`, `kafka-ui` et `jupyterlab` affichent `(healthy)` ; `schema-registry`, `python` et `portainer` sont `Up`.
 
 **⚠️ Si "unhealthy" ou "starting"** : Attendez 30 secondes supplémentaires et relancez la commande.
 
@@ -1040,7 +1054,7 @@ kafka-svc   ClusterIP   None         <none>        9092/TCP,9093/TCP
 
 **Action** : Ouvrez votre navigateur et accédez à :
 
-👉 **<http://localhost:8080>**
+👉 **<http://localhost:8090>**
 
 **Ce que vous devez voir** :
 
@@ -1564,7 +1578,7 @@ hello-bhf-1706390000
 
 **Actions** :
 
-1. Ouvrez **<http://localhost:8080>** dans votre navigateur
+1. Ouvrez **<http://localhost:8090>** dans votre navigateur
 2. Cliquez sur le cluster **BHF-Training**
 3. Dans le menu, cliquez sur **Topics**
 4. Cliquez sur le topic **bhf-demo**
@@ -1714,7 +1728,7 @@ ALL CHECKS PASSED
 | # | Checkpoint | Statut |
 |---|------------|--------|
 | 1 | Conteneurs `kafka` et `kafka-ui` sont healthy | ☐ |
-| 2 | Kafka UI accessible sur <http://localhost:8080> | ☐ |
+| 2 | Kafka UI accessible sur <http://localhost:8090> | ☐ |
 | 3 | Topic `bhf-demo` créé avec 3 partitions | ☐ |
 | 4 | Message produit et consommé via CLI | ☐ |
 | 5 | Message visible dans Kafka UI | ☐ |
@@ -1783,7 +1797,7 @@ ALL CHECKS PASSED
 
 #### Problème : Kafka UI non accessible
 
-**Symptôme** : <http://localhost:8080> ne répond pas.
+**Symptôme** : <http://localhost:8090> ne répond pas.
 
 **Solutions** :
 
@@ -1797,10 +1811,10 @@ ALL CHECKS PASSED
    docker logs kafka-ui --tail 50
    ```
 
-3. **Vérifiez qu'un autre service n'utilise pas le port 8080** :
+3. **Vérifiez qu'un autre service n'utilise pas le port 8090** :
    ```bash
    # Linux/Mac
-   lsof -i :8080
+   lsof -i :8090
    # Windows
    netstat -ano | findstr :8080
    ```
