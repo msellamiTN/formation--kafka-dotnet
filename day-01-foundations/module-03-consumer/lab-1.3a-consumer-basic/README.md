@@ -2,7 +2,18 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
-> 🐍 **Version Python disponible** : ce lab existe aussi en **Python/FastAPI + confluent-kafka** (même surface API, mêmes concepts Kafka) → voir [`python/README.md`](python/README.md). Guide d'installation complet : [`docs/PYTHON-TRACK.md`](../../../docs/PYTHON-TRACK.md).
+
+## 🧭 Choisissez votre piste — Pick your track
+
+| Piste | Stack | Code | Guide pas-à-pas |
+|-------|-------|------|-----------------|
+| 🟣 **.NET 8** — piste principale | ASP.NET Core + `Confluent.Kafka` | [`EBankingFraudDetectionAPI/`](EBankingFraudDetectionAPI/) | **ce README** ⬇️ |
+| ☕ **Java 17** | Spring Boot + `spring-kafka` | [`java/`](java/) | [java/README.md](java/README.md) |
+| 🐍 **Python 3.12** | FastAPI + `confluent-kafka` | [`python/`](python/) | [python/README.md](python/README.md) |
+
+> 💡 Les trois pistes exposent **les mêmes endpoints REST**, la **même configuration Kafka** et le **même scénario E-Banking** — seul le langage change. Guide transversal Python : [`docs/PYTHON-TRACK.md`](../../../docs/PYTHON-TRACK.md).
+
+**Navigation** : ⬅️ [Lab 1.2c — Gestion d'erreurs & DLQ](../../module-02-producer/lab-1.2c-producer-error-handling/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 1.3b — Consumer group](../lab-1.3b-consumer-group/) ➡️
 
 
 ## 🏦 Contexte E-Banking

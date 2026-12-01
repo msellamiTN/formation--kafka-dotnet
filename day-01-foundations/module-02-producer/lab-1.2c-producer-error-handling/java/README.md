@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## 🏦 Contexte E-Banking
 
 Dans un environnement de production, les erreurs sont inévitables. Ce lab implémente un **producer résilient** capable de gérer les erreurs de manière élégante : retry pour les erreurs temporaires, et Dead Letter Queue (DLQ) pour les erreurs permanentes. Cela garantit qu'aucune transaction n'est perdue.

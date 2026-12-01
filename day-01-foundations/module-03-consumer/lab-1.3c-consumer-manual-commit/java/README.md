@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## 🏦 Contexte E-Banking
 
 Dans le secteur bancaire, la **conformité réglementaire** (Bâle III, RGPD, PSD2, AML) exige que **chaque transaction soit enregistrée** dans un journal d'audit. **Perdre une seule transaction** peut entraîner des sanctions de plusieurs millions d'euros. L'auto-commit du LAB 1.3A n'offre pas cette garantie — il faut un **commit manuel** qui ne valide l'offset qu'**après** la persistance réussie en base de données.

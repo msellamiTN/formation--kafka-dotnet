@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 40 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 Version **Python/FastAPI** du lab 1.3b — équivalent fonctionnel des versions .NET (`EBankingBalanceAPI`) et Java (`java/`).
 
 ## 🎯 Concepts

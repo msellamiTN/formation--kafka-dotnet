@@ -4,7 +4,17 @@
 |-------|--------|-----------|
 | 2 heures | Intermédiaire | Modules 01-07 complétés |
 
-> 🐍 **Version Python disponible** : consumer DLT-retry instrumenté (OpenTelemetry + Prometheus) en **FastAPI + confluent-kafka** → voir [`python/README.md`](python/README.md).
+## 🧭 Choisissez votre piste — Pick your track
+
+| Piste | Stack | Code | Guide pas-à-pas |
+|-------|-------|------|-----------------|
+| 🟣 **.NET 8** | ASP.NET Core + `Confluent.Kafka` + OpenTelemetry | [`dotnet/`](dotnet/) | **ce README** ⬇️ |
+| ☕ **Java 17** | Spring Boot + Micrometer + AdminClient | [`java/`](java/) | [java/README.md](java/README.md) |
+| 🐍 **Python 3.12** | FastAPI + `confluent-kafka` + OTel/Prometheus | [`python/`](python/) | [python/README.md](python/README.md) |
+
+> 💡 Les trois pistes exposent les mêmes métriques et endpoints — seul le langage change. Guide transversal Python : [`docs/PYTHON-TRACK.md`](../../docs/PYTHON-TRACK.md).
+
+**Navigation** : ⬅️ [Module 07 — Tests](../module-07-testing/) · 🏠 [Vue d'ensemble Day 03](../README.md) · [Accueil formation](../../README.md) ➡️
 
 ## 🎯 Objectifs d'apprentissage
 

@@ -1,5 +1,7 @@
 # LAB 3.4A (Java) : Kafka Metrics Dashboard - Observability
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## ⏱️ Estimated Duration: 60-90 minutes
 
 ## 🏦 E-Banking Context

@@ -1,5 +1,7 @@
 # LAB 2.1A (Java) : Advanced Serialization - E-Banking Transactions
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## ⏱️ Estimated Duration: 45 minutes
 
 ## 🏦 E-Banking Context

@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## 🏦 Contexte E-Banking
 
 Dans une banque, il est crucial que **toutes les transactions d'un même client arrivent en ordre** sur Kafka. Ce lab implémente un producer qui utilise la clé `customerId` pour garantir que toutes les transactions d'un client sont envoyées vers la même partition, préservant ainsi l'ordre chronologique.

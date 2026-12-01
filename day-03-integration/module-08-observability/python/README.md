@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 Version **Python/FastAPI** du module observability — équivalent fonctionnel de la version .NET (`dotnet/`).
 
 ## 🎯 Objectifs

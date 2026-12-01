@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 30 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 Version **Python/FastAPI** du lab 1.3a — équivalent fonctionnel des versions .NET (`EBankingFraudDetectionAPI`) et Java (`java/`).
 
 ## 🎯 Concepts

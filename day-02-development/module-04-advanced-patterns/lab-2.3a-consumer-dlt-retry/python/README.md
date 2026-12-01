@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 Version **Python/FastAPI** du lab 2.3a — équivalent fonctionnel des versions .NET (`dotnet/`) et Java (`java/`).
 
 ## 🎯 Objectifs

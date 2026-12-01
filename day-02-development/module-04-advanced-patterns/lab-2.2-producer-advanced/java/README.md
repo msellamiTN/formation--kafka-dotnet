@@ -1,5 +1,7 @@
 # LAB 2.2A (Java) : Idempotent Producer - E-Banking Transactions
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## ⏱️ Estimated Duration: 45 minutes
 
 ## 🏦 E-Banking Context

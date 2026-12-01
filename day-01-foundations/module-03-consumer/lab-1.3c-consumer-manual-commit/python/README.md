@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 45 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 Version **Python/FastAPI** du lab 1.3c — équivalent fonctionnel des versions .NET (`EBankingAuditAPI`) et Java (`java/`).
 
 ## 🎯 Objectifs

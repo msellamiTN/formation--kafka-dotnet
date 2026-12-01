@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 60 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## 🏦 Contexte E-Banking
 
 Dans une banque, le **calcul de solde en temps réel** est l'un des services les plus sollicités. Chaque transaction (virement, paiement carte, retrait DAB) doit **mettre à jour le solde du client immédiatement**. Avec des millions de transactions par jour, un seul consumer ne suffit pas — il faut **scaler horizontalement** avec un Consumer Group.

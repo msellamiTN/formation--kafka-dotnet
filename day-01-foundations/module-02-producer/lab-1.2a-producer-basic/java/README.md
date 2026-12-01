@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 30 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## 🏦 Contexte E-Banking
 
 Dans une banque, chaque transaction (virement, paiement, transfert) doit être **publiée sur Kafka** pour être consommée par d'autres services (fraude, audit, reporting). Ce lab implémente une API REST qui produit des transactions sur le topic `banking.transactions`.

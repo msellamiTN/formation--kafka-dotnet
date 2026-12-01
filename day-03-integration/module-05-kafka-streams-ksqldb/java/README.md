@@ -1,5 +1,7 @@
 # LAB 3.1A (Java) : Kafka Streams - Traitement en Temps Réel
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 ## ⏱️ Durée Estimée : 90-120 minutes
 
 ## 🏦 Contexte Bancaire E-Banking

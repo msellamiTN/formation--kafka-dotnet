@@ -2,6 +2,8 @@
 
 ## ⏱️ Durée estimée : 60 minutes
 
+> 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
+
 Version **Python/FastAPI** du lab ksqlDB — équivalent fonctionnel de la version .NET (`dotnet/BankingKsqlDBLab`).
 
 > 💡 En Python, pas de client Kafka Streams natif fiable — mais **ksqlDB est agnostique au langage** : on pilote le moteur de stream-processing par son API REST (`/ksql`, `/query`), exactement comme le fait le client `ksqlDB.RestApi.Client` en .NET.
