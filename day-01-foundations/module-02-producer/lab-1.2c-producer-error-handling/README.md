@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 1.2b — Producer avec clé](../lab-1.2b-producer-keyed/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 1.3a — Consumer basique](../../module-03-consumer/lab-1.3a-consumer-basic/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 1.2 — Premier Producer](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

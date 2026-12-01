@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 1.3a — Consumer basique](../lab-1.3a-consumer-basic/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 1.3c — Manual commit](../lab-1.3c-consumer-manual-commit/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 1.3 — Premier Consumer](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

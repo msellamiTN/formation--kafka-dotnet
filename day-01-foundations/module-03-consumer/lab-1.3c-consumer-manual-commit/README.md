@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 1.3b — Consumer group](../lab-1.3b-consumer-group/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 2.1a — Sérialisation](../../../day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 1.3 — Premier Consumer](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

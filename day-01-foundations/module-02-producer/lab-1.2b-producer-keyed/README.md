@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 1.2a — Producer basique](../lab-1.2a-producer-basic/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 1.2c — Gestion d'erreurs & DLQ](../lab-1.2c-producer-error-handling/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 1.2 — Premier Producer](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

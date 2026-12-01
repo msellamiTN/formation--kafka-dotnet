@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 2.2b — Transactions Kafka](../lab-2.2b-transactions/) · 🏠 [Vue d'ensemble du module](../README.md) · [Module 05 — Kafka Streams & ksqlDB](../../../day-03-integration/module-05-kafka-streams-ksqldb/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 2.3 — Consumer Patterns Avancés](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

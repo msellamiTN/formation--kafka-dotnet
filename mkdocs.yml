@@ -110,10 +110,13 @@ extra:
 
 nav:
   - Accueil: README.md
+  - Mise en route (cluster): docs/DEMARRAGE.md
+  - Cours complet (théorie): docs/COURS.md
   - Programme officiel M2i: docs/PROGRAMME-M2I.md
   - Parcours des labs: docs/LABS.md
   - Guide Piste Python: docs/PYTHON-TRACK.md
   - Jour 1 — Fondations:
+    - day-01-foundations/README.md
     - Module 01 — Cluster & Infrastructure:
       - day-01-foundations/module-01-cluster/README.md
       - Stack Docker (infra): day-01-foundations/module-01-cluster/infra/README.md
@@ -201,7 +204,6 @@ nav:
       - Python: day-03-integration/module-08-observability/python/README.md
     - Scripts Jour 3: day-03-integration/scripts/README.md
   - Annexes:
-    - Plan pédagogique Jour 1: "docs/kafka-training day-01.md"
     - Scripts transverses: scripts/README.md
     - Archives:
       - archive/README.md

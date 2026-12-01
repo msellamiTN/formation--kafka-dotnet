@@ -261,7 +261,8 @@ formation-kafka-dotnet/
 | Service | URL | Description |
 | ------- | --- | ----------- |
 | Kafka | `localhost:9092` | Bootstrap servers |
-| Kafka UI | <http://localhost:8080> | Interface web de gestion |
+| Kafka UI | <http://localhost:8090> | Interface web de gestion |
+| Schema Registry (Apicurio) | <http://localhost:8081> | Gestion des schémas Avro/JSON — API `ccompat/v7` |
 | JupyterLab | <http://localhost:8888> | Notebooks Python (token dans `docker logs jupyterlab`) |
 | Portainer | <https://localhost:9443> | Administration des containers |
 | Python (dev) | — | Conteneur `python` pour exécuter les scripts (`docker exec -it python bash`) |

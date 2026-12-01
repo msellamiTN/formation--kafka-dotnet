@@ -1,0 +1,88 @@
+# 🚀 Mise en route — Démarrage du cluster & premier lab
+
+> **Le point d'entrée unique de la formation.** Suivre ces 4 étapes une seule fois — ensuite chaque lab fonctionne de la même manière.
+
+---
+
+## Étape 0 — Prérequis machine
+
+| Outil | Vérification | Minimum |
+|-------|--------------|---------|
+| Docker + Compose v2 | `docker --version && docker compose version` | Docker 20.10+ |
+| *(piste 🟣)* .NET SDK | `dotnet --version` | 8.0+ |
+| *(piste ☕)* JDK + Maven | `java -version && mvn -version` | 17+ |
+| *(piste 🐍)* Python | `python --version` | 3.12+ |
+
+## Étape 1 — Lancer la stack Kafka
+
+```bash
+cd day-01-foundations/module-01-cluster/infra
+docker compose -f docker-compose.single-node.yml up -d
+```
+
+!!! tip "Quelle stack choisir ?"
+    | Fichier | Usage |
+    |---------|-------|
+    | `docker-compose.single-node.yml` | **Tous les labs** — 1 broker KRaft + kafka-ui + schema-registry + outils |
+    | `docker-compose.cluster.yml` | Module 01 uniquement — cluster 3 brokers (réplication, ISR) |
+    | `docker-compose.base.yml` | Base commune — outils seuls |
+
+## Étape 2 — Vérifier que tout est `healthy`
+
+```bash
+docker ps --format "table {{.Names}}\t{{.Status}}"
+```
+
+Attendu :
+
+```
+kafka              Up X minutes (healthy)
+kafka-ui           Up X minutes (healthy)
+schema-registry    Up X minutes
+jupyterlab         Up X minutes (healthy)
+python             Up X minutes
+portainer          Up X minutes
+```
+
+## Étape 3 — Les URLs de la plateforme
+
+| Service | URL | Usage |
+|---------|-----|-------|
+| **Kafka UI** | <http://localhost:8090> | Topics, messages, consumer groups — *l'œil sur le cluster* |
+| **Schema Registry** | <http://localhost:8081> | Sujets/schemas — `GET /apis/ccompat/v7/subjects` (lab 2.1a) |
+| **JupyterLab** | <http://localhost:8888> | Notebooks Python (token : `docker logs jupyterlab`) |
+| **Portainer** | <https://localhost:9443> | Administration Docker |
+| Broker (hôte) | `localhost:9092` | APIs lancées en venv/IDE sur la machine |
+| Broker (conteneurs) | `kafka:29092` | APIs lancées en Docker (`--network bhf-kafka-network`) |
+
+!!! warning "Conflit de port"
+    Le port **8080** est réservé aux **APIs des labs** (uvicorn/dotnet/java). Kafka UI a été déplacé sur **:8090** pour éviter la collision.
+
+## Étape 4 — Choisir son premier lab
+
+→ **[Parcours des labs](LABS.md)** : commencer par **LAB 1.2a — Producer basique**, dans la piste de son choix (🟣 .NET · ☕ Java · 🐍 Python).
+
+Les topics sont créés **automatiquement** à la première production (`auto.create.topics.enable`). Pour les créer manuellement :
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --create \
+  --bootstrap-server localhost:9092 --topic banking.transactions --partitions 3
+
+# Topics utilisés par les labs : banking.transactions (+ .dlq / .audit / .avro), ebanking.transactions
+```
+
+---
+
+## 🔧 Dépannage du démarrage
+
+| Symptôme | Cause | Fix |
+|----------|-------|-----|
+| `kafka` redémarre en boucle | Mémoire Docker insuffisante | Docker Desktop → Settings → ≥ 4 Go RAM |
+| `kafka-ui` unhealthy | kafka pas encore healthy | Attendre 30 s — `depends_on` le relance |
+| `8080 already in use` | Une API de lab tourne déjà | `docker ps` → stopper l'API ou utiliser `--port 8082` |
+| `8081 already in use` | Ancien registry local | `docker rm -f schema-registry` |
+| API : `NoBrokersAvailable` | Mauvais bootstrap | Hôte → `localhost:9092` · Conteneur → `kafka:29092` |
+| API : `SchemaRegistry 503` | Registry pas démarré | `docker compose ... up -d schema-registry` |
+
+!!! success "Checkpoint avant de continuer"
+    `curl http://localhost:8090` répond + `docker exec kafka /opt/kafka/bin/kafka-topics.sh --list --bootstrap-server localhost:9092` fonctionne → **le cluster est prêt**, direction les labs.

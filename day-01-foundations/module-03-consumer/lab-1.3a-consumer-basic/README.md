@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 1.2c — Gestion d'erreurs & DLQ](../../module-02-producer/lab-1.2c-producer-error-handling/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 1.3b — Consumer group](../lab-1.3b-consumer-group/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 1.3 — Premier Consumer](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

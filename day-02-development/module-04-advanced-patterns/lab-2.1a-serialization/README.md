@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 1.3c — Manual commit](../../../day-01-foundations/module-03-consumer/lab-1.3c-consumer-manual-commit/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 2.2a — Producer idempotent](../lab-2.2-producer-advanced/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 2.1 — Sérialisation Avancée](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

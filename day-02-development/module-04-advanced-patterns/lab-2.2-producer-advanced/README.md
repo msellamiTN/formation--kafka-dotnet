@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 2.1a — Sérialisation](../lab-2.1a-serialization/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 2.2b — Transactions Kafka](../lab-2.2b-transactions/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 2.2 — Producer Patterns Avancés](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

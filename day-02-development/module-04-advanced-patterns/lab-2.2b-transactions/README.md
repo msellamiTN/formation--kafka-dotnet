@@ -15,6 +15,8 @@
 
 **Navigation** : ⬅️ [Lab 2.2a — Producer idempotent](../lab-2.2-producer-advanced/) · 🏠 [Vue d'ensemble du module](../README.md) · [Lab 2.3a — Consumer DLT & retry](../lab-2.3a-consumer-dlt-retry/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 2.2 — Producer Patterns Avancés](../../../docs/COURS.md) · [🚀 Démarrage cluster](../../../docs/DEMARRAGE.md)
+
 
 ## 🏦 Contexte E-Banking
 

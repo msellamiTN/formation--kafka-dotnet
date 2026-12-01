@@ -16,6 +16,8 @@
 
 **Navigation** : ⬅️ [Module 07 — Tests](../module-07-testing/) · 🏠 [Vue d'ensemble Day 03](../README.md) · [Accueil formation](../../README.md) ➡️
 
+> 📖 **Théorie associée** : [Bloc 3.4 — Sécurité & Monitoring](../../docs/COURS.md) · [🚀 Démarrage cluster](../../docs/DEMARRAGE.md)
+
 ## 🎯 Objectifs d'apprentissage
 
 À la fin de ce module, vous serez capable de :

@@ -11,7 +11,7 @@ Ce répertoire contient deux modes de déploiement KRaft (Kafka Raft) utilisant 
 - **Ports** :
   - Kafka externe : 9092
   - Kafka interne Docker : 29092
-  - Kafka UI : 8080
+  - Kafka UI : 8090
   - JupyterLab : 8888
   - Portainer : 9443 (HTTPS), 8000 (Edge Agents)
 - **Démarrage** : `./scripts/up.sh` ou `./scripts/up.sh single-node`
@@ -27,7 +27,7 @@ Ce répertoire contient deux modes de déploiement KRaft (Kafka Raft) utilisant 
   - kafka1 : 9092 (externe), 29092 (interne)
   - kafka2 : 9093 (externe), 29094 (interne)
   - kafka3 : 9094 (externe), 29096 (interne)
-  - Kafka UI : 8080
+  - Kafka UI : 8090
   - JupyterLab : 8888
   - Portainer : 9443 (HTTPS), 8000 (Edge Agents)
 - **Démarrage** : `./scripts/up.sh cluster`

@@ -211,7 +211,7 @@ flowchart LR
 ## 🚀 Avant de commencer
 
 !!! tip "Environnement requis"
-    1. **Infra Kafka** — lancer la stack : `docker compose -f day-01-foundations/module-01-cluster/infra/docker-compose.single-node.yml up -d`
-    2. **Vérifier** — Kafdrop `http://localhost:9000`, Portainer `https://localhost:9443`, JupyterLab `http://localhost:8888`
+    1. **Démarrage cluster** — guide unique : [`DEMARRAGE.md`](DEMARRAGE.md) (stack up → healthy → URLs → topics)
+    2. **Théorie** — chaque lab renvoie vers son bloc du [cours complet](COURS.md)
     3. **Choisir sa piste** — chaque lab : `EBanking*API/` ou `dotnet/` · `java/` · `python/`
     4. **Python** — guide complet : [`PYTHON-TRACK.md`](PYTHON-TRACK.md)

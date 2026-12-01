@@ -4,6 +4,8 @@
 
 **Navigation** : ⬅️ [Lab 2.3a — Consumer DLT & retry](../../day-02-development/module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/) · 🏠 [Vue d'ensemble Day 03](../README.md) · [Module 06 — Kafka Connect](../module-06-kafka-connect/) ➡️
 
+> 📖 **Théorie associée** : [Bloc 3.1 — Kafka Streams](../../docs/COURS.md) · [🚀 Démarrage cluster](../../docs/DEMARRAGE.md)
+
 > 🐍 **Version Python** : [`python/README.md`](python/README.md) · Guide transversal : [`docs/PYTHON-TRACK.md`](../../docs/PYTHON-TRACK.md)
 
 ---
