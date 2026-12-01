@@ -341,6 +341,159 @@ sequenceDiagram
 
 ---
 
+## 📚 Théorie — Gestion des schémas dans Kafka : Avro & Schema Registry
+
+> Ce chapitre couvre le volet **« Gestion des schémas »** du programme officiel M2i :
+> introduction à Avro → les schémas `.avsc` → l'utilisation du Schema Registry,
+> puis le TP : *« définition d'un schéma Avro, enregistrement dans le Schema
+> Registry, production de messages Avro »*.
+
+### 1. Pourquoi un format de sérialisation ? Le problème du JSON brut
+
+Le JSON texte est le choix par défaut des labs précédents — lisible, universel — mais il pose **trois problèmes** à l'échelle d'un système bancaire :
+
+| Problème | Conséquence concrète |
+|----------|---------------------|
+| **Verbeux** — chaque message répète les noms de champs (`"transactionId"`, `"customerId"`…) | ~2× plus d'octets par message → débit réduit, stockage Kafka doublé |
+| **Pas de contrat** — rien n'empêche un producer d'envoyer `{"amout": -50}` (faute de frappe) | Le consumer plante **à la lecture**, loin du producteur fautif |
+| **Pas d'évolution gérée** — ajouter un champ casse les vieux consumers | Migration "big bang" de tous les services en même temps |
+
+**Avro** (Apache, format binaire orienté schéma) répond aux trois : les noms de champs **ne sont pas dans le message**, le producer **valide contre un schéma** avant l'envoi, et le schéma **évolue** selon des règles de compatibilité contrôlées.
+
+| Format | Taille | Schéma obligatoire | Validation à l'envoi | Écosystème Kafka |
+|--------|--------|--------------------|-----------------------|------------------|
+| JSON texte | 100 % (référence) | ❌ non | ❌ non | universel |
+| **Avro** | **~40-60 %** | ✅ `.avsc` | ✅ oui | standard historique |
+| Protobuf | ~30-50 % | ✅ `.proto` | ✅ oui | Google/gRPC |
+| JSON Schema | 100 % | ✅ `.json` | ✅ oui | Confluent ≥5.5 |
+
+> 💡 **Même schéma, deux usages** : le JSON Schema sert à *documenter* les schémas dans le registry (endpoints `/api/schemaregistry/*` du lab) ; Avro sert à *encoder les octets* sur le wire (endpoints `/api/transactions/avro/*`).
+
+### 2. Les schémas Avro — anatomie d'un `.avsc`
+
+Un schéma Avro est un document JSON qui décrit **structure + types + règles d'évolution** :
+
+```json
+{
+  "type": "record",                     // racine : un record (≈ une classe)
+  "name": "Transaction",                // nom du type
+  "namespace": "ebanking",              // ≈ package — nom complet = ebanking.Transaction
+  "doc": "Transaction E-Banking v1",    // documentation embarquée
+  "fields": [
+    {"name": "transactionId", "type": "string"},                    // requis
+    {"name": "amount",        "type": "double"},                    // requis
+    {"name": "currency",      "type": "string",  "default": "EUR"}, // requis avec défaut
+    {"name": "description",   "type": ["null", "string"],           // union nullable
+                                  "default": null}
+  ]
+}
+```
+
+| Élément | Rôle |
+|---------|------|
+| `record` / `fields` | Objet typé — chaque champ a un nom + un type |
+| Types primitifs | `null` `boolean` `int` `long` `float` `double` `bytes` `string` |
+| Types complexes | `record` `enum` `array` `map` `fixed` |
+| **Union** `["null","string"]` | Champ optionnel — **toujours** avec `"default": null` pour rester compatible |
+| **`default`** | ⭐ La clé de l'évolution : si un champ disparaît du message, le reader prend la valeur par défaut |
+| `logicalType` | Sémantique sur un type brut : `"long" + timestamp-millis`, `"bytes" + decimal` |
+
+**Règle d'or de la compatibilité** : un champ ajouté ou supprimé **doit avoir un `default`** — sinon le changement casse la compatibilité.
+
+### 3. Le Schema Registry — où vit le schéma ?
+
+Question piège du cours : **si le message ne contient pas les noms de champs, comment le consumer connaît-il le schéma ?** Réponse : le schéma vit dans un **registry externe**, et le message ne transporte qu'un **ID** :
+
+```mermaid
+sequenceDiagram
+    participant P as 🔄 Producer
+    participant SR as 📋 Schema Registry
+    participant K as 🔥 Kafka
+    participant C as 📥 Consumer
+
+    Note over P,SR: 1. Enregistrement (une fois)
+    P->>SR: POST /subjects/banking.transactions.avro-value/versions (schéma .avsc)
+    SR-->>P: schemaId = 7
+
+    Note over P,K: 2. Production — wire format Confluent
+    P->>P: bytes = [0x00][00000007][payload Avro binaire]
+    P->>K: produce(key, bytes)
+
+    Note over K,C: 3. Consommation
+    K->>C: deliver(bytes)
+    C->>C: lit schemaId = 7 dans le header
+    C->>SR: GET /schemas/ids/7 (mis en cache ensuite)
+    SR-->>C: schéma .avsc
+    C->>C: AvroDeserializer(bytes) → objet typé
+```
+
+**Le wire format Confluent** — les 5 premiers octets de chaque message :
+
+```
+[ 0x00 ][ 4 octets : schemaId big-endian ][ payload Avro binaire... ]
+  magic        le message SAIT quel              ni noms de champs,
+  byte         schéma le lit                     ni structure — compacité max
+```
+
+> ✅ L'endpoint `POST /api/transactions/avro/roundtrip` du lab **montre ce frame réel** : `{"magicByte":"0x00","schemaId":7,"headerHex":"00 00 00 00 07"}`.
+
+**Sujets & stratégies de nommage** :
+
+| Stratégie | Sujet | Usage |
+|-----------|-------|-------|
+| **TopicNameStrategy** (défaut) | `{topic}-value` / `{topic}-key` | 1 schéma par topic — le cas du lab : `banking.transactions.avro-value` |
+| RecordNameStrategy | `{namespace}.{record}` | 1 schéma partagé entre plusieurs topics |
+| TopicRecordNameStrategy | `{topic}-{record}` | Plusieurs types par topic |
+
+### 4. Compatibilité — les 4 modes du Registry
+
+Le registry **refuse** l'enregistrement d'un schéma qui casserait les consumers existants. La règle se paramètre par sujet :
+
+| Mode | Nouveau schéma valide si… | Cas typique |
+|------|---------------------------|-------------|
+| `BACKWARD` (défaut) | les consumers du **nouveau** schéma lisent les messages de l'**ancien** | Mettre à jour le consumer **avant** le producer |
+| `FORWARD` | les consumers de l'**ancien** schéma lisent les messages du **nouveau** | Mettre à jour le producer **avant** le consumer |
+| `FULL` | BACKWARD **et** FORWARD | Production bancaire — n'importe quel ordre de déploiement |
+| `NONE` | aucune vérification | Dev uniquement |
+
+**Modifications courantes vs compatibilité** :
+
+| Modification du schéma | BACKWARD | FULL |
+|------------------------|----------|------|
+| Ajouter un champ **avec `default`** | ✅ | ✅ |
+| Ajouter un champ **sans `default`** | ❌ | ❌ |
+| Supprimer un champ **avec `default`** | ❌ | ✅ (si l'ajout avait un default) |
+| Changer un type (`int` → `string`) | ❌ | ❌ |
+| Renommer un champ | ❌ | ❌ |
+
+> 🏦 **Règle métier E-Banking** : ne jamais déployer un changement ❌ en production — passer par un schéma intermédiaire (ex. ajouter le nouveau champ avec default, migrer, puis supprimer l'ancien).
+
+### 5. TP — de la théorie au code (piste 🐍 Python)
+
+| Étape du TP M2i | Où dans ce lab |
+|-----------------|----------------|
+| **Définir un schéma Avro** | `TRANSACTION_AVRO_SCHEMA` dans `python/app/avro_service.py` — record `ebanking.Transaction`, 9 champs, unions nullables avec `default` |
+| **Enregistrer dans le Schema Registry** | Automatique au 1er `produce` : `AvroSerializer` fait `POST /subjects/banking.transactions.avro-value/versions` (Apicurio, API `ccompat/v7`) — vérifiable via `GET /api/schemaregistry/subjects` |
+| **Produire des messages Avro** | `POST /api/transactions/avro` → frame `[0x00][schemaId][binaire]` sur le topic `banking.transactions.avro` |
+| **Inspecter le wire format** | `POST /api/transactions/avro/roundtrip` → magic byte, schemaId, comparaison JSON vs Avro en octets |
+| **Désérialiser** | `AvroDeserializer` lit le `schemaId` du frame, récupère le schéma et décode — démontré par le roundtrip |
+
+**Équivalents dans les autres pistes** :
+
+```csharp
+// .NET — NuGet: Confluent.SchemaRegistry.Serdes.Avro
+new ProducerBuilder<K, Transaction>(config)
+    .SetValueSerializer(new AvroSerializer<Transaction>(schemaRegistryClient))
+```
+
+```java
+// Java — io.confluent:kafka-avro-serializer
+props.put("value.serializer", KafkaAvroSerializer.class);
+props.put("schema.registry.url", "http://schema-registry:8081");
+```
+
+---
+
 ### Étape 1 : Créer le projet API Web
 
 #### 💻 Option A : Visual Studio Code

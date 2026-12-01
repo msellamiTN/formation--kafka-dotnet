@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import os
@@ -9,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
+from .avro_service import TRANSACTION_AVRO_SCHEMA, AvroSerializationService
 from .kafka_service import SerializationProducerService
 from .models import (
     ProduceResultDto,
@@ -28,8 +30,10 @@ KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 KAFKA_TOPIC = os.getenv("KAFKA_TOPIC", "banking.transactions")
 SCHEMA_REGISTRY_URL = os.getenv("SCHEMA_REGISTRY_URL", "http://localhost:8081")
 SCHEMA_REGISTRY_SUBJECT_PREFIX = os.getenv("SCHEMA_REGISTRY_SUBJECT_PREFIX", "ebanking")
+KAFKA_TOPIC_AVRO = os.getenv("KAFKA_TOPIC_AVRO", "banking.transactions.avro")
 
 producer_service: SerializationProducerService | None = None
+avro_service: AvroSerializationService | None = None
 schema_registry: SchemaRegistryService | None = None
 
 TRANSACTION_V1_SCHEMA = json.dumps(
@@ -75,17 +79,22 @@ TRANSACTION_V2_SCHEMA = json.dumps(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global producer_service, schema_registry
+    global producer_service, avro_service, schema_registry
     producer_service = SerializationProducerService(KAFKA_BOOTSTRAP_SERVERS, KAFKA_TOPIC)
+    avro_service = AvroSerializationService(
+        KAFKA_BOOTSTRAP_SERVERS, SCHEMA_REGISTRY_URL, KAFKA_TOPIC_AVRO
+    )
     schema_registry = SchemaRegistryService(SCHEMA_REGISTRY_URL, SCHEMA_REGISTRY_SUBJECT_PREFIX)
     logger.info("=" * 40)
     logger.info("  E-Banking Serialization API (Python)")
     logger.info("  Swagger UI      : http://localhost:8080/docs")
     logger.info("  Kafka           : %s", KAFKA_BOOTSTRAP_SERVERS)
     logger.info("  Schema Registry : %s", SCHEMA_REGISTRY_URL)
+    logger.info("  Topic Avro      : %s", KAFKA_TOPIC_AVRO)
     logger.info("=" * 40)
     yield
     producer_service.close()
+    avro_service.close()
     await schema_registry.close()
 
 
@@ -108,6 +117,11 @@ def _producer() -> SerializationProducerService:
 def _registry() -> SchemaRegistryService:
     assert schema_registry is not None
     return schema_registry
+
+
+def _avro() -> AvroSerializationService:
+    assert avro_service is not None
+    return avro_service
 
 
 def _enc(obj):
@@ -154,6 +168,50 @@ async def send_transaction_v2(tx: TransactionV2):
         tx.transaction_id = f"TX-V2-{uuid4().hex[:8]}"
     tx.timestamp = datetime.now(timezone.utc)
     return _status_response(await _producer().send_transaction_v2(tx))
+
+
+# ---------------------------------------------------------------------------
+# Avro — vrai pipeline Schema Registry (TP M2i : gestion des schémas)
+# ---------------------------------------------------------------------------
+
+
+@app.post("/api/transactions/avro", tags=["Avro — Schema Registry"])
+async def send_transaction_avro(tx: Transaction):
+    """Produit une transaction encodée en **Avro binaire** via le Schema Registry.
+
+    Wire format Confluent : `[magic 0x00][schemaId 4B][payload Avro]` — le schéma
+    est auto-enregistré sous le sujet `{topic}-value` à la première production.
+    """
+    if not tx.transaction_id or not tx.transaction_id.strip():
+        tx.transaction_id = f"TX-AVRO-{uuid4().hex[:8]}"
+    tx.timestamp = datetime.now(timezone.utc)
+    try:
+        delivery = await asyncio.to_thread(_avro().produce, tx)
+    except ValueError as exc:
+        return JSONResponse(status_code=400, content={"status": "RejectedByValidation", "errorMessage": str(exc)})
+    except Exception as exc:
+        return JSONResponse(status_code=502, content={"status": "SerializationError", "errorMessage": str(exc)})
+    return _enc({"status": "Produced", "transactionId": tx.transaction_id, **delivery})
+
+
+@app.post("/api/transactions/avro/roundtrip", tags=["Avro — Schema Registry"])
+async def avro_roundtrip(tx: Transaction):
+    """Sérialise puis désérialise en mémoire — démontre le format wire Avro
+    (magic byte + schema id + payload binaire) et compare les tailles JSON/Avro."""
+    tx.timestamp = datetime.now(timezone.utc)
+    try:
+        result = await asyncio.to_thread(_avro().roundtrip, tx)
+    except ValueError as exc:
+        return JSONResponse(status_code=400, content={"status": "RejectedByValidation", "errorMessage": str(exc)})
+    except Exception as exc:
+        return JSONResponse(status_code=502, content={"status": "SerializationError", "errorMessage": str(exc)})
+    return _enc(result)
+
+
+@app.get("/api/transactions/avro/schema", tags=["Avro — Schema Registry"])
+async def avro_schema():
+    """Le schéma Avro v1 utilisé par le pipeline (enregistré sous `{topic}-value`)."""
+    return _enc({"subject": f"{KAFKA_TOPIC_AVRO}-value", "schema": json.loads(TRANSACTION_AVRO_SCHEMA)})
 
 
 @app.get("/api/transactions/schema-info", tags=["Transactions"])

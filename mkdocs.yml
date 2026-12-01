@@ -1,0 +1,210 @@
+site_name: Formation Apache Kafka — E-Banking
+site_description: Formation Apache Kafka 3 jours — pistes .NET 8, Java 17 et Python 3.12 — scénario E-Banking, Docker et OpenShift.
+site_url: https://msellamitn.github.io/formation--kafka-dotnet/
+repo_url: https://github.com/msellamiTN/formation--kafka-dotnet
+repo_name: msellamiTN/formation--kafka-dotnet
+edit_uri: edit/main/
+copyright: Data2AI Academy — Formation Apache Kafka
+
+docs_dir: .
+
+# Le repo entier sert de source : chaque README.md devient l'index.html
+# de son dossier (liens GitHub-style « ../lab-1.2b/ » résolus).
+exclude:
+  - .git
+  - .github
+  - .vscode
+  - .vs
+  - .idea
+  - .windsurf
+  - site
+  - mkdocs.yml
+  - "*/bin"
+  - "*/bin/*"
+  - "*/obj"
+  - "*/obj/*"
+  - "*/publish"
+  - "*/publish/*"
+  - "*/target"
+  - "*/target/*"
+  - "*/node_modules"
+  - "*/.venv"
+  - "*/__pycache__"
+  - "*/__pycache__/*"
+  - "*/.pytest_cache"
+  - "*/.mvn"
+  - "*/.gradle"
+
+theme:
+  name: material
+  language: fr
+  logo: simple/apachekafka
+  icon:
+    repo: fontawesome/brands/github
+    edit: material/pencil
+    view: material/eye
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Basculer en mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Basculer en mode clair
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search:
+      lang: fr
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/msellamiTN/formation--kafka-dotnet
+      name: Code source sur GitHub
+
+nav:
+  - Accueil: README.md
+  - Programme officiel M2i: docs/PROGRAMME-M2I.md
+  - Parcours des labs: docs/LABS.md
+  - Guide Piste Python: docs/PYTHON-TRACK.md
+  - Jour 1 — Fondations:
+    - Module 01 — Cluster & Infrastructure:
+      - day-01-foundations/module-01-cluster/README.md
+      - Stack Docker (infra): day-01-foundations/module-01-cluster/infra/README.md
+      - Scripts infra: day-01-foundations/module-01-cluster/infra/scripts/README.md
+      - Installation OpenShift: day-01-foundations/module-01-cluster/infra/install_openshift.md
+      - Guide scripts OpenShift: day-01-foundations/module-01-cluster/infra/scripts/README-OPENSHIFT.md
+      - Kafka Sandbox: day-01-foundations/module-01-cluster/kafka-sandbox/README.md
+    - Module 02 — Kafka Producer:
+      - day-01-foundations/module-02-producer/README.md
+      - Guide Visual Studio: "day-01-foundations/module-02-producer/README visual studio.md"
+      - Tutorial .NET: day-01-foundations/module-02-producer/TUTORIAL-DOTNET.md
+      - Lab 1.2a — Producer basique:
+        - .NET 8 (principal): day-01-foundations/module-02-producer/lab-1.2a-producer-basic/README.md
+        - Java 17: day-01-foundations/module-02-producer/lab-1.2a-producer-basic/java/README.md
+        - Python 3.12: day-01-foundations/module-02-producer/lab-1.2a-producer-basic/python/README.md
+      - Lab 1.2b — Producer avec clé:
+        - .NET 8 (principal): day-01-foundations/module-02-producer/lab-1.2b-producer-keyed/README.md
+        - Java 17: day-01-foundations/module-02-producer/lab-1.2b-producer-keyed/java/README.md
+        - Python 3.12: day-01-foundations/module-02-producer/lab-1.2b-producer-keyed/python/README.md
+      - Lab 1.2c — Gestion d'erreurs & DLQ:
+        - .NET 8 (principal): day-01-foundations/module-02-producer/lab-1.2c-producer-error-handling/README.md
+        - Java 17: day-01-foundations/module-02-producer/lab-1.2c-producer-error-handling/java/README.md
+        - Python 3.12: day-01-foundations/module-02-producer/lab-1.2c-producer-error-handling/python/README.md
+    - Module 03 — Kafka Consumer:
+      - day-01-foundations/module-03-consumer/README.md
+      - Lab 1.3a — Consumer basique (fraude):
+        - .NET 8 (principal): day-01-foundations/module-03-consumer/lab-1.3a-consumer-basic/README.md
+        - Java 17: day-01-foundations/module-03-consumer/lab-1.3a-consumer-basic/java/README.md
+        - Python 3.12: day-01-foundations/module-03-consumer/lab-1.3a-consumer-basic/python/README.md
+      - Lab 1.3b — Consumer group (balances):
+        - .NET 8 (principal): day-01-foundations/module-03-consumer/lab-1.3b-consumer-group/README.md
+        - Java 17: day-01-foundations/module-03-consumer/lab-1.3b-consumer-group/java/README.md
+        - Python 3.12: day-01-foundations/module-03-consumer/lab-1.3b-consumer-group/python/README.md
+      - Lab 1.3c — Manual commit (audit):
+        - .NET 8 (principal): day-01-foundations/module-03-consumer/lab-1.3c-consumer-manual-commit/README.md
+        - Java 17: day-01-foundations/module-03-consumer/lab-1.3c-consumer-manual-commit/java/README.md
+        - Python 3.12: day-01-foundations/module-03-consumer/lab-1.3c-consumer-manual-commit/python/README.md
+    - Scripts Jour 1: day-01-foundations/scripts/README.md
+  - Jour 2 — Développement:
+    - day-02-development/README.md
+    - Module 04 — Patterns avancés:
+      - day-02-development/module-04-advanced-patterns/README.md
+      - Lab 2.1a — Sérialisation & Schema Registry:
+        - .NET 8 (principal): day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/README.md
+        - Java 17: day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/java/README.md
+        - Python 3.12: day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/python/README.md
+      - Lab 2.2a — Producer idempotent:
+        - .NET 8 (principal): day-02-development/module-04-advanced-patterns/lab-2.2-producer-advanced/README.md
+        - Java 17: day-02-development/module-04-advanced-patterns/lab-2.2-producer-advanced/java/README.md
+        - Python 3.12: day-02-development/module-04-advanced-patterns/lab-2.2-producer-advanced/python/README.md
+      - Lab 2.2b — Transactions Kafka:
+        - .NET 8 (principal): day-02-development/module-04-advanced-patterns/lab-2.2b-transactions/README.md
+        - Java 17: day-02-development/module-04-advanced-patterns/lab-2.2b-transactions/java/README.md
+        - Python 3.12: day-02-development/module-04-advanced-patterns/lab-2.2b-transactions/python/README.md
+      - Lab 2.3a — Consumer DLT & retry:
+        - .NET 8 (principal): day-02-development/module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/README.md
+        - Java 17: day-02-development/module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/java/README.md
+        - Python 3.12: day-02-development/module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/python/README.md
+    - Scripts Jour 2: day-02-development/scripts/README.md
+  - Jour 3 — Intégration:
+    - day-03-integration/README.md
+    - Module 05 — Kafka Streams & ksqlDB:
+      - day-03-integration/module-05-kafka-streams-ksqldb/README.md
+      - Tutorial Java: day-03-integration/module-05-kafka-streams-ksqldb/TUTORIAL-JAVA.md
+      - Python (ksqlDB REST): day-03-integration/module-05-kafka-streams-ksqldb/python/README.md
+      - Java: day-03-integration/module-05-kafka-streams-ksqldb/java/README.md
+      - .NET — BankingKsqlDBLab: day-03-integration/module-05-kafka-streams-ksqldb/dotnet/BankingKsqlDBLab/README.md
+      - .NET — M05StreamsApi: day-03-integration/module-05-kafka-streams-ksqldb/dotnet/M05StreamsApi/README.md
+      - Scripts: day-03-integration/module-05-kafka-streams-ksqldb/scripts/README.md
+    - Module 06 — Kafka Connect (CDC):
+      - day-03-integration/module-06-kafka-connect/README.md
+      - Tutorial: day-03-integration/module-06-kafka-connect/TUTORIAL.md
+      - Exemples SQL Server CDC: day-03-integration/module-06-kafka-connect/SQLSERVER-CDC-EXAMPLES.md
+      - Scripts: day-03-integration/module-06-kafka-connect/scripts/README.md
+      - Scripts OpenShift: day-03-integration/module-06-kafka-connect/scripts/openshift/README.md
+    - Module 07 — Tests & Qualité:
+      - day-03-integration/module-07-testing/README.md
+      - Tutorial: day-03-integration/module-07-testing/TUTORIAL.md
+      - Tutorial .NET: day-03-integration/module-07-testing/TUTORIAL-DOTNET.md
+      - Java: day-03-integration/module-07-testing/java/README.md
+    - Module 08 — Observabilité:
+      - day-03-integration/module-08-observability/README.md
+      - Tutorial: day-03-integration/module-08-observability/TUTORIAL.md
+      - Java: day-03-integration/module-08-observability/java/README.md
+      - Python: day-03-integration/module-08-observability/python/README.md
+    - Scripts Jour 3: day-03-integration/scripts/README.md
+  - Annexes:
+    - Plan pédagogique Jour 1: "docs/kafka-training day-01.md"
+    - Scripts transverses: scripts/README.md
+    - Archives:
+      - archive/README.md
+      - Tutorial .NET (archive): archive/TUTORIAL-DOTNET.md
+      - Tutorial Java (archive): archive/TUTORIAL-JAVA.md
+      - Tutorial VS2022 (archive): archive/TUTORIAL-VS2022.md

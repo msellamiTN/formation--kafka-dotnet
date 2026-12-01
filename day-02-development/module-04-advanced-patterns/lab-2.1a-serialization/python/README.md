@@ -59,6 +59,16 @@ Enveloppe `httpx` sur les endpoints Confluent-compatibles :
 | `GET /apis/ccompat/v7/subjects` | `GET /api/schemaregistry/subjects` |
 | `POST .../subjects/{s}/versions` | `POST /api/schemaregistry/schemas/register` |
 
+### `app/avro_service.py` — pipeline Avro réel (TP M2i)
+
+`confluent_kafka.schema_registry.avro` — l'équivalent Python de `AvroSerializer<Transaction>` (.NET) / `KafkaAvroSerializer` (Java) :
+
+```
+[0x00 magic byte][schemaId — 4 octets big-endian][payload Avro binaire]
+```
+
+Le schéma `.avsc` est **auto-enregistré** sous le sujet `banking.transactions.avro-value` à la première sérialisation — conventions de nommage Confluent (`{topic}-value`).
+
 ## ⚙️ Configuration
 
 | Paramètre Producer | Valeur |
@@ -72,6 +82,7 @@ Enveloppe `httpx` sur les endpoints Confluent-compatibles :
 | `KAFKA_TOPIC` | `banking.transactions` |
 | `SCHEMA_REGISTRY_URL` | `http://localhost:8081` |
 | `SCHEMA_REGISTRY_SUBJECT_PREFIX` | `ebanking` |
+| `KAFKA_TOPIC_AVRO` | `banking.transactions.avro` |
 
 ## 🚀 Construire & lancer
 
@@ -102,6 +113,9 @@ Swagger UI : <http://localhost:8080/docs>
 |---------|----------|-------------|
 | `POST` | `/api/transactions` | v1 avec validation typée (200/400/500) |
 | `POST` | `/api/transactions/v2` | v2 avec `riskScore`/`sourceChannel` |
+| `POST` | `/api/transactions/avro` | **Avro binaire** → topic `banking.transactions.avro` |
+| `POST` | `/api/transactions/avro/roundtrip` | Sérialise/désérialise en mémoire — anatomie du frame + JSON vs Avro |
+| `GET` | `/api/transactions/avro/schema` | Schéma `.avsc` v1 du sujet `…-value` |
 | `GET` | `/api/transactions/schema-info` | Schémas, compatibilité, headers |
 | `GET` | `/api/transactions/metrics` | Compteurs v1/v2/validation/sérialisation |
 | `GET` | `/health` | Health check (miroir `MapGet("/health")` .NET) |
@@ -147,9 +161,32 @@ curl -s -X POST http://localhost:8080/api/transactions/v2 \
 
 Un consumer v1 (labs 1.3a/b/c) peut lire les messages v2 : les champs `riskScore`/`sourceChannel` sont **ignorés**. C'est la démonstration de la compatibilité BACKWARD.
 
+**4. Avro réel — le TP M2i « gestion des schémas » :**
+
+```bash
+# Roundtrip : anatomie du frame Confluent + comparaison JSON vs Avro
+curl -s -X POST http://localhost:8080/api/transactions/avro/roundtrip \
+  -H "Content-Type: application/json" \
+  -d '{"transactionId":"TX-AVRO-1","customerId":"C1","fromAccount":"FR76","toAccount":"FR77","amount":250,"currency":"EUR","type":1}'
+# → { "jsonBytes": 260, "avroBytes": 127, "compressionRatio": "-51%",
+#     "wireFormat": { "magicByte": "0x00", "schemaId": 1, "headerHex": "00 00 00 00 01" } }
+```
+
+```bash
+# Produire un vrai message Avro binaire sur banking.transactions.avro
+curl -s -X POST http://localhost:8080/api/transactions/avro \
+  -H "Content-Type: application/json" \
+  -d '{"customerId":"C1","fromAccount":"FR76","toAccount":"FR77","amount":250,"currency":"EUR","type":1}'
+
+# Le schéma auto-enregistré apparaît dans le registry :
+curl -s http://localhost:8080/api/schemaregistry/subjects
+# → [..., "banking.transactions.avro-value"]
+```
+
 ## 🏋️ Exercices
 
 1. Ajouter un champ `ipAddress` au schéma v2 (dans `TRANSACTION_V2_SCHEMA` de `main.py`) et l'enregistrer → le consumer v1 le tolère-t-il ?
+2. Ajouter `ipAddress` au schéma **Avro** (`TRANSACTION_AVRO_SCHEMA`) → vérifier que le roundtrip le transporte (compatibilité Avro native).
 2. Rendre `riskScore` **obligatoire** (non-nullable) dans v2 → casser la compatibilité FORWARD. Observer l'erreur côté registry.
 3. Modifier `TransactionJsonSerializer.validate()` pour rejeter les montants > 100 000 → tester un rejet.
 
@@ -160,6 +197,7 @@ Un consumer v1 (labs 1.3a/b/c) peut lire les messages v2 : les champs `riskScore
 | `503` sur `/api/schemaregistry/*` | Registry non démarré | `docker compose -f docker-compose.single-node.yml up -d schema-registry` |
 | `RejectedByValidation` en boucle | Champ manquant/invalide | Lire `errorMessage` → corriger le JSON |
 | `500` sur `/api/transactions` | Broker injoignable | Vérifier `KAFKA_BOOTSTRAP_SERVERS` |
+| `502` sur `/api/transactions/avro` | Registry down ou schéma incompatible | `GET /api/schemaregistry/health` ; vérifier le sujet `…avro-value` |
 
 ## ☁️ OpenShift
 

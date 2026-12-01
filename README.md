@@ -1,5 +1,10 @@
 # Formation Apache Kafka — .NET / Java / Python
 
+[![Documentation](https://img.shields.io/badge/📖_Site_de_la_formation-GitHub_Pages-teal)](https://msellamitn.github.io/formation--kafka-dotnet/)
+[![Docs](https://github.com/msellamiTN/formation--kafka-dotnet/actions/workflows/docs.yml/badge.svg)](https://github.com/msellamiTN/formation--kafka-dotnet/actions/workflows/docs.yml)
+
+> 🌐 **Site web** : https://msellamitn.github.io/formation--kafka-dotnet/ — généré automatiquement (MkDocs Material) à chaque push sur `main`.
+
 > **Programme complet** : 3 jours | **Stack** : .NET 8 (`Confluent.Kafka`), Java 17 (`spring-kafka`), Python 3.12 (`confluent-kafka` + FastAPI), Docker, OpenShift | **Scénario** : E-Banking
 >
 > Chaque lab applicatif propose trois implémentations équivalentes : `dotnet/` (ou projet .NET à la racine du lab), `java/` et `python/` — mêmes endpoints REST, même configuration Kafka, mêmes concepts.

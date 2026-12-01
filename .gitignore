@@ -1,0 +1,32 @@
+# MkDocs build output
+site/
+
+# .NET build artifacts
+bin/
+obj/
+publish/
+*.user
+.vs/
+
+# Java build artifacts
+target/
+*.class
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node (si présent)
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# Divers
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
