@@ -65,6 +65,21 @@ portainer          Up X minutes
 !!! warning "Conflit de port"
     Le port **8080** est réservé aux **APIs des labs** (uvicorn/dotnet/java). Kafka UI a été déplacé sur **:8090** pour éviter la collision.
 
+### 🔑 Récupération des tokens d'accès
+
+```bash
+# Portainer — setup_token à coller dans l'écran d'init (premier démarrage)
+docker logs portainer 2>&1 | grep -i "setup_token"
+
+# JupyterLab — token pour http://localhost:8888
+docker logs jupyterlab 2>&1 | grep -i token
+```
+
+| Service | Accès |
+|---------|-------|
+| Portainer <https://localhost:9443> | `setup_token` des logs (ou créer l'admin à la 1re ouverture) |
+| JupyterLab <http://localhost:8888> | URL avec `?token=…` dans les logs |
+
 ## Étape 5 — Choisir son premier lab
 
 → **[Parcours des labs](LABS.md)** : commencer par **LAB 1.2a — Producer basique**, dans la piste de son choix (🟣 .NET · ☕ Java · 🐍 Python).
