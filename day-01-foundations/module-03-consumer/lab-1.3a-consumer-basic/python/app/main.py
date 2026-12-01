@@ -79,10 +79,18 @@ async def get_health():
     """Health check incluant le statut du consumer (503 si dégradé)."""
     metrics = _consumer().get_metrics()
     is_healthy = metrics.consumer_status in ("Consuming", "Running")
-    uptime = (
-        (datetime.now(timezone.utc) - metrics.started_at).total_seconds()
+    # TimeSpan .NET → "HH:MM:SS.fffffff" (miroir de DateTime.UtcNow - StartedAt)
+    delta = (
+        datetime.now(timezone.utc) - metrics.started_at
         if metrics.started_at
-        else 0
+        else None
+    )
+    uptime = (
+        f"{int(delta.total_seconds() // 3600):02d}:"
+        f"{int(delta.total_seconds() % 3600 // 60):02d}:"
+        f"{int(delta.total_seconds() % 60):02d}.{delta.microseconds:06d}0"
+        if delta
+        else "00:00:00.0000000"
     )
     status = {
         "status": "Healthy" if is_healthy else "Degraded",
@@ -90,7 +98,7 @@ async def get_health():
         "consumerStatus": metrics.consumer_status,
         "messagesProcessed": metrics.messages_consumed,
         "lastMessageAt": metrics.last_message_at,
-        "uptimeSeconds": uptime,
+        "uptime": uptime,
     }
     return JSONResponse(status_code=200 if is_healthy else 503, content=_jsonable(status))
 

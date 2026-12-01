@@ -63,7 +63,7 @@ Swagger UI : <http://localhost:8080/docs>
 **Tester le rebalancing** — lancer une 2ᵉ instance sur un autre port :
 
 ```bash
-PORT=8081 uvicorn app.main:app --port 8081
+uvicorn app.main:app --port 8081
 # → les partitions se répartissent entre les 2 membres du groupe
 # → observer les événements dans /api/balance/rebalancing-history
 ```
@@ -93,9 +93,10 @@ docker run --rm --network bhf-kafka-network \
 # 1. Instance A démarre seule → reçoit toutes les partitions
 uvicorn app.main:app --port 8080
 
-# 2. Publier des transactions (lab 1.2a sur :8090)
+# 2. Publier des transactions (producer du lab 1.2a sur un autre port :
+#    dans son dossier python/, lancer `uvicorn app.main:app --port 8090`)
 # 3. Démarrer instance B → rebalance cooperative-sticky
-PORT=8081 uvicorn app.main:app --port 8081
+uvicorn app.main:app --port 8081
 
 # 4. Observer la redistribution
 curl -s http://localhost:8080/api/balance/rebalancing-history | jq .
