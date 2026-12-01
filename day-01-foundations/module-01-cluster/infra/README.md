@@ -67,7 +67,7 @@ Les trois stacks (`base`, `single-node`, `cluster`) incluent les services suivan
 | Portainer | `portainer/portainer-ce:lts` | 9443 | Interface d'administration Docker (https://localhost:9443). `setup_token` via `docker logs portainer 2>&1 \| grep -i setup_token` |
 | Schema Registry | `quay.io/apicurio/apicurio-registry-mem:2.5.11.Final` | 8081 | Gestion des schémas Avro/JSON (lab 2.1a) — API compatible Confluent `ccompat/v7` |
 
-> ⚠️ **Permissions des dossiers bind-mount** : `./notebooks` et `./python` sont créés par Docker en `root:root` à la première montée. `CHOWN_HOME=yes` re-chown `work/` côté Jupyter automatiquement ; pour écrire depuis l'hôte : `sudo chown -R $USER:$USER notebooks/ python/`.
+> ⚠️ **Permissions des dossiers bind-mount** : `./notebooks` et `./python` sont créés par Docker en `root:root` à la première montée. `CHOWN_HOME=yes` re-chown `work/` côté Jupyter automatiquement. Sans sudo, via les conteneurs : `docker exec -u root jupyterlab chown -R jovyan:users /home/jovyan/work` et `docker exec -u root python chown -R 1000:100 /app`.
 
 ## Avantages KRaft
 

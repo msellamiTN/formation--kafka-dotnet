@@ -105,8 +105,8 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --create \
 | `8081 already in use` | Ancien registry local | `docker rm -f schema-registry` |
 | API : `NoBrokersAvailable` | Mauvais bootstrap | Hôte → `localhost:9092` · Conteneur → `kafka:29092` |
 | API : `SchemaRegistry 503` | Registry pas démarré | `docker compose ... up -d schema-registry` |
-| JupyterLab : `Permission denied` dans `work/` | `./notebooks` créé en `root:root` par Docker | `sudo chown -R 1000:100 infra/notebooks` (déjà prévenu par `CHOWN_HOME=yes` au prochain recreate) |
-| Impossible d'écrire dans `infra/python/` depuis l'hôte | Idem — dossier `root:root` | `sudo chown -R $USER:$USER infra/python infra/notebooks` |
+| JupyterLab : `Permission denied` dans `work/` | `./notebooks` créé en `root:root` par Docker | `docker exec -u root jupyterlab chown -R jovyan:users /home/jovyan/work` (sans sudo — ou `CHOWN_HOME=yes` au recreate) |
+| Impossible d'écrire dans `infra/python/` depuis l'hôte | Idem — dossier `root:root` | `docker exec -u root python chown -R 1000:100 /app` (sans sudo) |
 | `jupyter/base-notebook:python-3.12: not found` | Tag inexistant (ancienne version) | `git pull` — corrigé en `:latest` |
 
 !!! success "Checkpoint avant de continuer"
