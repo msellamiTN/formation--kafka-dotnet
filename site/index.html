@@ -3,54 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A practical, guided Apache Kafka engineering course by Syntergence — Intelligence Engineering.">
-  <meta name="theme-color" content="#101827">
-  <title>Apache Kafka Engineering | Syntergence</title>
+  <meta name="description" content="Data2AI Academy: a guided, hands-on Apache Kafka engineering course with .NET, Java, Python, Docker and OpenShift labs.">
+  <meta name="theme-color" content="#0b1220">
+  <title>Apache Kafka Engineering | Data2AI Academy</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--text:#edf3fb;--muted:#a8b6c9;--blue:#76a9ff;--mint:#72e0c1}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#19335a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-    a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1080px;margin:auto;padding:32px 22px 70px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0 48px}.brand{font-weight:800;letter-spacing:.13em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;font-weight:600}
-    .eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:700}
-    h1{font-size:clamp(38px,7vw,68px);line-height:1.04;letter-spacing:-.045em;margin:16px 0}h1 span{color:var(--blue)}
-    .lead{max-width:700px;color:var(--muted);font-size:18px}.hero{padding:24px 0 54px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-    .btn{display:inline-block;border:1px solid var(--line);padding:11px 17px;border-radius:10px;font-weight:650}.primary{background:var(--blue);color:#081321;border-color:var(--blue)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:24px 0 44px}.card{background:linear-gradient(145deg,#15243a,#101a2b);border:1px solid var(--line);border-radius:16px;padding:20px}.card h3{margin:4px 0 8px}.card p{color:var(--muted);margin:0}
-    h2{font-size:25px;letter-spacing:-.02em}.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.pill{border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--muted);font-size:13px}
-    footer{border-top:1px solid var(--line);margin-top:52px;padding-top:22px;color:var(--muted);font-size:13px}
-    @media(max-width:560px){header{padding-bottom:30px}.wrap{padding-inline:17px}}
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--text:#edf3fb;--muted:#a8b6c9;--blue:#76a9ff;--mint:#72e0c1;--gold:#f2c879}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 82% 0%,#19365c 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{max-width:1120px;margin:auto;padding:28px 22px 72px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:8px 0 54px}.brand{font-weight:850;letter-spacing:.09em;font-size:19px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;font-weight:650}.toplink{font-size:14px}
+    .eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:.15em;font-size:11px;font-weight:800}
+    h1{font-size:clamp(40px,7vw,72px);line-height:1.02;letter-spacing:-.055em;margin:17px 0}h1 span{color:var(--blue)}
+    .lead{max-width:760px;color:var(--muted);font-size:18px}.hero{padding:14px 0 58px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+    .btn{display:inline-block;border:1px solid var(--line);padding:11px 17px;border-radius:10px;font-weight:700}.primary{background:var(--blue);color:#081321;border-color:var(--blue)}
+    .meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px}.pill{border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--muted);font-size:12px}
+    h2{font-size:26px;letter-spacing:-.025em;margin:0 0 8px}.section-intro{color:var(--muted);margin:0 0 22px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin:22px 0 48px}.card{background:linear-gradient(145deg,#15243a,#101a2b);border:1px solid var(--line);border-radius:16px;padding:21px;display:flex;flex-direction:column;min-height:225px}.card h3{margin:8px 0 7px;font-size:19px}.card p{color:var(--muted);margin:0 0 15px}.card .more{margin-top:auto;font-weight:700}
+    .callout{border:1px solid #36516e;background:#101e31;border-radius:16px;padding:22px;margin:0 0 42px}.callout strong{color:var(--gold)}
+    .principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}.principle{border-left:2px solid var(--mint);padding:3px 0 3px 13px}.principle b{display:block}.principle span{color:var(--muted);font-size:14px}
+    footer{border-top:1px solid var(--line);margin-top:54px;padding-top:22px;color:var(--muted);font-size:13px}
+    @media(max-width:560px){header{padding-bottom:32px}.wrap{padding-inline:17px}.toplink{max-width:125px;text-align:right}}
   </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">SYNTERGENCE<small>INTELLIGENCE ENGINEERING</small></div>
-    <a href="https://github.com/msellamiTN/formation--kafka-dotnet">Course repository ↗</a>
+    <a href="./" aria-label="Data2AI Academy home" style="color:inherit;text-decoration:none"><div class="brand">Data2AI<small>INTELLIGENCE ENGINEERING</small></div></a>
+    <a class="toplink" href="https://github.com/msellamiTN/formation--kafka-dotnet">Course repository ↗</a>
   </header>
+
   <main>
     <section class="hero">
-      <div class="eyebrow">Engineering learning path · Streaming systems</div>
+      <div class="eyebrow">Data2AI Academy · Practical engineering path</div>
       <h1>Apache Kafka<br><span>in Practice.</span></h1>
-      <p class="lead">A guided, hands-on engineering course built around a realistic e-banking scenario. Learn to design, develop, test, operate and observe event-driven systems with Kafka and .NET — with equivalent Java and Python tracks.</p>
+      <p class="lead">Build event-driven systems through a realistic e-banking case study. This self-paced learning path takes you from Kafka fundamentals to application development, integration, testing and observability—with guided, executable labs for .NET, Java and Python.</p>
       <div class="actions">
-        <a class="btn primary" href="https://github.com/msellamiTN/formation--kafka-dotnet#quick-start">Start the course →</a>
-        <a class="btn" href="https://github.com/msellamiTN/formation--kafka-dotnet">Browse source & labs</a>
+        <a class="btn primary" href="https://github.com/msellamiTN/formation--kafka-dotnet#quick-start">Start learning →</a>
+        <a class="btn" href="https://github.com/msellamiTN/formation--kafka-dotnet">Explore source code & labs</a>
       </div>
-      <div class="meta"><span class="pill">3 days · 18 hours</span><span class="pill">.NET 8 · Java 17 · Python 3.12</span><span class="pill">Docker · OpenShift</span><span class="pill">E-Banking case study</span></div>
+      <div class="meta"><span class="pill">3-day learning path · 18 hours</span><span class="pill">.NET 8 · Java 17 · Python 3.12</span><span class="pill">Docker · Kubernetes · OpenShift</span><span class="pill">E-banking scenario</span></div>
     </section>
-    <h2>Learning journey</h2>
-    <section class="grid">
-      <article class="card"><div class="eyebrow">01 · Foundations</div><h3>Kafka fundamentals</h3><p>Cluster architecture, KRaft, topics, partitions, producers, consumers and consumer groups.</p><p style="margin-top:14px"><a href="https://github.com/msellamiTN/formation--kafka-dotnet/tree/main/day-01-foundations">Explore Day 01 →</a></p></article>
-      <article class="card"><div class="eyebrow">02 · Development</div><h3>Production patterns</h3><p>Serialization, schema evolution, idempotence, transactions, retries and dead-letter topics.</p><p style="margin-top:14px"><a href="https://github.com/msellamiTN/formation--kafka-dotnet/tree/main/day-02-development">Explore Day 02 →</a></p></article>
-      <article class="card"><div class="eyebrow">03 · Operations</div><h3>Integration & observability</h3><p>Kafka Streams, Kafka Connect, testing, metrics, tracing and operational practices.</p><p style="margin-top:14px"><a href="https://github.com/msellamiTN/formation--kafka-dotnet/tree/main/day-03-integration">Explore Day 03 →</a></p></article>
+
+    <section aria-labelledby="journey">
+      <h2 id="journey">Your learning journey</h2>
+      <p class="section-intro">Follow the sequence, complete each lab, inspect the expected result, then validate your work before moving on.</p>
+      <div class="grid">
+        <article class="card">
+          <div class="eyebrow">01 · Foundations</div><h3>Understand and produce events</h3>
+          <p>Set up the Kafka environment, understand cluster fundamentals, create producers and build your first event flows.</p>
+          <a class="more" href="https://github.com/msellamiTN/formation--kafka-dotnet/tree/main/day-01-foundations">Open Day 01 modules →</a>
+        </article>
+        <article class="card">
+          <div class="eyebrow">02 · Development</div><h3>Build reliable applications</h3>
+          <p>Work with consumers and advanced messaging patterns. Develop, run and validate application code step by step.</p>
+          <a class="more" href="https://github.com/msellamiTN/formation--kafka-dotnet/tree/main/day-02-development">Open Day 02 modules →</a>
+        </article>
+        <article class="card">
+          <div class="eyebrow">03 · Integration & operations</div><h3>Operate production-style pipelines</h3>
+          <p>Explore Kafka Streams and ksqlDB, Kafka Connect, automated testing, metrics, dashboards and observability.</p>
+          <a class="more" href="https://github.com/msellamiTN/formation--kafka-dotnet/tree/main/day-03-integration">Open Day 03 modules →</a>
+        </article>
+      </div>
     </section>
-    <h2>Learn by building</h2>
-    <p class="lead">Every stage connects concepts to executable labs, scripts, expected outputs and troubleshooting guidance. The repository is the source of truth for all course materials and updates.</p>
+
+    <section class="callout" aria-labelledby="method">
+      <div class="eyebrow">Data2AI learning method</div>
+      <h2 id="method">Learn it. Build it. Prove it.</h2>
+      <p class="section-intro">The repository is the source of truth. The course is designed around practical execution—not passive reading.</p>
+      <div class="principles">
+        <div class="principle"><b>Understand</b><span>Concepts, architecture diagrams and practical context.</span></div>
+        <div class="principle"><b>Implement</b><span>Guided steps, code walkthroughs and runnable scripts.</span></div>
+        <div class="principle"><b>Validate</b><span>Commands, expected outputs and validation checks.</span></div>
+        <div class="principle"><b>Troubleshoot</b><span>Common failures, diagnostic tips and recovery paths.</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Start with the course guide</h2>
+      <p class="section-intro">Read the repository quick start before launching the labs. Check prerequisites and environment instructions first.</p>
+      <p><a href="https://github.com/msellamiTN/formation--kafka-dotnet#quick-start">Repository quick start →</a> · <a href="https://github.com/msellamiTN/formation--kafka-dotnet/blob/main/README.md">Course README →</a></p>
+    </section>
   </main>
+
   <footer>
-    <strong>Syntergence — Intelligence Engineering</strong><br>
-    Research · Learning · Architecture<br>
-    Course content and practical labs: <a href="https://github.com/msellamiTN/formation--kafka-dotnet">GitHub repository</a>.
+    <strong>Data2AI — Intelligence Engineering</strong><br>
+    Research · Academy · Engineering<br>
+    Practical learning paths and engineering labs: <a href="https://github.com/msellamiTN/formation--kafka-dotnet">GitHub course repository</a>.
   </footer>
 </div>
 </body>
