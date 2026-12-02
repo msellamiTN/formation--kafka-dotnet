@@ -77,11 +77,11 @@ cp "$REPO_ROOT/scripts/labtest/run_tests.py" "$STAGE/run_tests.py"
 echo "▸ [2/5] Installation des dépendances dans le conteneur python (une fois)…"
 # Versions pinnées — identiques aux requirements.txt des labs (un unpinned
 # confluent-kafka casse le schema-registry client de lab-2.1a)
-DEPS="fastapi==0.115.6 uvicorn==0.32.1 confluent-kafka==2.8.0 pydantic==2.10.4 httpx==0.28.1 fastavro==1.9.7 requests==2.32.3 attrs==24.2.0 prometheus-client==0.21.1 opentelemetry-sdk==1.29.0 opentelemetry-exporter-otlp-proto-http==1.29.0"
+DEPS="fastapi==0.115.6 uvicorn==0.32.1 confluent-kafka==2.8.0 pydantic==2.10.4 httpx==0.28.1 fastavro==1.9.7 requests==2.32.3 attrs==24.2.0 cachetools==5.5.0 avro==1.12.0 prometheus-client==0.21.1 opentelemetry-sdk==1.29.0 opentelemetry-exporter-otlp-proto-http==1.29.0"
 if ! docker exec python pip install --quiet --no-input $DEPS 2>/tmp/labtest-pip.err; then
     echo "  ⚠ installation complète échouée — tentative dépendances cœur seules"
     tail -3 /tmp/labtest-pip.err | sed 's/^/    /'
-    docker exec python pip install --quiet --no-input "fastapi==0.115.6" "uvicorn==0.32.1" "confluent-kafka==2.8.0" "pydantic==2.10.4" "httpx==0.28.1" "fastavro==1.9.7" "requests==2.32.3" "attrs==24.2.0" 2>/dev/null \
+    docker exec python pip install --quiet --no-input "fastapi==0.115.6" "uvicorn==0.32.1" "confluent-kafka==2.8.0" "pydantic==2.10.4" "httpx==0.28.1" "fastavro==1.9.7" "requests==2.32.3" "attrs==24.2.0" "cachetools==5.5.0" "avro==1.12.0" 2>/dev/null \
         && echo "  ✔ cœur installé (module-08 risque d'échouer sans opentelemetry)" \
         || { echo "  ✘ pip install impossible"; exit 1; }
 else
