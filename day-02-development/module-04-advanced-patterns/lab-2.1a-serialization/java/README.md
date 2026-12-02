@@ -75,29 +75,22 @@ flowchart LR
 java/
 ├── src/main/java/com/data2ai/kafka/serialization/
 │   ├── EBankingSerializationApplication.java
+│   ├── avro/
+│   │   └── AvroSerializationService.java      ← Step 10 (TP M2i Avro)
 │   ├── config/
-│   │   ├── KafkaConfig.java
-│   │   └── AvroConfig.java
+│   │   └── KafkaConfig.java
 │   ├── model/
-│   │   ├── Transaction.java
-│   │   ├── TransactionType.java
-│   │   ├── TransactionStatus.java
+│   │   ├── Transaction.java                   (TransactionType / TransactionStatus sont des enums internes)
 │   │   └── TransactionV2.java
-│   ├── serializer/
-│   │   ├── TransactionSerializer.java
-│   │   ├── TransactionDeserializer.java
-│   │   ├── AvroTransactionSerializer.java
-│   │   └── AvroTransactionDeserializer.java
 │   ├── producer/
 │   │   └── SerializationProducerService.java
 │   ├── consumer/
 │   │   └── SerializationConsumerService.java
 │   ├── controller/
-│   │   └── TransactionController.java
-│   ├── dto/
-│   │   └── CreateTransactionRequest.java
-│   └── service/
-│       └── SchemaEvolutionService.java
+│   │   ├── TransactionController.java
+│   │   └── RootController.java
+│   └── dto/
+│       └── CreateTransactionRequest.java
 ├── src/main/resources/
 │   └── application.yml
 └── pom.xml
@@ -717,6 +710,268 @@ logging:
     org.apache.kafka: WARN
     org.springframework.kafka: WARN
 ```
+
+---
+
+### Step 10: Avro & Schema Registry (`avro/AvroSerializationService.java`) — TP M2i
+
+> 🎯 **Programme M2i — Jour 2 matin** : *« Définition d'un schéma Avro, enregistrement dans
+> Schema Registry, et production de messages Avro »*. Dans cette étape vous écrivez le pipeline
+> Avro complet : schéma, sérialiseur Confluent, production binaire, et inspection du format wire.
+
+#### 10.1 Why Avro?
+
+JSON is self-describing: every message repeats field names (`"transactionId":`, `"amount":`…)
+and types are implicit. Avro separates the **schema** (stored once in the Schema Registry)
+from the **payload** (compact binary, no field names). Consumers read the schema id embedded
+in each message and fetch the schema from the registry — producers and consumers can evolve
+independently within compatibility rules.
+
+#### 10.2 The Confluent wire format — anatomy
+
+Every Avro message on the topic is framed like this:
+
+```
+┌─────────────┬──────────────────────┬─────────────────────────┐
+│ magic byte  │ schema id (4 bytes)  │ Avro binary payload     │
+│    0x00     │    big-endian        │ (no field names!)       │
+└─────────────┴──────────────────────┴─────────────────────────┘
+   1 byte           4 bytes                  variable
+```
+
+The magic byte `0x00` is the format version. The schema id references the registry —
+a consumer reads it, downloads the schema once, caches it, and decodes the binary payload.
+
+#### 10.3 Define the Avro schema
+
+Write the schema as a constant — it will be auto-registered under the subject
+`banking.transactions.avro-value` the first time a message is serialized:
+
+```java
+public static final String TRANSACTION_AVRO_SCHEMA =
+    "{"
+    + "\"type\": \"record\","
+    + "\"name\": \"Transaction\","
+    + "\"namespace\": \"ebanking\","
+    + "\"fields\": ["
+    + "{\"name\": \"transactionId\", \"type\": \"string\"},"
+    + "{\"name\": \"customerId\", \"type\": \"string\"},"
+    + "{\"name\": \"fromAccount\", \"type\": \"string\"},"
+    + "{\"name\": \"toAccount\", \"type\": \"string\"},"
+    + "{\"name\": \"amount\", \"type\": \"double\"},"
+    + "{\"name\": \"currency\", \"type\": \"string\", \"default\": \"EUR\"},"
+    + "{\"name\": \"type\", \"type\": \"int\"},"
+    + "{\"name\": \"description\", \"type\": [\"null\", \"string\"], \"default\": null},"
+    + "{\"name\": \"timestamp\", \"type\": \"string\"}"
+    + "]"
+    + "}";
+```
+
+**Key points to notice:**
+- `currency` has a **default** — schema evolution starts here: readers missing the field use `"EUR"`
+- `description` is a **union type** `["null", "string"]` — nullable fields must be unions in Avro
+- `type` is a plain `int` (enum ordinal) — compact but positional; a real project would use an Avro `enum`
+
+#### 10.4 Write the Avro service
+
+Create `avro/AvroSerializationService.java`. The dependencies are already in the pom
+(`org.apache.avro:avro` + `io.confluent:kafka-avro-serializer`):
+
+```java
+package com.data2ai.kafka.serialization.avro;
+
+import com.data2ai.kafka.serialization.model.Transaction;
+import io.confluent.kafka.serializers.KafkaAvroDeserializer;
+import io.confluent.kafka.serializers.KafkaAvroSerializer;
+import jakarta.annotation.PreDestroy;
+import org.apache.avro.Schema;
+import org.apache.avro.generic.GenericData;
+import org.apache.avro.generic.GenericRecord;
+import org.apache.kafka.clients.producer.*;
+import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AvroSerializationService {
+
+    // TRANSACTION_AVRO_SCHEMA constant from 10.3 here...
+
+    private final KafkaProducer<String, GenericRecord> producer;
+    private final KafkaAvroSerializer serializer;
+    private final KafkaAvroDeserializer deserializer;
+    private final Schema schema;
+
+    public AvroSerializationService(
+            @Value("${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}") String bootstrapServers,
+            @Value("${SCHEMA_REGISTRY_URL:http://localhost:8081}") String registryUrl,
+            @Value("${app.kafka.topic.avro:banking.transactions.avro}") String topic) {
+        // Apicurio exposes the Confluent-compatible API under /apis/ccompat/v7 —
+        // KafkaAvroSerializer calls /subjects etc. relative to this base URL.
+        if (!registryUrl.contains("/apis/ccompat")) {
+            registryUrl = registryUrl.replaceAll("/+$", "") + "/apis/ccompat/v7";
+        }
+        this.schema = new Schema.Parser().parse(TRANSACTION_AVRO_SCHEMA);
+
+        Map<String, Object> serdeConfig = Map.of(
+                "schema.registry.url", registryUrl,
+                "auto.register.schemas", true,   // registers {topic}-value on first use
+                "use.latest.version", false);
+        this.serializer = new KafkaAvroSerializer();
+        this.serializer.configure(serdeConfig, false);   // false = value serializer
+        this.deserializer = new KafkaAvroDeserializer();
+        this.deserializer.configure(serdeConfig, false);
+
+        Properties props = new Properties();
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ProducerConfig.ACKS_CONFIG, "all");
+        props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
+        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, KafkaAvroSerializer.class);
+        props.put("schema.registry.url", registryUrl);
+        this.producer = new KafkaProducer<>(props);
+    }
+}
+```
+
+> ⚠️ **Common mistake**: pointing `schema.registry.url` at the Apicurio root (`http://schema-registry:8081`).
+> The native Apicurio API is incompatible with the Confluent client — you must use the
+> compatibility endpoint **`/apis/ccompat/v7`**. Symptoms otherwise: 404s on `/subjects` and
+> serialization failures.
+
+#### 10.5 Convert Transaction → GenericRecord
+
+We use `GenericRecord` (schema-driven, no code generation). Alternative: generate typed classes
+with the `avro-maven-plugin` — see exercise 3.
+
+```java
+private GenericRecord toRecord(Transaction tx) {
+    GenericRecord record = new GenericData.Record(schema);
+    record.put("transactionId", tx.getTransactionId());
+    record.put("customerId", tx.getCustomerId());
+    record.put("fromAccount", tx.getFromAccount());
+    record.put("toAccount", tx.getToAccount());
+    record.put("amount", tx.getAmount() != null ? tx.getAmount().doubleValue() : 0.0);
+    record.put("currency", tx.getCurrency() != null ? tx.getCurrency() : "EUR");
+    record.put("type", tx.getType() != null ? tx.getType().ordinal() : 0);
+    record.put("description", tx.getDescription());
+    record.put("timestamp", tx.getTimestamp() != null
+        ? tx.getTimestamp().toString() : Instant.now().toString());
+    return record;
+}
+```
+
+Every `put` must match the schema type — a wrong type throws `AvroTypeException` **at
+serialization time**, before anything reaches the broker. That is the contract enforcement
+JSON never gives you.
+
+#### 10.6 Produce + roundtrip with wire inspection
+
+```java
+public Map<String, Object> produce(Transaction tx) throws Exception {
+    // ... (id/timestamp defaults) ...
+    GenericRecord record = toRecord(tx);
+    RecordMetadata meta = producer.send(
+        new ProducerRecord<>(topic, tx.getCustomerId(), record)).get(10, TimeUnit.SECONDS);
+    // return topic / partition / offset / subject
+}
+
+public Map<String, Object> roundtrip(Transaction tx) throws Exception {
+    GenericRecord record = toRecord(tx);
+    byte[] raw = serializer.serialize(topic, record);     // full wire frame
+
+    String magicByte = String.format("0x%02x", raw[0] & 0xff);
+    int schemaId = ByteBuffer.wrap(raw, 1, 4).getInt();   // 4 bytes big-endian
+    int avroBytes = raw.length - 5;
+    int jsonBytes = objectMapper.writeValueAsBytes(tx).length;
+
+    Object decoded = deserializer.deserialize(topic, raw);
+    // return anatomy + size comparison + decoded record
+}
+```
+
+> 🧠 **This is the heart of the TP**: learners see with their own eyes that the 5-byte header
+> (`00 00 00 00 07` for schema id 7) precedes a payload **smaller than the JSON** — typically
+> 60-70% of the JSON size for this schema, because field names are not repeated.
+
+#### 10.7 REST endpoints
+
+Add three endpoints to `TransactionController` (service injected via constructor):
+
+```java
+@PostMapping("/transactions/avro")
+public ResponseEntity<Map<String, Object>> createTransactionAvro(
+        @RequestBody CreateTransactionRequest request) { /* build Transaction → avroService.produce() */ }
+
+@PostMapping("/transactions/avro/roundtrip")
+public ResponseEntity<Map<String, Object>> avroRoundtrip(
+        @RequestBody CreateTransactionRequest request) { /* avroService.roundtrip() */ }
+
+@GetMapping("/transactions/avro/schema")
+public ResponseEntity<Map<String, Object>> avroSchema() { /* avroService.schema() */ }
+```
+
+#### 10.8 Test the Avro pipeline
+
+```bash
+# 1. Inspect the wire format — serialize + deserialize in memory
+curl -X POST http://localhost:8080/api/v1/transactions/avro/roundtrip \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
+    "amount": 1000.00, "currency": "EUR", "type": "TRANSFER",
+    "description": "Avro TP", "customerId": "CUST-001"
+  }'
+```
+
+Expected response — note the anatomy fields:
+
+```json
+{
+  "magicByte": "0x00",
+  "schemaId": 1,
+  "headerHex": "00 00 00 00 01",
+  "avroPayloadBytes": 96,
+  "jsonBytes": 262,
+  "compressionRatio": "36.6%",
+  "decoded": "{\"transactionId\": \"...\", ...}",
+  "schemaSubject": "banking.transactions.avro-value"
+}
+```
+
+```bash
+# 2. Produce a real Avro message to the topic
+curl -X POST http://localhost:8080/api/v1/transactions/avro \
+  -H "Content-Type: application/json" -d '{ ... same payload ... }'
+
+# 3. The schema used by the pipeline
+curl http://localhost:8080/api/v1/transactions/avro/schema
+
+# 4. Verify the schema was auto-registered in the registry
+curl http://localhost:8081/apis/ccompat/v7/subjects
+# → [ ..., "banking.transactions.avro-value", ... ]
+
+# 5. Consume raw and see the binary framing yourself
+docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions.avro \
+  --from-beginning --max-messages 1 | xxd | head -5
+# The first 5 bytes are the wire header: 00 then the schema id.
+```
+
+#### 10.9 Exercises
+
+1. **Schema evolution (backward)**: add an optional field `channel` (type `["null","string"]`,
+   default `null`) to the schema. Produce a message with the new schema, then read it with the
+   old consumer. Why doesn't it break? What compatibility mode protects this?
+2. **Break the contract on purpose**: in `toRecord`, put `amount` as a `String` (`"1000"`).
+   Observe the `AvroTypeException`. At which exact moment is it raised — produce or serialize?
+   Why is this better than a consumer-side failure?
+3. **Generated classes**: configure `org.apache.avro:avro-maven-plugin` in the pom to generate
+   a typed `Transaction` class from a `.avsc` file. Rewrite `toRecord` using the generated builder.
+   Compare with the `GenericRecord` approach — what do you gain, what do you lose?
+4. **Compatibility policy**: query `GET /apis/ccompat/v7/config` on the registry. Change the
+   compatibility level to `FULL` and re-run exercise 1 removing the default — what happens?
 
 ---
 
