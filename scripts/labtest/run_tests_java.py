@@ -233,7 +233,7 @@ def main():
     ])
     steps_for("lab-2.2-producer-advanced", 8417, [
         ("POST idempotent", "POST", "/api/v1/transactions/idempotent", TX, {200, 201}, None),
-        ("POST batch", "POST", "/api/v1/transactions/batch", {"customerId": "CUST-BATCH-001", "count": 5}, {200, 201}, None),
+        ("POST batch (liste brute — surface java)", "POST", "/api/v1/transactions/batch", BATCH, {200, 201}, None),
         ("GET stats", "GET", "/api/v1/stats", None, {200}, None),
         ("GET health", "GET", "/api/v1/health", None, {200}, None),
     ])
@@ -251,8 +251,8 @@ def main():
     ])
     steps_for("module-05-streams", 8420, [
         ("POST sale", "POST", "/api/v1/sales", {"productId": "PROD-001", "product": "COMPTE-COURANT", "amount": 1500.0, "quantity": 1, "storeName": "STORE-PARIS", "timestamp": "2026-01-01T10:00:00Z"}, {200, 201, 202, 400}, None),
-        ("GET stats by-product", "GET", "/api/v1/stats/by-product", None, {200}, None),
-        ("GET stats per-minute", "GET", "/api/v1/stats/per-minute", None, {200}, None),
+        ("GET stats by-product (retry: streams rebalance)", "GET", "/api/v1/stats/by-product", None, {200}, None, 10),
+        ("GET stats per-minute (retry)", "GET", "/api/v1/stats/per-minute", None, {200}, None, 5),
         ("GET health", "GET", "/api/v1/health", None, {200}, None),
     ])
     # groupe dédié : évite la collision documentée avec d'autres consumers du même cluster

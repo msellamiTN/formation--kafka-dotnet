@@ -64,6 +64,9 @@ public class SerializationProducerService {
             // Convert V2 to V1 for backward compatibility
             Transaction transaction = convertV2ToV1(transactionV2);
             sendTransaction(transaction);
+            // L'id est généré dans sendTransaction sur la copie v1 — le propager
+            // vers l'objet v2 pour que la réponse de l'API porte le vrai id Kafka
+            transactionV2.setTransactionId(transaction.getTransactionId());
         } catch (Exception e) {
             log.error("Failed to send V2 transaction", e);
             throw new RuntimeException("Failed to send V2 transaction", e);
