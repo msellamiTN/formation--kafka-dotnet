@@ -163,6 +163,13 @@ def run_lab(name, jar, port, steps, env_extra=None):
             detail = f"HTTP {st}"
             if not ok:
                 detail += f" body={body[:200]!r}"
+                try:
+                    tail = open(f"/tmp/labtest-{port}.log").read()[-600:]
+                    lines = [ln for ln in tail.splitlines() if "ERROR" in ln or "Exception" in ln or "Caused by" in ln]
+                    if lines:
+                        detail += " | log: " + " / ".join(lines[-3:])[:220]
+                except Exception:
+                    pass
             record(name, desc, ok, detail)
     finally:
         proc.send_signal(signal.SIGTERM)
@@ -250,7 +257,7 @@ def main():
         ("GET health", "GET", "/api/v1/health", None, {200}, None),
     ])
     steps_for("module-05-streams", 8420, [
-        ("POST sale", "POST", "/api/v1/sales", {"productId": "PROD-001", "product": "COMPTE-COURANT", "amount": 1500.0, "quantity": 1, "storeName": "STORE-PARIS", "timestamp": "2026-01-01T10:00:00Z"}, {200, 201, 202, 400}, None),
+        ("POST sale", "POST", "/api/v1/sales", {"productId": "PROD-001", "quantity": 2, "unitPrice": 750.0, "timestamp": 1735689600000}, {200, 201, 202, 400}, None),
         ("GET stats by-product (retry: streams rebalance)", "GET", "/api/v1/stats/by-product", None, {200}, None, 10),
         ("GET stats per-minute (retry)", "GET", "/api/v1/stats/per-minute", None, {200}, None, 5),
         ("GET health", "GET", "/api/v1/health", None, {200}, None),
