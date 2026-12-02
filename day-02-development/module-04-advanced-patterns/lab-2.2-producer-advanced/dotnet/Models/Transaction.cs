@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace EBankingIdempotentProducerAPI.Models;
 
-public class Transaction
+public record Transaction
 {
     [JsonPropertyName("transactionId")]
     public string TransactionId { get; set; } = string.Empty;

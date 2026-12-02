@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Diagnostics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using OpenTelemetry.Metrics;
 using System.Diagnostics.Metrics;
 using OpenTelemetry.Exporter.Prometheus;
 
@@ -27,7 +28,9 @@ builder.Services.AddOpenTelemetry()
         .AddHttpClientInstrumentation()
         .AddSource("Ebanking.Metrics")
         .AddOtlpExporter())
-    .WithMetrics(metrics => metrics.AddMeter("Ebanking.Metrics"));
+    .WithMetrics(metrics => metrics
+        .AddMeter("Ebanking.Metrics")
+        .AddPrometheusExporter());
 
 // ═══════════════════════════════════════════════════════════════
 // CONFIGURATION VIA ENVIRONMENT VARIABLES

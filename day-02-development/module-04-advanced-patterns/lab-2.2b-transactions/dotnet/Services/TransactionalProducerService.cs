@@ -56,7 +56,6 @@ public class TransactionalProducerService : IDisposable
             
             // Transaction timeout (important!)
             TransactionTimeoutMs = 60000,        // 60 seconds
-            TransactionalTimeoutMs = 60000      // 60 seconds
         };
 
         _producer = new ProducerBuilder<string, string>(producerConfig)
