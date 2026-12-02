@@ -155,7 +155,7 @@ oc project msellamitn-dev
 
 ```bash
 # Topics pour le lab
-for TOPIC in transactions verified_transactions fraud_alerts account_balances hourly_stats sales-events sales-stats
+for TOPIC in transactions verified_transactions fraud_alerts account_balances hourly_stats products sales-events sales-stats
 do
   docker exec kafka /opt/kafka/bin/kafka-topics.sh \
     --bootstrap-server localhost:9092 \
@@ -177,7 +177,7 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh \
 <summary>☸️ OKD / K3s</summary>
 
 ```bash
-for TOPIC in transactions verified_transactions fraud_alerts account_balances hourly_stats sales-events sales-stats
+for TOPIC in transactions verified_transactions fraud_alerts account_balances hourly_stats products sales-events sales-stats
 do
   kubectl run kafka-cli -it --rm --image=quay.io/strimzi/kafka:latest-kafka-4.0.0 \
     --restart=Never -n kafka -- \
@@ -201,6 +201,7 @@ oc exec kafka-0 -- bash -c "
   kafka-topics --bootstrap-server kafka-0.kafka-svc:9092 --create --topic fraud_alerts --partitions 6 --replication-factor 1 --if-not-exists
   kafka-topics --bootstrap-server kafka-0.kafka-svc:9092 --create --topic account_balances --partitions 6 --replication-factor 1 --if-not-exists
   kafka-topics --bootstrap-server kafka-0.kafka-svc:9092 --create --topic hourly_stats --partitions 6 --replication-factor 1 --if-not-exists
+  kafka-topics --bootstrap-server kafka-0.kafka-svc:9092 --create --topic products --partitions 6 --replication-factor 1 --if-not-exists
   kafka-topics --bootstrap-server kafka-0.kafka-svc:9092 --create --topic sales-events --partitions 6 --replication-factor 1 --if-not-exists
   kafka-topics --bootstrap-server kafka-0.kafka-svc:9092 --create --topic sales-stats --partitions 6 --replication-factor 1 --if-not-exists
 "

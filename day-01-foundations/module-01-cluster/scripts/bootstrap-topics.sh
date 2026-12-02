@@ -12,6 +12,15 @@ TOPICS=(
   "banking.transactions.avro:3"
   "banking.transaction-results:3"
   "bhf-demo:3"
+  # Streams module (module-05) — source topics MUST exist before the app starts,
+  # otherwise the partition assignor fails with MissingSourceTopicException.
+  "products:3"
+  "sales-events:3"
+  "large-sales:3"
+  "sales-by-product:3"
+  "sales-per-minute:3"
+  "enriched-sales:3"
+  "sales-stats:3"
 )
 
 for entry in "${TOPICS[@]}"; do
