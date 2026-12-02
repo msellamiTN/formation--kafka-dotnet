@@ -6,6 +6,8 @@ import com.data2ai.kafka.serialization.model.TransactionV2;
 import com.data2ai.kafka.serialization.producer.SerializationProducerService;
 import com.data2ai.kafka.serialization.consumer.SerializationConsumerService;
 import com.data2ai.kafka.serialization.avro.AvroSerializationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,8 @@ import java.util.ArrayList;
 @RestController
 @RequestMapping("/api/v1")
 public class TransactionController {
+    
+    private static final Logger log = LoggerFactory.getLogger(TransactionController.class);
     
     private final SerializationProducerService producerService;
     private final SerializationConsumerService consumerService;
@@ -135,8 +139,11 @@ public class TransactionController {
         try {
             return ResponseEntity.ok(avroService.roundtrip(transaction));
         } catch (Exception e) {
+            log.error("Avro roundtrip failed", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Avro roundtrip failed"));
+                    .body(Map.of(
+                            "error", "Avro roundtrip failed",
+                            "cause", e.getClass().getSimpleName() + ": " + e.getMessage()));
         }
     }
     
