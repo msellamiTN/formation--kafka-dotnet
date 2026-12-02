@@ -256,6 +256,9 @@ def main():
         ("POST tx JSON v1", "POST", "/api/v1/transactions", TX, {200, 201}, None),
         ("POST tx v2", "POST", "/api/v1/transactions/v2", {**TX, "riskScore": 0.75, "sourceChannel": "mobile"}, {200, 201}, None),
         ("POST batch", "POST", "/api/v1/transactions/batch", BATCH, {200, 201}, None),
+        ("POST avro produce", "POST", "/api/v1/transactions/avro", TX, {200, 201}, None),
+        ("POST avro roundtrip (magicByte)", "POST", "/api/v1/transactions/avro/roundtrip", TX, {200}, '"magicByte":"0x00"'),
+        ("GET avro schema", "GET", "/api/v1/transactions/avro/schema", None, {200}, "subject"),
         ("GET statistics", "GET", "/api/v1/transactions/statistics", None, {200}, None),
         ("GET health", "GET", "/api/v1/health", None, {200}, None),
     ])

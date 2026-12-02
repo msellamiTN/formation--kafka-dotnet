@@ -5,6 +5,7 @@ import com.data2ai.kafka.serialization.model.Transaction;
 import com.data2ai.kafka.serialization.model.TransactionV2;
 import com.data2ai.kafka.serialization.producer.SerializationProducerService;
 import com.data2ai.kafka.serialization.consumer.SerializationConsumerService;
+import com.data2ai.kafka.serialization.avro.AvroSerializationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,11 +23,14 @@ public class TransactionController {
     
     private final SerializationProducerService producerService;
     private final SerializationConsumerService consumerService;
+    private final AvroSerializationService avroService;
     
     public TransactionController(SerializationProducerService producerService,
-                               SerializationConsumerService consumerService) {
+                               SerializationConsumerService consumerService,
+                               AvroSerializationService avroService) {
         this.producerService = producerService;
         this.consumerService = consumerService;
+        this.avroService = avroService;
     }
     
     @PostMapping("/transactions")
@@ -95,6 +99,54 @@ public class TransactionController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Failed to submit batch transactions"));
+        }
+    }
+    
+    @PostMapping("/transactions/avro")
+    public ResponseEntity<Map<String, Object>> createTransactionAvro(@RequestBody CreateTransactionRequest request) {
+        Transaction transaction = new Transaction();
+        transaction.setFromAccount(request.getFromAccount());
+        transaction.setToAccount(request.getToAccount());
+        transaction.setAmount(request.getAmount());
+        transaction.setCurrency(request.getCurrency());
+        transaction.setType(request.getType());
+        transaction.setDescription(request.getDescription());
+        transaction.setCustomerId(request.getCustomerId());
+        
+        try {
+            return ResponseEntity.ok(avroService.produce(transaction));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to submit Avro transaction"));
+        }
+    }
+    
+    @PostMapping("/transactions/avro/roundtrip")
+    public ResponseEntity<Map<String, Object>> avroRoundtrip(@RequestBody CreateTransactionRequest request) {
+        Transaction transaction = new Transaction();
+        transaction.setFromAccount(request.getFromAccount());
+        transaction.setToAccount(request.getToAccount());
+        transaction.setAmount(request.getAmount());
+        transaction.setCurrency(request.getCurrency());
+        transaction.setType(request.getType());
+        transaction.setDescription(request.getDescription());
+        transaction.setCustomerId(request.getCustomerId());
+        
+        try {
+            return ResponseEntity.ok(avroService.roundtrip(transaction));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Avro roundtrip failed"));
+        }
+    }
+    
+    @GetMapping("/transactions/avro/schema")
+    public ResponseEntity<Map<String, Object>> avroSchema() {
+        try {
+            return ResponseEntity.ok(avroService.schema());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to load Avro schema"));
         }
     }
     
