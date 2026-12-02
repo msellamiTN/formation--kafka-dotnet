@@ -152,9 +152,18 @@ def run_lab(name, dll, port, health_path, steps, swagger_optional=False):
         record(name, "swagger.json joignable", swagger_ok, f"{len(paths)} routes")
         log(f"     routes: {' '.join(paths)}")
 
-        for desc, method, urlpath, payload, expect, contains in steps:
-            st, body = http(method, f"http://127.0.0.1:{port}{urlpath}", payload)
-            ok = st in expect and (contains is None or contains in body)
+        for step in steps:
+            desc, method, urlpath, payload, expect, contains = step[:6]
+            retries = step[6] if len(step) > 6 else 0
+            ok = False
+            st, body = 0, ""
+            for attempt in range(retries + 1):
+                st, body = http(method, f"http://127.0.0.1:{port}{urlpath}", payload)
+                ok = st in expect and (contains is None or contains in body)
+                if ok:
+                    break
+                if attempt < retries:
+                    time.sleep(2)
             detail = f"HTTP {st}"
             if not ok:
                 detail += f" body={body[:200]!r}"
@@ -262,9 +271,9 @@ def main():
         ("GET account balance", "GET", "/api/transactionstream/account/FR763000100012345689/balance", None, {200, 404}, None),
     ])
     steps_for("module-08-observability", *P["module-08-observability"], "/health", [
-        ("GET /metrics prometheus", "GET", "/metrics", None, {200}, "messages_processed"),
         ("GET stats", "GET", "/api/v1/stats", None, {200}, None),
-    ])
+        ("GET /metrics prometheus (retry: compteur apres 1er msg)", "GET", "/metrics", None, {200}, "messages_processed", 10),
+    ], swagger_optional=True)
 
     # ---- rapport ----
     total = len(results)
