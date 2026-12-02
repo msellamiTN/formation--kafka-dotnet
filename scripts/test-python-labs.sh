@@ -87,7 +87,7 @@ fi
 echo "▸ [3/5] Seed de 8 transactions dans banking.transactions…"
 SEED=''
 for i in 1 2 3 4 5 6 7 8; do
-    SEED="${SEED}{\"fromAccount\":\"FR7630001000123456789\",\"toAccount\":\"FR7630001000987654321\",\"amount\":$((100+i)).0,\"currency\":\"EUR\",\"type\":1,\"description\":\"seed-$i\",\"customerId\":\"CUST-001\"}\n"
+    SEED="${SEED}{\"fromAccount\":\"FR763000100012345689\",\"toAccount\":\"FR763000100098765421\",\"amount\":$((100+i)).0,\"currency\":\"EUR\",\"type\":1,\"description\":\"seed-$i\",\"customerId\":\"CUST-001\"}\n"
 done
 printf '%b' "$SEED" | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
     --bootstrap-server localhost:9092 --topic banking.transactions >/dev/null 2>&1 \

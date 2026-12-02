@@ -166,8 +166,8 @@ curl http://localhost:8080/api/transactions/health
 curl -X POST http://localhost:8080/api/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1,
@@ -248,7 +248,7 @@ URL=$(oc get route ebanking-producer-basic-python-secure -o jsonpath='{.spec.hos
 curl -k "https://$URL/api/transactions/health"
 curl -k -X POST "https://$URL/api/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1,"description":"Test","customerId":"CUST-001"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1,"description":"Test","customerId":"CUST-001"}'
 ```
 
 > Alternative : appliquer le manifeste `deployment/openshift-deployment.yaml` (Deployment + Service + Route edge).
@@ -263,9 +263,9 @@ curl -k -X POST "https://$URL/api/transactions" \
 curl -X POST http://localhost:8080/api/transactions/batch \
   -H "Content-Type: application/json" \
   -d '[
-    {"fromAccount":"FR7630001000111111111","toAccount":"FR7630001000222222222","amount":50.00,"currency":"EUR","type":2,"description":"Abonnement Netflix","customerId":"CUST-001"},
-    {"fromAccount":"FR7630001000333333333","toAccount":"FR7630001000444444444","amount":120.00,"currency":"EUR","type":2,"description":"Assurance auto","customerId":"CUST-001"},
-    {"fromAccount":"FR7630001000555555555","toAccount":"GB29NWBK60161331926819","amount":5000.00,"currency":"EUR","type":6,"description":"Transfert international","customerId":"CUST-003","riskScore":75}
+    {"fromAccount":"FR763000100011111111","toAccount":"FR763000100022222222","amount":50.00,"currency":"EUR","type":2,"description":"Abonnement Netflix","customerId":"CUST-001"},
+    {"fromAccount":"FR763000100033333333","toAccount":"FR763000100044444444","amount":120.00,"currency":"EUR","type":2,"description":"Assurance auto","customerId":"CUST-001"},
+    {"fromAccount":"FR763000100055555555","toAccount":"GB29NWBK60161331926819","amount":5000.00,"currency":"EUR","type":6,"description":"Transfert international","customerId":"CUST-003","riskScore":75}
   ]'
 ```
 

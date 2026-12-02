@@ -208,8 +208,8 @@ if (-not $SkipTests) {
     $V1Body = @{
         transactionId = "test-valid-$(Get-Random)"
         customerId = "CUST-002"
-        fromAccount = "FR7630001000111111111"
-        toAccount = "FR7630001000222222222"
+        fromAccount = "FR763000100011111111"
+        toAccount = "FR763000100022222222"
         amount = 2500.50
         currency = "EUR"
         type = 2
@@ -235,8 +235,8 @@ if (-not $SkipTests) {
     $V2Body = @{
         transactionId = "test-v2-$(Get-Random)"
         customerId = "CUST-003"
-        fromAccount = "FR7630001000333333333"
-        toAccount = "FR7630001000444444444"
+        fromAccount = "FR763000100033333333"
+        toAccount = "FR763000100044444444"
         amount = 5000.00
         currency = "USD"
         type = 1
@@ -264,8 +264,8 @@ if (-not $SkipTests) {
     $InvalidBody = @{
         transactionId = "test-invalid-$(Get-Random)"
         customerId = "CUST-001"
-        fromAccount = "FR7630001000123456789"
-        toAccount = "FR7630001000987654321"
+        fromAccount = "FR763000100012345689"
+        toAccount = "FR763000100098765421"
         amount = -100.00
         currency = "EUR"
         type = 1

@@ -130,8 +130,8 @@ if ($health -match "UP") {
 
 Write-ColorOutput "`n--- Send Idempotent Transaction ---" "Yellow"
 $payload = @{
-    fromAccount = "FR7630001000123456789"
-    toAccount = "FR7630001000987654321"
+    fromAccount = "FR763000100012345689"
+    toAccount = "FR763000100098765421"
     amount = 500.00
     currency = "EUR"
     type = "TRANSFER"

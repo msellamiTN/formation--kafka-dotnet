@@ -229,8 +229,8 @@ print_status "Testing basic transaction creation..."
 RESPONSE=$(curl -k -s -X POST "$API_URL/api/v1/transactions" \
     -H "Content-Type: application/json" \
     -d '{
-        "fromAccount":"FR7630001000123456789",
-        "toAccount":"FR7630001000987654321",
+        "fromAccount":"FR763000100012345689",
+        "toAccount":"FR763000100098765421",
         "amount":1000.00,
         "currency":"EUR",
         "type":"TRANSFER",
@@ -249,8 +249,8 @@ print_status "Testing duplicate detection..."
 DUPLICATE_RESPONSE=$(curl -k -s -X POST "$API_URL/api/v1/transactions/with-duplicate-check" \
     -H "Content-Type: application/json" \
     -d '{
-        "fromAccount":"FR7630001000123456789",
-        "toAccount":"FR7630001000987654321",
+        "fromAccount":"FR763000100012345689",
+        "toAccount":"FR763000100098765421",
         "amount":1000.00,
         "currency":"EUR",
         "type":"TRANSFER",
@@ -262,8 +262,8 @@ DUPLICATE_RESPONSE=$(curl -k -s -X POST "$API_URL/api/v1/transactions/with-dupli
 DUPLICATE_RESPONSE2=$(curl -k -s -X POST "$API_URL/api/v1/transactions/with-duplicate-check" \
     -H "Content-Type: application/json" \
     -d '{
-        "fromAccount":"FR7630001000123456789",
-        "toAccount":"FR7630001000987654321",
+        "fromAccount":"FR763000100012345689",
+        "toAccount":"FR763000100098765421",
         "amount":1000.00,
         "currency":"EUR",
         "type":"TRANSFER",
@@ -282,8 +282,8 @@ print_status "Testing batch transactions..."
 BATCH_RESPONSE=$(curl -k -s -X POST "$API_URL/api/v1/transactions/batch" \
     -H "Content-Type: application/json" \
     -d '[
-        {"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001"},
-        {"fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002"}
+        {"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001"},
+        {"fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002"}
     ]')
 
 if echo "$BATCH_RESPONSE" | grep -q "completed"; then

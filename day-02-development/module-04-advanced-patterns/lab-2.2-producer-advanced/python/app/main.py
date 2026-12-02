@@ -98,8 +98,8 @@ async def send_batch(request: BatchRequest):
     for i in range(1, count + 1):
         base = {
             "customerId": request.customer_id,
-            "fromAccount": "FR7630001000123456789",
-            "toAccount": "FR7630001000987654321",
+            "fromAccount": "FR763000100012345689",
+            "toAccount": "FR763000100098765421",
             "amount": 100 + i * 10,
             "currency": "EUR",
             "type": 1,

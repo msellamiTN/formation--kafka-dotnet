@@ -485,8 +485,8 @@ public class TransactionsController : ControllerBase
     ///
     ///     POST /api/transactions
     ///     {
-    ///         "fromAccount": "FR7630001000123456789",
-    ///         "toAccount":   "FR7630001000987654321",
+    ///         "fromAccount": "FR763000100012345689",
+    ///         "toAccount":   "FR763000100098765421",
     ///         "amount": 250.00,
     ///         "currency": "EUR",
     ///         "type": 1,
@@ -829,11 +829,11 @@ HOST=$(oc get route ebanking-keyed-api -o jsonpath='{.spec.host}')
 # Envoyer des transactions pour différents clients
 curl -k -s -X POST "https://$HOST/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000111111111","toAccount":"FR7630001000222222222","amount":500.00,"currency":"EUR","type":3,"description":"Depot CUST-001","customerId":"CUST-001"}' | jq .kafkaPartition
+  -d '{"fromAccount":"FR763000100011111111","toAccount":"FR763000100022222222","amount":500.00,"currency":"EUR","type":3,"description":"Depot CUST-001","customerId":"CUST-001"}' | jq .kafkaPartition
 
 curl -k -s -X POST "https://$HOST/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000333333333","toAccount":"FR7630001000444444444","amount":1500.00,"currency":"EUR","type":1,"description":"Virement CUST-002","customerId":"CUST-002"}' | jq .kafkaPartition
+  -d '{"fromAccount":"FR763000100033333333","toAccount":"FR763000100044444444","amount":1500.00,"currency":"EUR","type":1,"description":"Virement CUST-002","customerId":"CUST-002"}' | jq .kafkaPartition
 ```
 
 **📖 Vérification** : Les deux `kafkaPartition` doivent être **différents** (clients différents → partitions différentes).
@@ -886,7 +886,7 @@ Envoyer 3 transactions pour **CUST-001** via **POST /api/transactions** :
 ```json
 {
   "fromAccount": "BANK-DEPOSIT-001",
-  "toAccount": "FR7630001000123456789",
+  "toAccount": "FR763000100012345689",
   "amount": 500.00,
   "currency": "EUR",
   "type": 3,
@@ -899,8 +899,8 @@ Envoyer 3 transactions pour **CUST-001** via **POST /api/transactions** :
 
 ```json
 {
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000111222333",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100011122233",
   "amount": 200.00,
   "currency": "EUR",
   "type": 2,
@@ -913,8 +913,8 @@ Envoyer 3 transactions pour **CUST-001** via **POST /api/transactions** :
 
 ```json
 {
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000444555666",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100044455566",
   "amount": 100.00,
   "currency": "EUR",
   "type": 1,
@@ -932,8 +932,8 @@ Envoyer via **POST /api/transactions/batch** :
 ```json
 [
   {
-    "fromAccount": "FR7630001000111111111",
-    "toAccount": "FR7630001000999999999",
+    "fromAccount": "FR763000100011111111",
+    "toAccount": "FR763000100099999999",
     "amount": 75.00,
     "currency": "EUR",
     "type": 2,
@@ -941,8 +941,8 @@ Envoyer via **POST /api/transactions/batch** :
     "customerId": "CUST-001"
   },
   {
-    "fromAccount": "FR7630001000222222222",
-    "toAccount": "FR7630001000888888888",
+    "fromAccount": "FR763000100022222222",
+    "toAccount": "FR763000100088888888",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1,
@@ -950,7 +950,7 @@ Envoyer via **POST /api/transactions/batch** :
     "customerId": "CUST-002"
   },
   {
-    "fromAccount": "FR7630001000333333333",
+    "fromAccount": "FR763000100033333333",
     "toAccount": "GB29NWBK60161331926819",
     "amount": 5000.00,
     "currency": "EUR",
@@ -1074,11 +1074,11 @@ URL=$(oc get route ebanking-keyed-api-secure -o jsonpath='{.spec.host}')
 # Envoyer 2 transactions pour le même client
 curl -k -s -X POST "https://$URL/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000111111111","toAccount":"FR7630001000222222222","amount":500.00,"currency":"EUR","type":3,"description":"Tx1 CUST-001","customerId":"CUST-001"}' | jq .kafkaPartition
+  -d '{"fromAccount":"FR763000100011111111","toAccount":"FR763000100022222222","amount":500.00,"currency":"EUR","type":3,"description":"Tx1 CUST-001","customerId":"CUST-001"}' | jq .kafkaPartition
 
 curl -k -s -X POST "https://$URL/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000333333333","toAccount":"FR7630001000444444444","amount":100.00,"currency":"EUR","type":2,"description":"Tx2 CUST-001","customerId":"CUST-001"}' | jq .kafkaPartition
+  -d '{"fromAccount":"FR763000100033333333","toAccount":"FR763000100044444444","amount":100.00,"currency":"EUR","type":2,"description":"Tx2 CUST-001","customerId":"CUST-001"}' | jq .kafkaPartition
 
 # Les deux kafkaPartition doivent être IDENTIQUES (même clé → même partition)
 
@@ -1156,11 +1156,11 @@ curl http://localhost:8080/swagger/index.html
 # Envoyer des transactions pour 2 clients différents (port-forward actif sur 8080)
 curl -s -X POST "http://localhost:8080/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000111111111","toAccount":"FR7630001000222222222","amount":500.00,"currency":"EUR","type":3,"description":"Test K8s CUST-001","customerId":"CUST-001"}' | jq .kafkaPartition
+  -d '{"fromAccount":"FR763000100011111111","toAccount":"FR763000100022222222","amount":500.00,"currency":"EUR","type":3,"description":"Test K8s CUST-001","customerId":"CUST-001"}' | jq .kafkaPartition
 
 curl -s -X POST "http://localhost:8080/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000333333333","toAccount":"FR7630001000444444444","amount":1500.00,"currency":"EUR","type":1,"description":"Test K8s CUST-002","customerId":"CUST-002"}' | jq .kafkaPartition
+  -d '{"fromAccount":"FR763000100033333333","toAccount":"FR763000100044444444","amount":1500.00,"currency":"EUR","type":1,"description":"Test K8s CUST-002","customerId":"CUST-002"}' | jq .kafkaPartition
 
 # Consulter les stats de distribution
 curl -s "http://localhost:8080/api/Transactions/stats/partitions" | jq .

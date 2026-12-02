@@ -57,7 +57,7 @@ if [[ -z "$H" ]]; then skip "Route not found"; else
   [[ $(http_status "$H/swagger/index.html") == "200" ]] && pass "Swagger accessible" || fail "Swagger not accessible"
 
   step "POST /api/Transactions"
-  R=$(post_json "$H/api/Transactions" '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1,"description":"Test script","customerId":"CUST-TEST-001"}')
+  R=$(post_json "$H/api/Transactions" '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1,"description":"Test script","customerId":"CUST-TEST-001"}')
   echo "$R" | jq -e '.kafkaPartition' &>/dev/null && pass "Sent → partition=$(echo $R | jq -r .kafkaPartition), offset=$(echo $R | jq -r .kafkaOffset)" || fail "Unexpected: $R"
 
   step "POST /api/Transactions/batch (3 tx)"
@@ -101,7 +101,7 @@ if [[ -z "$H" ]]; then skip "Route not found"; else
   get_json "$H/api/Transactions/health" | jq . 2>/dev/null || true
 
   step "POST /api/Transactions (with retry/DLQ)"
-  R=$(post_json "$H/api/Transactions" '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":750,"currency":"EUR","type":1,"description":"Resilient test","customerId":"CUST-RES-001"}')
+  R=$(post_json "$H/api/Transactions" '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":750,"currency":"EUR","type":1,"description":"Resilient test","customerId":"CUST-RES-001"}')
   ST=$(echo "$R" | jq -r .status 2>/dev/null)
   [[ "$ST" == "Processing" ]] && pass "Sent OK (201)" || info "Status: $ST"
 

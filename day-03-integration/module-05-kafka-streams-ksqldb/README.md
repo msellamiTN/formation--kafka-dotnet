@@ -442,8 +442,8 @@ curl -k -X POST https://banking-ksqldb-lab-secure.apps.sandbox.x8i5.p1.openshift
   "transactions": [
     {
       "transactionId": "tx-001",
-      "fromAccount": "FR7630001000111222334",
-      "toAccount": "FR7630001000445566778",
+      "fromAccount": "FR763000100011122234",
+      "toAccount": "FR763000100044556678",
       "amount": 250.00,
       "type": "TRANSFER"
     }
@@ -500,9 +500,9 @@ oc exec kafka-0 -- /opt/kafka/bin/kafka-console-consumer.sh \
 
 **Résultat attendu**:
 ```json
-{"transactionId":"tx-001","fromAccount":"FR7630001000111222334","toAccount":"FR7630001000445566778","amount":250.00,"type":"TRANSFER"}
-{"transactionId":"tx-002","fromAccount":"FR7630001000223344556","toAccount":"FR7630001000556677889","amount":150.00,"type":"PAYMENT"}
-{"transactionId":"tx-003","fromAccount":"FR7630001000334455667","toAccount":"FR7630001000667788990","amount":75.25,"type":"TRANSFER"}
+{"transactionId":"tx-001","fromAccount":"FR763000100011122234","toAccount":"FR763000100044556678","amount":250.00,"type":"TRANSFER"}
+{"transactionId":"tx-002","fromAccount":"FR763000100022334456","toAccount":"FR763000100055667789","amount":150.00,"type":"PAYMENT"}
+{"transactionId":"tx-003","fromAccount":"FR763000100033445567","toAccount":"FR763000100066778890","amount":75.25,"type":"TRANSFER"}
 ```
 
 # Vérifier les transactions vérifiées

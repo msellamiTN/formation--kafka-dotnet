@@ -20,8 +20,8 @@ KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:29092")
 SCHEMA_REGISTRY = os.getenv("SCHEMA_REGISTRY_URL", "http://schema-registry:8081")
 
 TX = {
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1,
@@ -212,7 +212,7 @@ def main():
     run_lab("module-05-streams", f"{LABS_ROOT}/module-05", 8220, "/api/transactionstream/health", [
         ("POST initialize", "POST", "/api/transactionstream/initialize", None, {200, 201, 204}, None),
         ("generate 5 transactions", "POST", "/api/transactionstream/transactions/generate/5", None, {200, 201}, None),
-        ("GET account balance", "GET", "/api/transactionstream/account/FR7630001000123456789/balance", None, {200, 404}, None),
+        ("GET account balance", "GET", "/api/transactionstream/account/FR763000100012345689/balance", None, {200, 404}, None),
     ])
     run_lab("module-08-observability", f"{LABS_ROOT}/module-08", 8221, "/health", [
         ("GET /metrics prometheus", "GET", "/metrics", None, {200}, "messages_processed"),

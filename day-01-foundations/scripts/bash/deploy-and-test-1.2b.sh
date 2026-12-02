@@ -173,7 +173,7 @@ PARTITIONS=()
 for i in 1 2 3; do
     TX_BODY="{
         \"fromAccount\": \"FR76300010001111$i\",
-        \"toAccount\": \"FR7630001000222222222\",
+        \"toAccount\": \"FR763000100022222222\",
         \"amount\": $((i * 100)).00,
         \"currency\": \"EUR\",
         \"type\": 1,
@@ -198,7 +198,7 @@ OFFSETS=()
 for i in 1 2 3; do
     TX_BODY="{
         \"fromAccount\": \"FR76300010003333$i\",
-        \"toAccount\": \"FR7630001000444444444\",
+        \"toAccount\": \"FR763000100044444444\",
         \"amount\": $((i * 50)).00,
         \"currency\": \"EUR\",
         \"type\": 1,
@@ -232,7 +232,7 @@ DIFF_KEYS=()
 for CUST in CUST-003 CUST-004 CUST-005; do
     TX_BODY="{
         \"fromAccount\": \"FR76300010005555\",
-        \"toAccount\": \"FR7630001000666666666\",
+        \"toAccount\": \"FR763000100066666666\",
         \"amount\": 999.00,
         \"currency\": \"EUR\",
         \"type\": 1,

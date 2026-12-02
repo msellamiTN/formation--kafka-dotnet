@@ -79,7 +79,7 @@ docker run --rm --network bhf-kafka-network \
 for i in 1 2 3 4 5; do
   curl -s -X POST http://localhost:8080/api/transactions \
     -H "Content-Type: application/json" \
-    -d "{\"fromAccount\":\"FR7630001000123456789\",\"toAccount\":\"FR7630001000987654321\",\"amount\":100.00,\"currency\":\"EUR\",\"type\":1,\"description\":\"Test $i\",\"customerId\":\"CUST-SAME\"}"
+    -d "{\"fromAccount\":\"FR763000100012345689\",\"toAccount\":\"FR763000100098765421\",\"amount\":100.00,\"currency\":\"EUR\",\"type\":1,\"description\":\"Test $i\",\"customerId\":\"CUST-SAME\"}"
 done
 
 # Vérifier la distribution

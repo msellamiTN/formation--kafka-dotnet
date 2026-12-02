@@ -863,8 +863,8 @@ Dans Swagger UI, cliquer sur **POST /api/transactions/idempotent** → **Try it 
 
 ```json
 {
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000987654321",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100098765421",
   "amount": 1500.00,
   "currency": "EUR",
   "type": 1,
@@ -910,8 +910,8 @@ Cliquer sur **POST /api/transactions/batch** → **Try it out** :
 ```json
 [
   {
-    "fromAccount": "FR7630001000111111111",
-    "toAccount": "FR7630001000222222222",
+    "fromAccount": "FR763000100011111111",
+    "toAccount": "FR763000100022222222",
     "amount": 100.00,
     "currency": "EUR",
     "type": 1,
@@ -919,8 +919,8 @@ Cliquer sur **POST /api/transactions/batch** → **Try it out** :
     "customerId": "CUST-001"
   },
   {
-    "fromAccount": "FR7630001000333333333",
-    "toAccount": "FR7630001000444444444",
+    "fromAccount": "FR763000100033333333",
+    "toAccount": "FR763000100044444444",
     "amount": 250.00,
     "currency": "EUR",
     "type": 2,
@@ -1114,8 +1114,8 @@ curl -k -s "https://$HOST/api/Transactions/metrics"
 curl -k -s -X POST "https://$HOST/api/Transactions/idempotent" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1,
@@ -1141,8 +1141,8 @@ curl -k -s -X POST "https://$HOST/api/Transactions/batch" \
   -H "Content-Type: application/json" \
   -d '[
     {
-      "fromAccount": "FR7630001000111111111",
-      "toAccount": "FR7630001000222222222",
+      "fromAccount": "FR763000100011111111",
+      "toAccount": "FR763000100022222222",
       "amount": 100.00,
       "currency": "EUR",
       "type": 1,
@@ -1150,8 +1150,8 @@ curl -k -s -X POST "https://$HOST/api/Transactions/batch" \
       "customerId": "CUST-001"
     },
     {
-      "fromAccount": "FR7630001000333333333",
-      "toAccount": "FR7630001000444444444",
+      "fromAccount": "FR763000100033333333",
+      "toAccount": "FR763000100044444444",
       "amount": 250.00,
       "currency": "EUR",
       "type": 2,
@@ -1454,8 +1454,8 @@ curl -X POST http://localhost:5171/api/transactions/idempotent \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "CUST-001",
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1
@@ -1466,8 +1466,8 @@ curl -X POST http://localhost:5171/api/transactions/non-idempotent \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "CUST-001",
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1
@@ -1486,8 +1486,8 @@ curl -X POST "https://$HOST/api/transactions/idempotent" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "CUST-001",
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1
@@ -1597,7 +1597,7 @@ docker logs m04-idempotent-api --tail 10
 curl -s http://localhost:5171/health
 curl -s -X POST http://localhost:5171/api/transactions/idempotent \
   -H "Content-Type: application/json" \
-  -d '{"customerId":"CUST-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1,"description":"Docker idempotent test"}' | jq .
+  -d '{"customerId":"CUST-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1,"description":"Docker idempotent test"}' | jq .
 
 # Check PID in metrics
 curl -s http://localhost:5171/api/transactions/metrics | jq .
@@ -1670,7 +1670,7 @@ curl -k -i "https://$URL/health"
 # Send idempotent transaction
 curl -k -s -X POST "https://$URL/api/transactions/idempotent" \
   -H "Content-Type: application/json" \
-  -d '{"customerId":"CUST-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1,"description":"Idempotent test"}' | jq .
+  -d '{"customerId":"CUST-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1,"description":"Idempotent test"}' | jq .
 
 # Check metrics — should show PID assigned by broker
 curl -k -s "https://$URL/api/transactions/metrics" | jq .
@@ -1823,7 +1823,7 @@ curl http://localhost:8080/swagger/index.html
 # Send idempotent transaction (port-forward actif sur 8080)
 curl -s -X POST "http://localhost:8080/api/transactions/idempotent" \
   -H "Content-Type: application/json" \
-  -d '{"customerId":"CUST-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1,"description":"K8s idempotent test"}' | jq .
+  -d '{"customerId":"CUST-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1,"description":"K8s idempotent test"}' | jq .
 
 # Check PID and idempotence metrics
 curl -s "http://localhost:8080/api/transactions/metrics" | jq .

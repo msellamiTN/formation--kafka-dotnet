@@ -448,8 +448,8 @@ mvn spring-boot:run
 curl -X POST http://localhost:8080/api/v1/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 100.00,
     "currency": "EUR",
     "type": "VIREMENT",
@@ -460,8 +460,8 @@ curl -X POST http://localhost:8080/api/v1/transactions \
 curl -X POST http://localhost:8080/api/v1/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 200.00,
     "currency": "EUR",
     "type": "VIREMENT",
@@ -473,8 +473,8 @@ curl -X POST http://localhost:8080/api/v1/transactions \
 curl -X POST http://localhost:8080/api/v1/transactions/without-key \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000222222222",
-    "toAccount": "FR7630001000333333333",
+    "fromAccount": "FR763000100022222222",
+    "toAccount": "FR763000100033333333",
     "amount": 300.00,
     "currency": "EUR",
     "type": "PAIEMENT",
@@ -538,8 +538,8 @@ curl -k "https://$URL/api/v1/health"
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 100.00,
     "currency": "EUR",
     "type": "VIREMENT",
@@ -585,20 +585,20 @@ curl -k -s "https://$URL/api/v1/health"
 # 2. Transactions du même client (même partition)
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":"VIREMENT","description":"Tx1","customerId":"CUST-001"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":"VIREMENT","description":"Tx1","customerId":"CUST-001"}'
 
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":200.00,"currency":"EUR","type":"VIREMENT","description":"Tx2","customerId":"CUST-001"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":200.00,"currency":"EUR","type":"VIREMENT","description":"Tx2","customerId":"CUST-001"}'
 
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":300.00,"currency":"EUR","type":"VIREMENT","description":"Tx3","customerId":"CUST-001"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":300.00,"currency":"EUR","type":"VIREMENT","description":"Tx3","customerId":"CUST-001"}'
 
 # 3. Transaction sans clé (partition round-robin)
 curl -k -X POST "https://$URL/api/v1/transactions/without-key" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":150.00,"currency":"EUR","type":"PAIEMENT","description":"Tx sans clé","customerId":"CUST-002"}'
+  -d '{"fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":150.00,"currency":"EUR","type":"PAIEMENT","description":"Tx sans clé","customerId":"CUST-002"}'
 
 # 4. Analyse de distribution
 curl -k "https://$URL/api/v1/partitions/analyze?customerIds=CUST-001,CUST-002,CUST-003,CUST-004,CUST-005"
@@ -607,9 +607,9 @@ curl -k "https://$URL/api/v1/partitions/analyze?customerIds=CUST-001,CUST-002,CU
 curl -k -X POST "https://$URL/api/v1/transactions/batch" \
   -H "Content-Type: application/json" \
   -d '[
-    {"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":"VIREMENT","description":"Batch 1","customerId":"CUST-001"},
-    {"fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":200.00,"currency":"EUR","type":"VIREMENT","description":"Batch 2","customerId":"CUST-002"},
-    {"fromAccount":"FR7630001000444444444","toAccount":"FR7630001000555555555","amount":300.00,"currency":"EUR","type":"PAIEMENT","description":"Batch 3","customerId":"CUST-003"}
+    {"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":"VIREMENT","description":"Batch 1","customerId":"CUST-001"},
+    {"fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":200.00,"currency":"EUR","type":"VIREMENT","description":"Batch 2","customerId":"CUST-002"},
+    {"fromAccount":"FR763000100044444444","toAccount":"FR763000100055555555","amount":300.00,"currency":"EUR","type":"PAIEMENT","description":"Batch 3","customerId":"CUST-003"}
   ]'
 ```
 

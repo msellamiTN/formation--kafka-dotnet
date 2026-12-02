@@ -2,8 +2,8 @@
 $transactions = @()
 for ($i = 1; $i -le 1000; $i++) {
     $transactions += @{
-        fromAccount = "FR7630001000111111111"
-        toAccount = "FR7630001000222222222"
+        fromAccount = "FR763000100011111111"
+        toAccount = "FR763000100022222222"
         amount = 100.0
         currency = "EUR"
         type = 1

@@ -185,8 +185,8 @@ if (-not $SkipTests) {
     try {
         $SingleBody = @{
             customerId = "CUST-EOS-001"
-            fromAccount = "FR7630001000123456789"
-            toAccount = "FR7630001000987654321"
+            fromAccount = "FR763000100012345689"
+            toAccount = "FR763000100098765421"
             amount = 2500.00
             currency = "EUR"
             type = 1
@@ -218,8 +218,8 @@ if (-not $SkipTests) {
             transactions = @(
                 @{
                     customerId = "CUST-EOS-BATCH-1"
-                    fromAccount = "FR7630001000111111111"
-                    toAccount = "FR7630001000222222222"
+                    fromAccount = "FR763000100011111111"
+                    toAccount = "FR763000100022222222"
                     amount = 100.00
                     currency = "EUR"
                     type = 1
@@ -227,8 +227,8 @@ if (-not $SkipTests) {
                 },
                 @{
                     customerId = "CUST-EOS-BATCH-2"
-                    fromAccount = "FR7630001000333333333"
-                    toAccount = "FR7630001000444444444"
+                    fromAccount = "FR763000100033333333"
+                    toAccount = "FR763000100044444444"
                     amount = 250.00
                     currency = "EUR"
                     type = 2

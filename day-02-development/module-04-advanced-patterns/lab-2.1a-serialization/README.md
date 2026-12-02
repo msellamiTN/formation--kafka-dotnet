@@ -1233,8 +1233,8 @@ Dans Swagger UI, cliquer sur **POST /api/transactions** → **Try it out** :
 {
   "transactionId": "test-valid-456",
   "customerId": "CUST-002",
-  "fromAccount": "FR7630001000111111111",
-  "toAccount": "FR7630001000222222222",
+  "fromAccount": "FR763000100011111111",
+  "toAccount": "FR763000100022222222",
   "amount": 2500.50,
   "currency": "EUR",
   "type": 2,
@@ -1265,8 +1265,8 @@ Cliquer sur **POST /api/transactions/v2** → **Try it out** :
 {
   "transactionId": "test-v2-789",
   "customerId": "CUST-003",
-  "fromAccount": "FR7630001000333333333",
-  "toAccount": "FR7630001000444444444",
+  "fromAccount": "FR763000100033333333",
+  "toAccount": "FR763000100044444444",
   "amount": 5000.00,
   "currency": "USD",
   "type": 1,
@@ -1297,8 +1297,8 @@ Cliquer sur **POST /api/transactions/v2** → **Try it out** :
 {
   "transactionId": "test-invalid-123",
   "customerId": "CUST-001",
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000987654321",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100098765421",
   "amount": -100.00,
   "currency": "EUR",
   "type": 1,
@@ -1403,8 +1403,8 @@ oc exec kafka-0 -- /opt/kafka/bin/kafka-console-consumer.sh \
 
 **Messages obtenus** :
 ```json
-{"transactionId":"test-valid-456","customerId":"CUST-002","fromAccount":"FR7630001000111111111","toAccount":"FR763000100022222222","amount":2500.50,"currency":"EUR","type":2,"description":"Valid test transaction","timestamp":"2026-02-09T21:20:17.2874603Z"}
-{"transactionId":"test-v2-789","customerId":"CUST-003","fromAccount":"FR7630001000333333333","toAccount":"FR7630001000444444444","amount":5000.00,"currency":"USD","type":1,"description":"V2 transaction with risk score","timestamp":"2026-02-09T21:21:00.000Z","riskScore":0.75,"sourceChannel":"mobile"}
+{"transactionId":"test-valid-456","customerId":"CUST-002","fromAccount":"FR763000100011111111","toAccount":"FR763000100022222222","amount":2500.50,"currency":"EUR","type":2,"description":"Valid test transaction","timestamp":"2026-02-09T21:20:17.2874603Z"}
+{"transactionId":"test-v2-789","customerId":"CUST-003","fromAccount":"FR763000100033333333","toAccount":"FR763000100044444444","amount":5000.00,"currency":"USD","type":1,"description":"V2 transaction with risk score","timestamp":"2026-02-09T21:21:00.000Z","riskScore":0.75,"sourceChannel":"mobile"}
 ```
 
 ### Avec Kafka UI
@@ -1531,8 +1531,8 @@ curl -k -s "https://$HOST/api/Transactions/health"
 curl -k -s -X POST "https://$HOST/api/Transactions" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1,
@@ -1557,8 +1557,8 @@ curl -k -s -X POST "https://$HOST/api/Transactions" \
 curl -k -s -X POST "https://$HOST/api/Transactions/v2" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 2500.00,
     "currency": "EUR",
     "type": 1,
@@ -1969,8 +1969,8 @@ curl -X POST http://localhost:5170/api/transactions \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "CUST-001",
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1
@@ -2008,8 +2008,8 @@ curl -X POST http://localhost:5170/api/transactions/v2 \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "CUST-003",
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 2500.00,
     "currency": "EUR",
     "type": 1,
@@ -2120,7 +2120,7 @@ docker logs m04-serialization-api --tail 10
 curl -s http://localhost:5170/health
 curl -s -X POST http://localhost:5170/api/transactions \
   -H "Content-Type: application/json" \
-  -d '{"customerId":"CUST-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1}' | jq .
+  -d '{"customerId":"CUST-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1}' | jq .
 ```
 
 ```bash
@@ -2186,12 +2186,12 @@ curl -k -i "https://$URL/health"
 # Send a v1 transaction (typed serializer + validation)
 curl -k -s -X POST "https://$URL/api/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"customerId":"CUST-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1}' | jq .
+  -d '{"customerId":"CUST-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1}' | jq .
 
 # Send a v2 transaction (schema evolution)
 curl -k -s -X POST "https://$URL/api/transactions/v2" \
   -H "Content-Type: application/json" \
-  -d '{"customerId":"CUST-002","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":2500.00,"currency":"EUR","type":1,"riskScore":0.85,"sourceChannel":"mobile-app"}' | jq .
+  -d '{"customerId":"CUST-002","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":2500.00,"currency":"EUR","type":1,"riskScore":0.85,"sourceChannel":"mobile-app"}' | jq .
 
 # Verify consumer v1 reads v2 messages (BACKWARD compatible)
 curl -k -s "https://$URL/api/transactions/consumed" | jq .
@@ -2337,12 +2337,12 @@ curl http://localhost:8080/swagger/index.html
 # Send v1 transaction (port-forward actif sur 8080)
 curl -s -X POST "http://localhost:8080/api/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"customerId":"CUST-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1}' | jq .
+  -d '{"customerId":"CUST-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1}' | jq .
 
 # Send v2 transaction (schema evolution)
 curl -s -X POST "http://localhost:8080/api/transactions/v2" \
   -H "Content-Type: application/json" \
-  -d '{"customerId":"CUST-002","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":2500.00,"currency":"EUR","type":1,"riskScore":0.85,"sourceChannel":"mobile-app"}' | jq .
+  -d '{"customerId":"CUST-002","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":2500.00,"currency":"EUR","type":1,"riskScore":0.85,"sourceChannel":"mobile-app"}' | jq .
 
 # Verify BACKWARD compatibility — consumer v1 reads v2
 curl -s "http://localhost:8080/api/transactions/consumed" | jq .

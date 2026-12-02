@@ -126,8 +126,8 @@ run_test "DLT Consumer API Health" "curl -k -s https://$DLT_URL/health" "Healthy
 # Lab 2.1a - Serialization Tests
 echo "📦 Lab 2.1a - Serialization Tests"
 echo "--------------------------------"
-run_test "Send V1 Transaction" "curl -k -s -X POST https://$SERIALIZATION_URL/api/transactions -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-001\",\"fromAccount\":\"FR7630001000123456789\",\"toAccount\":\"FR7630001000987654321\",\"amount\":1500.00,\"currency\":\"EUR\",\"type\":1}'" "Produced"
-run_test "Send V2 Transaction" "curl -k -s -X POST https://$SERIALIZATION_URL/api/transactions/v2 -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-002\",\"fromAccount\":\"FR7630001000123456789\",\"toAccount\":\"FR7630001000987654321\",\"amount\":2500.00,\"currency\":\"EUR\",\"type\":1,\"riskScore\":0.85,\"sourceChannel\":\"mobile-app\"}'" "Produced"
+run_test "Send V1 Transaction" "curl -k -s -X POST https://$SERIALIZATION_URL/api/transactions -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-001\",\"fromAccount\":\"FR763000100012345689\",\"toAccount\":\"FR763000100098765421\",\"amount\":1500.00,\"currency\":\"EUR\",\"type\":1}'" "Produced"
+run_test "Send V2 Transaction" "curl -k -s -X POST https://$SERIALIZATION_URL/api/transactions/v2 -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-002\",\"fromAccount\":\"FR763000100012345689\",\"toAccount\":\"FR763000100098765421\",\"amount\":2500.00,\"currency\":\"EUR\",\"type\":1,\"riskScore\":0.85,\"sourceChannel\":\"mobile-app\"}'" "Produced"
 run_test "Invalid Transaction Rejection" "curl -k -s -X POST https://$SERIALIZATION_URL/api/transactions -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-INVALID\",\"fromAccount\":\"FR76\",\"toAccount\":\"FR76\",\"amount\":-50,\"currency\":\"EUR\",\"type\":1}'" "RejectedByValidation"
 run_test "Schema Info" "curl -k -s https://$SERIALIZATION_URL/api/transactions/schema-info" "schemaVersion"
 
@@ -140,7 +140,7 @@ run_test "Consumed Messages" "curl -k -s https://$SERIALIZATION_URL/api/transact
 # Lab 2.2a - Idempotent Producer Tests
 echo "⚡ Lab 2.2a - Idempotent Producer Tests"
 echo "--------------------------------------"
-run_test "Send Idempotent Transaction" "curl -k -s -X POST https://$IDEMPOTENT_URL/api/transactions/idempotent -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-003\",\"fromAccount\":\"FR7630001000123456789\",\"toAccount\":\"FR7630001000987654321\",\"amount\":1000.00,\"currency\":\"EUR\",\"type\":1,\"description\":\"Idempotent test\"}'" "Produced"
+run_test "Send Idempotent Transaction" "curl -k -s -X POST https://$IDEMPOTENT_URL/api/transactions/idempotent -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-003\",\"fromAccount\":\"FR763000100012345689\",\"toAccount\":\"FR763000100098765421\",\"amount\":1000.00,\"currency\":\"EUR\",\"type\":1,\"description\":\"Idempotent test\"}'" "Produced"
 run_test "Producer Metrics" "curl -k -s https://$IDEMPOTENT_URL/api/transactions/metrics" "enableIdempotence"
 run_test "Batch Comparison" "curl -k -s -X POST https://$IDEMPOTENT_URL/api/transactions/batch -H 'Content-Type: application/json' -d '{\"count\": 3, \"customerId\": \"CUST-BATCH-001\"}'" "idempotent"
 
@@ -155,7 +155,7 @@ echo "🔗 Cross-Lab Integration Tests"
 echo "------------------------------"
 
 # Send message via Idempotent Producer and check in DLT Consumer
-run_test "Cross-lab Message Flow" "curl -k -s -X POST https://$IDEMPOTENT_URL/api/transactions/idempotent -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-INTEGRATION\",\"fromAccount\":\"FR7630001000123456789\",\"toAccount\":\"FR7630001000987654321\",\"amount\":500.00,\"currency\":\"EUR\",\"type\":1,\"description\":\"Integration test\"}'" "Produced"
+run_test "Cross-lab Message Flow" "curl -k -s -X POST https://$IDEMPOTENT_URL/api/transactions/idempotent -H 'Content-Type: application/json' -d '{\"customerId\":\"CUST-INTEGRATION\",\"fromAccount\":\"FR763000100012345689\",\"toAccount\":\"FR763000100098765421\",\"amount\":500.00,\"currency\":\"EUR\",\"type\":1,\"description\":\"Integration test\"}'" "Produced"
 
 # Wait for processing
 echo "⏳ Waiting for cross-lab message processing..."

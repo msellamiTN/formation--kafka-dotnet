@@ -790,8 +790,8 @@ mvn spring-boot:run
 curl -X POST http://localhost:8080/api/v1/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1000.00,
     "currency": "EUR",
     "type": "TRANSFER",
@@ -803,8 +803,8 @@ curl -X POST http://localhost:8080/api/v1/transactions \
 curl -X POST http://localhost:8080/api/v1/transactions/batch \
   -H "Content-Type: application/json" \
   -d '[
-    {"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001"},
-    {"fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002"}
+    {"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001"},
+    {"fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002"}
   ]'
 
 # Demonstrate transaction abort
@@ -866,8 +866,8 @@ curl -k "https://$URL/api/v1/health"
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount":"FR7630001000123456789",
-    "toAccount":"FR7630001000987654321",
+    "fromAccount":"FR763000100012345689",
+    "toAccount":"FR763000100098765421",
     "amount":1000.00,
     "currency":"EUR",
     "type":"TRANSFER",
@@ -879,8 +879,8 @@ curl -k -X POST "https://$URL/api/v1/transactions" \
 curl -k -X POST "https://$URL/api/v1/transactions/batch" \
   -H "Content-Type: application/json" \
   -d '[
-    {"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001"},
-    {"fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002"}
+    {"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001"},
+    {"fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002"}
   ]'
 ```
 
@@ -925,14 +925,14 @@ curl -k -s "https://$URL/api/v1/health"
 # 2. Single transactional transaction
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"Exactly-once test","customerId":"CUST-001"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"Exactly-once test","customerId":"CUST-001"}'
 
 # 3. Transactional batch
 curl -k -X POST "https://$URL/api/v1/transactions/batch" \
   -H "Content-Type: application/json" \
   -d '[
-    {"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001"},
-    {"fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002"}
+    {"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001"},
+    {"fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002"}
   ]'
 
 # 4. Demonstrate transaction abort

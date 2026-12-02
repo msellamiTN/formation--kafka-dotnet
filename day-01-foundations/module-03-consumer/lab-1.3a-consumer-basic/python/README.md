@@ -89,7 +89,7 @@ Produire une transaction à risque depuis le lab 1.2a (montant > 10000 → score
 ```bash
 curl -s -X POST http://localhost:8090/api/transactions \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":25000,"currency":"EUR","type":2,"customerId":"CUST-RISKY","riskScore":60}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":25000,"currency":"EUR","type":2,"customerId":"CUST-RISKY","riskScore":60}'
 
 # Vérifier l'alerte côté consumer
 curl -s http://localhost:8080/api/frauddetection/alerts | jq .

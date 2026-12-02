@@ -568,7 +568,7 @@ curl -s http://localhost:18083/api/v1/stats | jq .
 docker exec kafka /opt/kafka/bin/kafka-console-producer.sh \
   --broker-list localhost:9092 \
   --topic banking.transactions <<< \
-  '{"transactionId":"DOCKER-DLT-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":500.00,"currency":"EUR","type":1,"description":"Docker DLT test","customerId":"CUST-001","timestamp":"2026-02-10T10:00:00Z","riskScore":0,"status":1}'
+  '{"transactionId":"DOCKER-DLT-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":500.00,"currency":"EUR","type":1,"description":"Docker DLT test","customerId":"CUST-001","timestamp":"2026-02-10T10:00:00Z","riskScore":0,"status":1}'
 
 sleep 3
 curl -s http://localhost:18083/api/v1/stats | jq .
@@ -873,7 +873,7 @@ curl -s "http://localhost:8080/api/v1/stats" | jq .
 kubectl exec kafka-0 -- /opt/kafka/bin/kafka-console-producer.sh \
   --broker-list localhost:9092 \
   --topic banking.transactions <<< \
-  '{"transactionId":"K8S-DLT-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":500.00,"currency":"EUR","type":1,"description":"K8s DLT test","customerId":"CUST-001","timestamp":"2026-02-10T10:00:00Z","riskScore":0,"status":1}'
+  '{"transactionId":"K8S-DLT-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":500.00,"currency":"EUR","type":1,"description":"K8s DLT test","customerId":"CUST-001","timestamp":"2026-02-10T10:00:00Z","riskScore":0,"status":1}'
 
 sleep 5
 curl -s "http://localhost:8080/api/v1/stats" | jq .

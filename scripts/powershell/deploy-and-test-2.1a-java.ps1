@@ -240,8 +240,8 @@ Write-Status "Testing serialization endpoints..."
 # Test V1 transaction
 Write-Status "Testing V1 transaction creation..."
 $v1Body = @{
-    fromAccount = "FR7630001000123456789"
-    toAccount = "FR7630001000987654321"
+    fromAccount = "FR763000100012345689"
+    toAccount = "FR763000100098765421"
     amount = 1000.00
     currency = "EUR"
     type = "TRANSFER"
@@ -271,8 +271,8 @@ Write-Status "Testing V2 transaction creation..."
 $v2Body = @{
     transactionId = "TX-V2-001"
     customerId = "CUST-002"
-    fromAccount = "FR7630001000222222222"
-    toAccount = "FR7630001000333333333"
+    fromAccount = "FR763000100022222222"
+    toAccount = "FR763000100033333333"
     amount = 2000.00
     currency = "EUR"
     type = "INTERNATIONAL_TRANSFER"
@@ -303,8 +303,8 @@ try {
 Write-Status "Testing batch transactions..."
 $batchBody = @(
     @{
-        fromAccount = "FR7630001000123456789"
-        toAccount = "FR7630001000987654321"
+        fromAccount = "FR763000100012345689"
+        toAccount = "FR763000100098765421"
         amount = 100.00
         currency = "EUR"
         type = "PAYMENT"
@@ -313,8 +313,8 @@ $batchBody = @(
         category = "PAYMENT"
     },
     @{
-        fromAccount = "FR7630001000222222222"
-        toAccount = "FR7630001000333333333"
+        fromAccount = "FR763000100022222222"
+        toAccount = "FR763000100033333333"
         amount = 200.00
         currency = "EUR"
         type = "DEPOSIT"

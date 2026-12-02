@@ -129,7 +129,7 @@ Depuis le lab 1.2a (port 8090) :
 for i in $(seq 1 15); do
   curl -s -X POST http://localhost:8090/api/transactions \
     -H "Content-Type: application/json" \
-    -d "{\"fromAccount\":\"FR7630001000123456789\",\"toAccount\":\"FR7630001000987654321\",\"amount\":$((i*10)),\"type\":1,\"customerId\":\"CUST-AUDIT\"}"
+    -d "{\"fromAccount\":\"FR763000100012345689\",\"toAccount\":\"FR763000100098765421\",\"amount\":$((i*10)),\"type\":1,\"customerId\":\"CUST-AUDIT\"}"
 done
 ```
 

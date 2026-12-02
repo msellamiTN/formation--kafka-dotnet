@@ -1740,8 +1740,8 @@ docker exec -it postgres-banking psql -U banking -d core_banking -c "
 INSERT INTO transfers (transfer_reference, from_account_id, to_account_id, amount, status, description)
 SELECT 
   'TRF-' || TO_CHAR(NOW(), 'YYYYMMDDHH24MISS'),
-  (SELECT account_id FROM accounts WHERE account_number = 'FR7612345000010001234567890'),
-  (SELECT account_id FROM accounts WHERE account_number = 'FR7612345000010001234567892'),
+  (SELECT account_id FROM accounts WHERE account_number = 'FR761234500001000190'),
+  (SELECT account_id FROM accounts WHERE account_number = 'FR761234500001000192'),
   500.00,
   'COMPLETED',
   'Virement entre comptes';
@@ -1765,8 +1765,8 @@ kubectl exec -it -n kafka deploy/postgres-banking -- psql -U banking -d core_ban
 INSERT INTO transfers (transfer_reference, from_account_id, to_account_id, amount, status, description)
 SELECT 
   'TRF-' || TO_CHAR(NOW(), 'YYYYMMDDHH24MISS'),
-  (SELECT account_id FROM accounts WHERE account_number = 'FR7612345000010001234567890'),
-  (SELECT account_id FROM accounts WHERE account_number = 'FR7612345000010001234567892'),
+  (SELECT account_id FROM accounts WHERE account_number = 'FR761234500001000190'),
+  (SELECT account_id FROM accounts WHERE account_number = 'FR761234500001000192'),
   500.00,
   'COMPLETED',
   'Virement entre comptes';

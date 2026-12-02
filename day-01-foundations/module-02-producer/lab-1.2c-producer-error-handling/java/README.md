@@ -509,8 +509,8 @@ mvn spring-boot:run
 curl -X POST http://localhost:8080/api/v1/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1000.00,
     "currency": "EUR",
     "type": "VIREMENT",
@@ -590,8 +590,8 @@ curl -k "https://$URL/api/v1/health"
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1000.00,
     "currency": "EUR",
     "type": "VIREMENT",
@@ -646,15 +646,15 @@ curl -k -s "https://$URL/api/v1/health"
 # 2. Transaction normale
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1000.00,"currency":"EUR","type":"VIREMENT","description":"Test normal","customerId":"CUST-001"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1000.00,"currency":"EUR","type":"VIREMENT","description":"Test normal","customerId":"CUST-001"}'
 
 # 3. Batch de transactions
 curl -k -X POST "https://$URL/api/v1/transactions/batch" \
   -H "Content-Type: application/json" \
   -d '[
-    {"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":"VIREMENT","description":"Batch 1","customerId":"CUST-001"},
-    {"fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":200.00,"currency":"EUR","type":"PAIEMENT","description":"Batch 2","customerId":"CUST-002"},
-    {"fromAccount":"FR7630001000444444444","toAccount":"FR7630001000555555555","amount":300.00,"currency":"EUR","type":"DEPOT","description":"Batch 3","customerId":"CUST-003"}
+    {"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":"VIREMENT","description":"Batch 1","customerId":"CUST-001"},
+    {"fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":200.00,"currency":"EUR","type":"PAIEMENT","description":"Batch 2","customerId":"CUST-002"},
+    {"fromAccount":"FR763000100044444444","toAccount":"FR763000100055555555","amount":300.00,"currency":"EUR","type":"DEPOT","description":"Batch 3","customerId":"CUST-003"}
   ]'
 
 # 4. Vérifier les métriques

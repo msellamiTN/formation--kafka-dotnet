@@ -138,7 +138,7 @@ if (-not $routeHost) { Write-Skip "Route 'ebanking-producer-basic-java-secure' n
     if ($s -eq 200) { Write-Pass "Health OK (200)" } else { Write-Fail "Health returned $s" }
 
     Write-Step "POST /api/v1/transactions"
-    $body = '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":"TRANSFER","description":"Test script","customerId":"CUST-TEST-001"}'
+    $body = '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":"TRANSFER","description":"Test script","customerId":"CUST-TEST-001"}'
     $r = Send-JsonRequest "$base/api/v1/transactions" $body
     if ($r -and $r.status -eq "PRODUCED") {
         Write-Pass "Transaction produced successfully"
@@ -212,7 +212,7 @@ if (-not $routeHost) { Write-Skip "Route 'ebanking-producer-resilient-java-secur
     if ($s -eq 200) { Write-Pass "Health OK" } else { Write-Info "Status $s (circuit breaker may be open)" }
 
     Write-Step "POST /api/v1/transactions (with retry/DLQ)"
-    $body = '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":750,"currency":"EUR","type":"TRANSFER","description":"Resilient test","customerId":"CUST-RES-001"}'
+    $body = '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":750,"currency":"EUR","type":"TRANSFER","description":"Resilient test","customerId":"CUST-RES-001"}'
     $r = Send-JsonRequest "$base/api/v1/transactions" $body
     if ($null -ne $r -and $r.status -eq "PRODUCED") { Write-Pass "Sent OK (Produced)" }
     elseif ($null -ne $r -and $r.status -eq "SENT_TO_DLQ") { Write-Info "Sent to DLQ" }

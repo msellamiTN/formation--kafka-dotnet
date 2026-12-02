@@ -120,8 +120,8 @@ Write-Header "STEP 4: Keyed partition test"
 Write-Step "Produce 2 transactions with same customerId and compare partition"
 
 $tx1 = @{
-    fromAccount = "FR7630001000123456789"
-    toAccount = "FR7630001000987654321"
+    fromAccount = "FR763000100012345689"
+    toAccount = "FR763000100098765421"
     amount = 100.00
     currency = "EUR"
     type = "DEPOSIT"
@@ -130,8 +130,8 @@ $tx1 = @{
 } | ConvertTo-Json
 
 $tx2 = @{
-    fromAccount = "FR7630001000123456789"
-    toAccount = "FR7630001000987654321"
+    fromAccount = "FR763000100012345689"
+    toAccount = "FR763000100098765421"
     amount = 50.00
     currency = "EUR"
     type = "PAYMENT"

@@ -189,7 +189,7 @@ if [[ "$SKIP_TESTS" != "true" ]]; then
     log "Testing V1 transaction..."
     V1_RESPONSE=$(curl -k -s -X POST "https://$ROUTE_URL/api/transactions" \
         -H "Content-Type: application/json" \
-        -d '{"transactionId":"test-valid-'$(date +%s)'","customerId":"CUST-002","fromAccount":"FR7630001000111111111","toAccount":"FR7630001000222222222","amount":2500.50,"currency":"EUR","type":2,"description":"Valid test transaction","timestamp":"'$(date -Iseconds)'"}' || echo "")
+        -d '{"transactionId":"test-valid-'$(date +%s)'","customerId":"CUST-002","fromAccount":"FR763000100011111111","toAccount":"FR763000100022222222","amount":2500.50,"currency":"EUR","type":2,"description":"Valid test transaction","timestamp":"'$(date -Iseconds)'"}' || echo "")
     
     if [[ "$V1_RESPONSE" != *"Produced"* ]]; then
         echo "❌ V1 transaction test failed"
@@ -203,7 +203,7 @@ if [[ "$SKIP_TESTS" != "true" ]]; then
     log "Testing V2 transaction (schema evolution)..."
     V2_RESPONSE=$(curl -k -s -X POST "https://$ROUTE_URL/api/transactions/v2" \
         -H "Content-Type: application/json" \
-        -d '{"transactionId":"test-v2-'$(date +%s)'","customerId":"CUST-003","fromAccount":"FR7630001000333333333","toAccount":"FR7630001000444444444","amount":5000.00,"currency":"USD","type":1,"description":"V2 transaction with risk score","timestamp":"'$(date -Iseconds)'","riskScore":0.75,"sourceChannel":"mobile"}' || echo "")
+        -d '{"transactionId":"test-v2-'$(date +%s)'","customerId":"CUST-003","fromAccount":"FR763000100033333333","toAccount":"FR763000100044444444","amount":5000.00,"currency":"USD","type":1,"description":"V2 transaction with risk score","timestamp":"'$(date -Iseconds)'","riskScore":0.75,"sourceChannel":"mobile"}' || echo "")
     
     if [[ "$V2_RESPONSE" != *"Produced"* ]]; then
         echo "❌ V2 transaction test failed"
@@ -217,7 +217,7 @@ if [[ "$SKIP_TESTS" != "true" ]]; then
     log "Testing invalid transaction (validation)..."
     INVALID_RESPONSE=$(curl -k -s -w "%{http_code}" -X POST "https://$ROUTE_URL/api/transactions" \
         -H "Content-Type: application/json" \
-        -d '{"transactionId":"test-invalid-'$(date +%s)'","customerId":"CUST-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":-100.00,"currency":"EUR","type":1,"description":"Invalid test","timestamp":"'$(date -Iseconds)'"}' || echo "000")
+        -d '{"transactionId":"test-invalid-'$(date +%s)'","customerId":"CUST-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":-100.00,"currency":"EUR","type":1,"description":"Invalid test","timestamp":"'$(date -Iseconds)'"}' || echo "000")
     
     HTTP_CODE="${INVALID_RESPONSE: -3}"
     if [[ "$HTTP_CODE" != "500" ]]; then

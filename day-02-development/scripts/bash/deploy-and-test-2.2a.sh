@@ -125,7 +125,7 @@ if [[ "$SKIP_TESTS" != "true" ]]; then
     # Send idempotent transaction
     IDEMPOTENT_RESPONSE=$(curl -k -s -X POST "https://$ROUTE_URL/api/transactions/idempotent" \
         -H "Content-Type: application/json" \
-        -d '{"customerId":"CUST-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1,"description":"Idempotent test"}' || echo "")
+        -d '{"customerId":"CUST-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1,"description":"Idempotent test"}' || echo "")
     
     if [[ "$IDEMPOTENT_RESPONSE" != *"Produced"* ]]; then
         echo "❌ Idempotent transaction test failed"

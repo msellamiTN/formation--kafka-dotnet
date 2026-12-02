@@ -87,7 +87,7 @@ docker run --rm --network bhf-kafka-network \
 for i in 1 2 3 4 5; do
   curl -s -X POST "http://localhost:8080/api/transactions/simulate-failure?errorCode=Local_Transport" \
     -H "Content-Type: application/json" \
-    -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":50,"type":1,"customerId":"CUST-TEST"}'
+    -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":50,"type":1,"customerId":"CUST-TEST"}'
 done
 curl -s http://localhost:8080/api/transactions/health | jq .
 # → "status": "Degraded", "circuitBreaker": "OPEN"
@@ -98,7 +98,7 @@ curl -s http://localhost:8080/api/transactions/health | jq .
 ```bash
 curl -s -X POST http://localhost:8080/api/transactions \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":75,"type":1,"customerId":"CUST-TEST"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":75,"type":1,"customerId":"CUST-TEST"}'
 # → HTTP 202, "status": "SentToDLQ"
 ```
 

@@ -200,8 +200,8 @@ Write-Header "STEP 4: Test Lab Objectives"
 # Objective 1: Basic Kafka message production
 Write-Step "Objective 1: Basic Kafka message production"
 $txBody = @{
-    fromAccount = "FR7630001000123456789"
-    toAccount = "FR7630001000987654321"
+    fromAccount = "FR763000100012345689"
+    toAccount = "FR763000100098765421"
     amount = 1500.00
     currency = "EUR"
     type = 1

@@ -96,8 +96,8 @@ fi
 header "STEP 4: Test Keyed Producer"
 step "Produce two transactions with same customerId (should map to same partition)"
 TX1='{
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000987654321",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100098765421",
   "amount": 100.00,
   "currency": "EUR",
   "type": "DEPOSIT",
@@ -105,8 +105,8 @@ TX1='{
   "customerId": "CUST-KEY-001"
 }'
 TX2='{
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000987654321",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100098765421",
   "amount": 50.00,
   "currency": "EUR",
   "type": "PAYMENT",

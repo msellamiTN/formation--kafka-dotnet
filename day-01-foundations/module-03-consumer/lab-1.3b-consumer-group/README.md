@@ -992,12 +992,12 @@ URL=$(oc get route ebanking-balance-api-secure -o jsonpath='{.spec.host}')
 oc exec kafka-0 -- /opt/kafka/bin/kafka-console-producer.sh \
   --broker-list localhost:9092 \
   --topic banking.transactions <<< \
-  '{"transactionId":"BAL-001","fromAccount":"BANK","toAccount":"FR7630001000123456789","amount":5000.00,"currency":"EUR","type":3,"description":"Depot initial","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
+  '{"transactionId":"BAL-001","fromAccount":"BANK","toAccount":"FR763000100012345689","amount":5000.00,"currency":"EUR","type":3,"description":"Depot initial","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
 
 oc exec kafka-0 -- /opt/kafka/bin/kafka-console-producer.sh \
   --broker-list localhost:9092 \
   --topic banking.transactions <<< \
-  '{"transactionId":"BAL-002","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1200.00,"currency":"EUR","type":1,"description":"Virement loyer","customerId":"CUST-001","timestamp":"2026-02-08T22:01:00Z","riskScore":0,"status":1}'
+  '{"transactionId":"BAL-002","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1200.00,"currency":"EUR","type":1,"description":"Virement loyer","customerId":"CUST-001","timestamp":"2026-02-08T22:01:00Z","riskScore":0,"status":1}'
 
 # Vérifier les soldes (attendre 2-3s)
 sleep 3
@@ -1265,7 +1265,7 @@ curl http://localhost:8080/api/Balance/metrics
 kubectl exec kafka-0 -- /opt/kafka/bin/kafka-console-producer.sh \
   --broker-list localhost:9092 \
   --topic banking.transactions <<< \
-  '{"transactionId":"K8S-BAL-001","fromAccount":"BANK","toAccount":"FR7630001000123456789","amount":3000.00,"currency":"EUR","type":3,"description":"Depot K8s","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
+  '{"transactionId":"K8S-BAL-001","fromAccount":"BANK","toAccount":"FR763000100012345689","amount":3000.00,"currency":"EUR","type":3,"description":"Depot K8s","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
 
 # Vérifier le solde (port-forward actif sur 8080)
 sleep 3

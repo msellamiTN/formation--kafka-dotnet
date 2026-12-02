@@ -148,7 +148,7 @@ if [[ "$SKIP_TESTS" != "true" ]]; then
         log "Sending test message via producer..."
         curl -k -s -X POST "https://$PRODUCER_URL/api/transactions/idempotent" \
             -H "Content-Type: application/json" \
-            -d '{"customerId":"CUST-DLT-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":1,"description":"DLT test message"}' > /dev/null
+            -d '{"customerId":"CUST-DLT-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":1,"description":"DLT test message"}' > /dev/null
         
         sleep 5
         

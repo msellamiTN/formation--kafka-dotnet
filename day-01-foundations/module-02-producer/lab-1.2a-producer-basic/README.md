@@ -530,8 +530,8 @@ public class TransactionsController : ControllerBase
     ///
     ///     POST /api/transactions
     ///     {
-    ///         "fromAccount": "FR76300010001234567890",
-    ///         "toAccount":   "FR76300010009876543210",
+    ///         "fromAccount": "FR763000100012345690",
+    ///         "toAccount":   "FR763000100098765410",
     ///         "amount": 250.00,
     ///         "currency": "EUR",
     ///         "type": 1,
@@ -755,8 +755,8 @@ Dans Swagger UI, cliquer sur **POST /api/transactions** → **Try it out** :
 
 ```json
 {
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000987654321",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100098765421",
   "amount": 250.00,
   "currency": "EUR",
   "type": 1,
@@ -782,8 +782,8 @@ Dans Swagger UI, cliquer sur **POST /api/transactions** → **Try it out** :
 
 ```json
 {
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000111222333",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100011122233",
   "amount": 89.99,
   "currency": "EUR",
   "type": 7,
@@ -797,7 +797,7 @@ Dans Swagger UI, cliquer sur **POST /api/transactions** → **Try it out** :
 
 ```json
 {
-  "fromAccount": "FR7630001000123456789",
+  "fromAccount": "FR763000100012345689",
   "toAccount": "GB29NWBK60161331926819",
   "amount": 15000.00,
   "currency": "EUR",
@@ -815,8 +815,8 @@ Cliquer sur **POST /api/transactions/batch** → **Try it out** :
 ```json
 [
   {
-    "fromAccount": "FR7630001000111111111",
-    "toAccount": "FR7630001000222222222",
+    "fromAccount": "FR763000100011111111",
+    "toAccount": "FR763000100022222222",
     "amount": 50.00,
     "currency": "EUR",
     "type": 2,
@@ -824,8 +824,8 @@ Cliquer sur **POST /api/transactions/batch** → **Try it out** :
     "customerId": "CUST-001"
   },
   {
-    "fromAccount": "FR7630001000333333333",
-    "toAccount": "FR7630001000444444444",
+    "fromAccount": "FR763000100033333333",
+    "toAccount": "FR763000100044444444",
     "amount": 120.00,
     "currency": "EUR",
     "type": 2,
@@ -833,7 +833,7 @@ Cliquer sur **POST /api/transactions/batch** → **Try it out** :
     "customerId": "CUST-001"
   },
   {
-    "fromAccount": "FR7630001000555555555",
+    "fromAccount": "FR763000100055555555",
     "toAccount": "GB29NWBK60161331926819",
     "amount": 5000.00,
     "currency": "EUR",
@@ -901,7 +901,7 @@ oc exec kafka-0 -- /opt/kafka/bin/kafka-console-consumer.sh \
 **Résultat attendu** :
 
 ```json
-{"transactionId":"a1b2c3d4-...","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":250.00,"currency":"EUR","type":1,"description":"Virement mensuel loyer","customerId":"CUST-001","timestamp":"2026-02-06T00:00:00Z","riskScore":5,"status":1}
+{"transactionId":"a1b2c3d4-...","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":250.00,"currency":"EUR","type":1,"description":"Virement mensuel loyer","customerId":"CUST-001","timestamp":"2026-02-06T00:00:00Z","riskScore":5,"status":1}
 ```
 
 ---
@@ -1109,8 +1109,8 @@ Dans Swagger UI, cliquer sur **POST /api/Transactions** → **Try it out** :
 
 ```json
 {
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000987654321",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100098765421",
   "amount": 1500.00,
   "currency": "EUR",
   "type": 1,
@@ -1125,8 +1125,8 @@ Ou via `curl` :
 curl -k -s -X POST "https://$HOST/api/Transactions" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1,
@@ -1161,9 +1161,9 @@ curl -k -s -X POST "https://$HOST/api/Transactions" \
 curl -k -s -X POST "https://$HOST/api/Transactions/batch" \
   -H "Content-Type: application/json" \
   -d '[
-    {"fromAccount": "FR7630001000111111111", "toAccount": "FR7630001000222222222", "amount": 100.00, "currency": "EUR", "type": 1, "description": "Virement 1", "customerId": "CUST-001"},
-    {"fromAccount": "FR7630001000333333333", "toAccount": "FR7630001000444444444", "amount": 250.00, "currency": "EUR", "type": 2, "description": "Paiement facture", "customerId": "CUST-002"},
-    {"fromAccount": "FR7630001000555555555", "toAccount": "GB29NWBK60161331926819", "amount": 5000.00, "currency": "EUR", "type": 6, "description": "Transfert international", "customerId": "CUST-003"}
+    {"fromAccount": "FR763000100011111111", "toAccount": "FR763000100022222222", "amount": 100.00, "currency": "EUR", "type": 1, "description": "Virement 1", "customerId": "CUST-001"},
+    {"fromAccount": "FR763000100033333333", "toAccount": "FR763000100044444444", "amount": 250.00, "currency": "EUR", "type": 2, "description": "Paiement facture", "customerId": "CUST-002"},
+    {"fromAccount": "FR763000100055555555", "toAccount": "GB29NWBK60161331926819", "amount": 5000.00, "currency": "EUR", "type": 6, "description": "Transfert international", "customerId": "CUST-003"}
   ]' | jq .
 ```
 
@@ -1317,7 +1317,7 @@ URL=$(oc get route ebanking-producer-api-secure -o jsonpath='{.spec.host}')
 # Envoyer une transaction
 curl -k -s -X POST "https://$URL/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1,"description":"Test CRC","customerId":"CUST-001"}' | jq .
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1,"description":"Test CRC","customerId":"CUST-001"}' | jq .
 
 # Vérifier les messages dans Kafka
 oc exec kafka-0 -- /opt/kafka/bin/kafka-console-consumer.sh \
@@ -1399,7 +1399,7 @@ curl http://localhost:8080/swagger/index.html
 # Envoyer une transaction
 curl -s -X POST "http://localhost:8080/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1500.00,"currency":"EUR","type":1,"description":"Test K8s","customerId":"CUST-001"}' | jq .
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1500.00,"currency":"EUR","type":1,"description":"Test K8s","customerId":"CUST-001"}' | jq .
 
 # Vérifier les messages dans Kafka (adapter le pod Kafka selon votre installation)
 kubectl exec kafka-0 -- /opt/kafka/bin/kafka-console-consumer.sh \

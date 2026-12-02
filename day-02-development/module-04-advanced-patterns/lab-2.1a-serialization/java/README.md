@@ -738,8 +738,8 @@ mvn spring-boot:run
 curl -X POST http://localhost:8080/api/v1/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1000.00,
     "currency": "EUR",
     "type": "TRANSFER",
@@ -754,8 +754,8 @@ curl -X POST http://localhost:8080/api/v1/transactions/v2 \
   -d '{
     "transactionId": "TX-V2-001",
     "customerId": "CUST-002",
-    "fromAccount": "FR7630001000222222222",
-    "toAccount": "FR7630001000333333333",
+    "fromAccount": "FR763000100022222222",
+    "toAccount": "FR763000100033333333",
     "amount": 2000.00,
     "currency": "EUR",
     "type": "INTERNATIONAL_TRANSFER",
@@ -822,8 +822,8 @@ curl -k "https://$URL/api/v1/health"
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount":"FR7630001000123456789",
-    "toAccount":"FR7630001000987654321",
+    "fromAccount":"FR763000100012345689",
+    "toAccount":"FR763000100098765421",
     "amount":1000.00,
     "currency":"EUR",
     "type":"TRANSFER",
@@ -838,8 +838,8 @@ curl -k -X POST "https://$URL/api/v1/transactions/v2" \
   -d '{
     "transactionId":"TX-V2-001",
     "customerId":"CUST-002",
-    "fromAccount":"FR7630001000222222222",
-    "toAccount":"FR7630001000333333333",
+    "fromAccount":"FR763000100022222222",
+    "toAccount":"FR763000100033333333",
     "amount":2000.00,
     "currency":"EUR",
     "type":"INTERNATIONAL_TRANSFER",
@@ -895,19 +895,19 @@ curl -k -s "https://$URL/api/v1/health"
 # 2. V1 Schema Transaction
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"V1 test","customerId":"CUST-001","category":"BANK_TRANSFER"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"V1 test","customerId":"CUST-001","category":"BANK_TRANSFER"}'
 
 # 3. V2 Schema Transaction
 curl -k -X POST "https://$URL/api/v1/transactions/v2" \
   -H "Content-Type: application/json" \
-  -d '{"transactionId":"TX-V2-001","customerId":"CUST-002","fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":2000.00,"currency":"EUR","type":"INTERNATIONAL_TRANSFER","description":"V2 test","status":"PENDING","category":"INTERNATIONAL","priority":"HIGH","riskScore":85}'
+  -d '{"transactionId":"TX-V2-001","customerId":"CUST-002","fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":2000.00,"currency":"EUR","type":"INTERNATIONAL_TRANSFER","description":"V2 test","status":"PENDING","category":"INTERNATIONAL","priority":"HIGH","riskScore":85}'
 
 # 4. Batch Transactions
 curl -k -X POST "https://$URL/api/v1/transactions/batch" \
   -H "Content-Type: application/json" \
   -d '[
-    {"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001","category":"PAYMENT"},
-    {"fromAccount":"FR7630001000222222222","toAccount":"FR7630001000333333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002","category":"DEPOSIT"}
+    {"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":100.00,"currency":"EUR","type":"PAYMENT","description":"Batch 1","customerId":"CUST-001","category":"PAYMENT"},
+    {"fromAccount":"FR763000100022222222","toAccount":"FR763000100033333333","amount":200.00,"currency":"EUR","type":"DEPOSIT","description":"Batch 2","customerId":"CUST-002","category":"DEPOSIT"}
   ]'
 
 # 5. Statistics

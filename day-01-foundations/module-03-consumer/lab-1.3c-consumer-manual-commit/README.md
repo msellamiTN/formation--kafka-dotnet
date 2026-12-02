@@ -1343,7 +1343,7 @@ URL=$(oc get route ebanking-audit-api-secure -o jsonpath='{.spec.host}')
 oc exec kafka-0 -- /opt/kafka/bin/kafka-console-producer.sh \
   --broker-list localhost:9092 \
   --topic banking.transactions <<< \
-  '{"transactionId":"CRC-AUDIT-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":2500.00,"currency":"EUR","type":1,"description":"Test CRC audit","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
+  '{"transactionId":"CRC-AUDIT-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":2500.00,"currency":"EUR","type":1,"description":"Test CRC audit","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
 
 # Vérifier le journal d'audit
 sleep 3
@@ -1440,7 +1440,7 @@ curl http://localhost:8080/api/Audit/dlq
 kubectl exec kafka-0 -- /opt/kafka/bin/kafka-console-producer.sh \
   --broker-list localhost:9092 \
   --topic banking.transactions <<< \
-  '{"transactionId":"K8S-AUDIT-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":2500.00,"currency":"EUR","type":1,"description":"Test K8s audit","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
+  '{"transactionId":"K8S-AUDIT-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":2500.00,"currency":"EUR","type":1,"description":"Test K8s audit","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
 
 # Vérifier le journal d'audit (port-forward actif sur 8080)
 sleep 3
@@ -1451,7 +1451,7 @@ curl -s "http://localhost:8080/api/Audit/metrics" | jq '{manualCommits, duplicat
 kubectl exec kafka-0 -- /opt/kafka/bin/kafka-console-producer.sh \
   --broker-list localhost:9092 \
   --topic banking.transactions <<< \
-  '{"transactionId":"K8S-AUDIT-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":2500.00,"currency":"EUR","type":1,"description":"Test K8s audit","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
+  '{"transactionId":"K8S-AUDIT-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":2500.00,"currency":"EUR","type":1,"description":"Test K8s audit","customerId":"CUST-001","timestamp":"2026-02-08T22:00:00Z","riskScore":0,"status":1}'
 
 sleep 3
 curl -s "http://localhost:8080/api/Audit/metrics" | jq '{duplicatesSkipped}'

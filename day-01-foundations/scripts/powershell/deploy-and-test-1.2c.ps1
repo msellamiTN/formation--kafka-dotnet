@@ -200,8 +200,8 @@ Write-Header "STEP 4: Test Lab Objectives"
 # Objective 1: Normal message production
 Write-Step "Objective 1: Normal message production"
 $txBody = @{
-    fromAccount = "FR7630001000111111111"
-    toAccount = "FR7630001000222222222"
+    fromAccount = "FR763000100011111111"
+    toAccount = "FR763000100022222222"
     amount = 100.00
     currency = "EUR"
     type = 1
@@ -223,8 +223,8 @@ $errorCodes = @("Local_Transport", "MsgSizeTooLarge", "UnknownTopic", "RequestTi
 $dlqCount = 0
 foreach ($code in $errorCodes) {
     $failBody = @{
-        fromAccount = "FR7630001000333333333"
-        toAccount = "FR7630001000444444444"
+        fromAccount = "FR763000100033333333"
+        toAccount = "FR763000100044444444"
         amount = 200.00
         currency = "EUR"
         type = 1
@@ -256,8 +256,8 @@ if ($health -and $health.circuitBreaker -eq "OPEN") {
 # Objective 4: Verify circuit breaker blocks new transactions
 Write-Step "Objective 4: Circuit breaker blocks new transactions"
 $blockedBody = @{
-    fromAccount = "FR7630001000555555555"
-    toAccount = "FR7630001000666666666"
+    fromAccount = "FR763000100055555555"
+    toAccount = "FR763000100066666666"
     amount = 50.00
     currency = "EUR"
     type = 1
@@ -300,8 +300,8 @@ if ($health -and $health.circuitBreaker -eq "CLOSED") {
 
 # Send a normal transaction after reset
 $recoveryBody = @{
-    fromAccount = "FR7630001000777777777"
-    toAccount = "FR7630001000888888888"
+    fromAccount = "FR763000100077777777"
+    toAccount = "FR763000100088888888"
     amount = 75.00
     currency = "EUR"
     type = 1

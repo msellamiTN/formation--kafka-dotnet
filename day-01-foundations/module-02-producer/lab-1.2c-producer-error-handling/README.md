@@ -615,8 +615,8 @@ public class TransactionsController : ControllerBase
     ///
     ///     POST /api/transactions
     ///     {
-    ///         "fromAccount": "FR7630001000123456789",
-    ///         "toAccount":   "FR7630001000987654321",
+    ///         "fromAccount": "FR763000100012345689",
+    ///         "toAccount":   "FR763000100098765421",
     ///         "amount": 250.00,
     ///         "currency": "EUR",
     ///         "type": 1,
@@ -837,8 +837,8 @@ Ouvrir Swagger UI : **<https://localhost:5001/swagger>**
 
 ```json
 {
-  "fromAccount": "FR7630001000123456789",
-  "toAccount": "FR7630001000987654321",
+  "fromAccount": "FR763000100012345689",
+  "toAccount": "FR763000100098765421",
   "amount": 250.00,
   "currency": "EUR",
   "type": 1,
@@ -869,8 +869,8 @@ Ouvrir Swagger UI : **<https://localhost:5001/swagger>**
 ```json
 [
   {
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000111111111",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100011111111",
     "amount": 50.00,
     "currency": "EUR",
     "type": 2,
@@ -878,8 +878,8 @@ Ouvrir Swagger UI : **<https://localhost:5001/swagger>**
     "customerId": "CUST-001"
   },
   {
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000222222222",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100022222222",
     "amount": 1500.00,
     "currency": "EUR",
     "type": 1,
@@ -887,7 +887,7 @@ Ouvrir Swagger UI : **<https://localhost:5001/swagger>**
     "customerId": "CUST-001"
   },
   {
-    "fromAccount": "FR7630001000333333333",
+    "fromAccount": "FR763000100033333333",
     "toAccount": "GB29NWBK60161331926819",
     "amount": 25000.00,
     "currency": "EUR",
@@ -1302,8 +1302,8 @@ curl -s "https://$HOST/api/transactions/health" | jq .
 curl -s -X POST "https://$HOST/api/transactions" \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 250.00,
     "currency": "EUR",
     "type": 1,
@@ -1418,14 +1418,14 @@ curl -k -s "https://$URL/api/Transactions/health" | jq .
 # 2. Envoyer une transaction normale (should return 201)
 curl -k -s -X POST "https://$URL/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":250.00,"currency":"EUR","type":1,"description":"Test resilient","customerId":"CUST-001"}' | jq .
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":250.00,"currency":"EUR","type":1,"description":"Test resilient","customerId":"CUST-001"}' | jq .
 
 # 3. Simulate 5 failures to trigger circuit breaker (threshold = 5)
 for code in Local_Transport MsgSizeTooLarge UnknownTopic RequestTimedOut Local_Transport; do
   echo "--- Simulating $code ---"
   curl -k -s -X POST "https://$URL/api/Transactions/simulate-failure?errorCode=$code" \
     -H "Content-Type: application/json" \
-    -d '{"fromAccount":"FR7630001000111111111","toAccount":"FR7630001000222222222","amount":100.00,"currency":"EUR","type":1,"description":"Simulated failure","customerId":"CUST-FAIL-001"}' | jq .
+    -d '{"fromAccount":"FR763000100011111111","toAccount":"FR763000100022222222","amount":100.00,"currency":"EUR","type":1,"description":"Simulated failure","customerId":"CUST-FAIL-001"}' | jq .
 done
 
 # 4. Verify circuit breaker is now OPEN
@@ -1435,7 +1435,7 @@ curl -k -s "https://$URL/api/Transactions/health" | jq .
 # 5. Send a normal transaction - should be blocked by circuit breaker
 curl -k -s -X POST "https://$URL/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000333333333","toAccount":"FR7630001000444444444","amount":50.00,"currency":"EUR","type":1,"description":"Blocked by CB","customerId":"CUST-002"}' | jq .
+  -d '{"fromAccount":"FR763000100033333333","toAccount":"FR763000100044444444","amount":50.00,"currency":"EUR","type":1,"description":"Blocked by CB","customerId":"CUST-002"}' | jq .
 # Expected: {"status":"SentToDLQ","errorMessage":"Circuit breaker is open..."}
 
 # 6. Check metrics
@@ -1456,7 +1456,7 @@ curl -k -s "https://$URL/api/Transactions/health" | jq .
 # 9. Send a normal transaction - should succeed after reset
 curl -k -s -X POST "https://$URL/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000555555555","toAccount":"FR7630001000666666666","amount":75.00,"currency":"EUR","type":1,"description":"Recovery test","customerId":"CUST-003"}' | jq .
+  -d '{"fromAccount":"FR763000100055555555","toAccount":"FR763000100066666666","amount":75.00,"currency":"EUR","type":1,"description":"Recovery test","customerId":"CUST-003"}' | jq .
 # Expected: {"status":"Processing","kafkaPartition":...,"kafkaOffset":...}
 ```
 
@@ -1538,7 +1538,7 @@ curl http://localhost:8080/swagger/index.html
 # Envoyer une transaction (port-forward actif sur 8080)
 curl -s -X POST "http://localhost:8080/api/Transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":250.00,"currency":"EUR","type":1,"description":"Test K8s resilient","customerId":"CUST-001"}' | jq .
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":250.00,"currency":"EUR","type":1,"description":"Test K8s resilient","customerId":"CUST-001"}' | jq .
 
 # Vérifier les métriques
 curl -s "http://localhost:8080/api/Transactions/metrics" | jq .

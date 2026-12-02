@@ -797,8 +797,8 @@ mvn spring-boot:run
 curl -X POST http://localhost:8080/api/v1/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1000.00,
     "currency": "EUR",
     "type": "TRANSFER",
@@ -810,8 +810,8 @@ curl -X POST http://localhost:8080/api/v1/transactions \
 curl -X POST http://localhost:8080/api/v1/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1000.00,
     "currency": "EUR",
     "type": "TRANSFER",
@@ -823,8 +823,8 @@ curl -X POST http://localhost:8080/api/v1/transactions \
 curl -X POST http://localhost:8080/api/v1/transactions \
   -H "Content-Type: application/json" \
   -d '{
-    "fromAccount": "FR7630001000123456789",
-    "toAccount": "FR7630001000987654321",
+    "fromAccount": "FR763000100012345689",
+    "toAccount": "FR763000100098765421",
     "amount": 1000.00,
     "currency": "EUR",
     "type": "TRANSFER",
@@ -950,27 +950,27 @@ curl -k -s "https://$URL/api/v1/consumer/health"
 # 2. Normal transaction (should succeed)
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"Normal transaction","customerId":"CUST-001"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"Normal transaction","customerId":"CUST-001"}'
 
 # 3. Transient error (should retry)
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"TRANSIENT_ERROR","customerId":"CUST-002"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"TRANSIENT_ERROR","customerId":"CUST-002"}'
 
 # 4. Permanent error (should go to DLQ)
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"PERMANENT_ERROR","customerId":"CUST-003"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"PERMANENT_ERROR","customerId":"CUST-003"}'
 
 # 5. Network error (should retry)
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"NETWORK_ERROR","customerId":"CUST-004"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":1000.00,"currency":"EUR","type":"TRANSFER","description":"NETWORK_ERROR","customerId":"CUST-004"}'
 
 # 6. Large amount error (should go to DLQ)
 curl -k -X POST "https://$URL/api/v1/transactions" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":200000.00,"currency":"EUR","type":"TRANSFER","description":"Large amount","customerId":"CUST-005"}'
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":200000.00,"currency":"EUR","type":"TRANSFER","description":"Large amount","customerId":"CUST-005"}'
 
 # 7. Consumer statistics
 curl -k -s "https://$URL/api/v1/consumer/statistics"

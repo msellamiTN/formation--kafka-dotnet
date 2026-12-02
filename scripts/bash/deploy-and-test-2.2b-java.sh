@@ -75,7 +75,7 @@ echo "$HEALTH" | grep -q "UP" && info "Health check PASSED" || err "Health check
 echo -e "\n${YELLOW}--- Transactional Send ---${NC}"
 RESULT=$(curl -sk -X POST "$BASE_URL/api/v1/transactions/transactional" \
   -H "Content-Type: application/json" \
-  -d '{"fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":750.00,"currency":"EUR","type":"TRANSFER","description":"Transactional test","customerId":"CUST-002"}')
+  -d '{"fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":750.00,"currency":"EUR","type":"TRANSFER","description":"Transactional test","customerId":"CUST-002"}')
 echo "$RESULT"
 echo "$RESULT" | grep -q "transactionId" && info "Transactional send PASSED" || err "Transactional send FAILED"
 

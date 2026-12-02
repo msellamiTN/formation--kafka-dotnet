@@ -181,7 +181,7 @@ if [[ "$SKIP_TESTS" != "true" ]]; then
     log "Testing single atomic transaction..."
     SINGLE_RESPONSE=$(curl -k -s -X POST "https://$ROUTE_URL/api/transactions/single" \
         -H "Content-Type: application/json" \
-        -d '{"customerId":"CUST-EOS-001","fromAccount":"FR7630001000123456789","toAccount":"FR7630001000987654321","amount":2500.00,"currency":"EUR","type":1,"description":"Single atomic EOS test"}' || echo "")
+        -d '{"customerId":"CUST-EOS-001","fromAccount":"FR763000100012345689","toAccount":"FR763000100098765421","amount":2500.00,"currency":"EUR","type":1,"description":"Single atomic EOS test"}' || echo "")
     
     if [[ "$SINGLE_RESPONSE" != *"Produced"* ]]; then
         echo "❌ Single transaction test failed"
@@ -195,7 +195,7 @@ if [[ "$SKIP_TESTS" != "true" ]]; then
     log "Testing batch atomic transaction..."
     BATCH_RESPONSE=$(curl -k -s -X POST "https://$ROUTE_URL/api/transactions/batch" \
         -H "Content-Type: application/json" \
-        -d '{"transactions":[{"customerId":"CUST-EOS-BATCH-1","fromAccount":"FR7630001000111111111","toAccount":"FR7630001000222222222","amount":100.00,"currency":"EUR","type":1,"description":"Batch tx 1"},{"customerId":"CUST-EOS-BATCH-2","fromAccount":"FR7630001000333333333","toAccount":"FR7630001000444444444","amount":250.00,"currency":"EUR","type":2,"description":"Batch tx 2"}]}' || echo "")
+        -d '{"transactions":[{"customerId":"CUST-EOS-BATCH-1","fromAccount":"FR763000100011111111","toAccount":"FR763000100022222222","amount":100.00,"currency":"EUR","type":1,"description":"Batch tx 1"},{"customerId":"CUST-EOS-BATCH-2","fromAccount":"FR763000100033333333","toAccount":"FR763000100044444444","amount":250.00,"currency":"EUR","type":2,"description":"Batch tx 2"}]}' || echo "")
     
     if [[ "$BATCH_RESPONSE" != *"successCount"* ]]; then
         echo "❌ Batch transaction test failed"

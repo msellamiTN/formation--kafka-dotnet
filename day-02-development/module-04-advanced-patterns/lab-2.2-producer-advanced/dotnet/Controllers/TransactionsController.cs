@@ -68,8 +68,8 @@ public class TransactionsController : ControllerBase
             var baseTx = new Transaction
             {
                 CustomerId = request.CustomerId,
-                FromAccount = "FR7630001000123456789",
-                ToAccount = "FR7630001000987654321",
+                FromAccount = "FR763000100012345689",
+                ToAccount = "FR763000100098765421",
                 Amount = 100m + i * 10,
                 Currency = "EUR",
                 Type = 1,
