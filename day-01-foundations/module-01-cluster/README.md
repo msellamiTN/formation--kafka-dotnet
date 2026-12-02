@@ -1958,11 +1958,17 @@ ALL CHECKS PASSED
 
 ```
 Stopping Kafka KRaft SINGLE NODE...
-[+] Running 3/3
- ✔ Container kafka-ui         Removed
- ✔ Container kafka            Removed
- ✔ Volume bhf-kafka_kafka-data Removed
 ✅ Kafka KRaft single-node stopped and cleaned up!
+```
+
+> 💡 `down.sh` arrête la stack et vide les données Kafka (topics/messages repartent à zéro au prochain `up.sh`) — mais conserve `portainer_data` (votre compte admin Portainer survit).
+
+**Nettoyage complet de l'environnement** (tous les conteneurs formation — y compris ceux des modules 04/05/06/08 — volumes Kafka et réseau) :
+
+```bash
+./scripts/clean.sh          # confirmation interactive, conserve portainer_data
+./scripts/clean.sh --yes    # sans confirmation
+./scripts/clean.sh --hard   # reset usine : efface aussi portainer_data + bases postgres/sqlserver/grafana
 ```
 
 </details>

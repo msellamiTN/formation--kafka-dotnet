@@ -84,6 +84,27 @@ docker logs jupyterlab 2>&1 | grep -i token
 
 → **[Parcours des labs](LABS.md)** : commencer par **LAB 1.2a — Producer basique**, dans la piste de son choix (🟣 .NET · ☕ Java · 🐍 Python).
 
+---
+
+## 🔁 Cycle de vie de l'environnement
+
+Depuis `day-01-foundations/module-01-cluster/` :
+
+```bash
+./scripts/up.sh            # démarrer (single-node par défaut, ou "cluster")
+./scripts/down.sh          # arrêter + vider les données Kafka (portainer_data conservé)
+./scripts/clean.sh         # teardown complet : TOUS les conteneurs formation,
+                           # volumes Kafka, réseau — confirmation demandée
+./scripts/clean.sh --hard  # reset usine : efface aussi portainer_data
+                           # et les bases postgres/sqlserver/grafana des modules
+./scripts/bootstrap-topics.sh   # recréer les topics des labs après un clean
+```
+
+!!! tip "Quand utiliser quoi ?"
+    - **Pause / fin de journée** → `down.sh` (les topics repartent à zéro au prochain `up.sh`, c'est voulu pour la formation)
+    - **Environnement cassé, comportement bizarre** → `clean.sh` puis `up.sh`
+    - **Repenser tout depuis zéro** → `clean.sh --hard`
+
 Les topics sont créés **automatiquement** à la première production (`auto.create.topics.enable`). Pour les créer manuellement :
 
 ```bash
