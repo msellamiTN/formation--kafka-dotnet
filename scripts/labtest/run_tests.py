@@ -113,7 +113,7 @@ def run_lab(name, path, port, health_path, steps, env_extra=None):
                 tail = open(f"/tmp/labtest-{port}.log").read()[-1200:]
             except Exception:
                 pass
-            record(name, "démarrage uvicorn + health", False, tail.replace("\n", " | ")[:180])
+            record(name, "démarrage uvicorn + health", False, tail.replace("\n", " | ")[-350:])
             return
         record(name, "démarrage uvicorn + health", True)
 
