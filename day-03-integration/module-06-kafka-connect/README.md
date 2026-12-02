@@ -12,6 +12,67 @@
 - ✅ Déployer un connecteur Source (fichier → Kafka)
 - ✅ Déployer un connecteur Sink (Kafka → fichier)
 - ✅ Configurer et monitorer les connecteurs
+- ✅ Distinguer mode autonome (standalone) et mode distribué — et savoir quand utiliser chacun
+- ✅ Développer un connecteur simple en Java
+
+---
+
+## 📖 Théorie — Mode autonome vs mode distribué
+
+Kafka Connect s'exécute selon **deux modes radicalement différents** — le programme M2i exige
+de savoir les expliquer :
+
+| Aspect | 🧍 Standalone | 👥 Distributed |
+|--------|---------------|----------------|
+| **Processus** | Un seul process JVM — connecteurs + tâches dans le même worker | Cluster de workers indépendants, coordination via Kafka |
+| **Configuration** | Fichiers properties passés en **arguments de ligne de commande** | API REST (`POST /connectors`) — aucune config fichier pour les connecteurs |
+| **Offsets** | Fichier local (`offset.storage.file.filename`) | Topics Kafka internes (`connect-offsets`, `connect-configs`, `connect-status`) |
+| **Tolérance aux pannes** | ❌ aucune — si le process meurt, tout s'arrête | ✅ re-balancement automatique des tâches sur les workers survivants |
+| **Scalabilité** | ❌ 1 seul process | ✅ ajout de workers à chaud, tâches réparties |
+| **Use case** | Dev local, démos, tests de connecteurs, agents de collecte simples en périphérie | **Production** — toujours |
+
+### Démo rapide du mode standalone
+
+L'image `apache/kafka` embarque le runtime Connect — vous pouvez lancer un worker standalone
+dans un conteneur jetable, sans rien installer :
+
+```bash
+# 1. Un fichier de config worker + un connecteur file-source, le tout en properties —
+#    c'est la signature du mode standalone : pas d'API REST, tout est en fichiers
+docker run --rm -d --name connect-standalone --network host \
+  apache/kafka:latest sh -c '
+    echo "bootstrap.servers=localhost:9092
+key.converter=org.apache.kafka.connect.json.JsonConverter
+value.converter=org.apache.kafka.connect.json.JsonConverter
+offset.storage.file.filename=/tmp/offsets.dat
+offset.flush.interval.ms=10000" > /tmp/worker.properties &&
+    echo "name=local-file-source
+connector.class=org.apache.kafka.connect.file.FileStreamSourceConnector
+tasks.max=1
+file=/tmp/input.txt
+topic=connect-demo" > /tmp/connector.properties &&
+    echo "premiere ligne" > /tmp/input.txt &&
+    /opt/kafka/bin/connect-standalone.sh /tmp/worker.properties /tmp/connector.properties
+  '
+
+# 2. Ajoutez une ligne au fichier et regardez-la arriver dans le topic
+docker exec connect-standalone sh -c 'echo "deuxieme ligne" >> /tmp/input.txt'
+sleep 3
+docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 --topic connect-demo \
+  --from-beginning --max-messages 2 --timeout-ms 5000
+
+# 3. Nettoyage
+docker rm -f connect-standalone
+```
+
+**Points de vigilance à retenir :**
+- En standalone, `tasks.max` ne peut pas dépasser ce qu'un process unique peut porter — et il n'y a
+  pas de répartition dynamique
+- Le passage standalone → distributed n'est **pas** une simple reconfiguration : les offsets sont
+  stockés différemment (fichier vs topic), la reprise se fait par conversion manuelle ou rejoue
+- Le mode distribué est le seul documenté pour la production — même un « petit » connecteur doit
+  tourner sur un cluster d'au moins 2 workers
 
 ---
 

@@ -454,6 +454,51 @@ flowchart TB
 | **Scalabilité** | Limitée par ZK | Améliorée |
 | **Démarrage** | Lent | Rapide |
 
+#### Les nouveautés de Kafka 4.0
+
+| Nouveauté | Détail | Impact pratique |
+|-----------|--------|-----------------|
+| **ZooKeeper supprimé** | KRaft est le seul mode — le code ZK est retiré, les outils de migration ZK→KRaft aussi | Un cluster 4.0 est *forcément* KRaft ; impossible de migrer ZK→KRaft *depuis* la 4.0 |
+| **Rebalance consumer nouvelle génération (KIP-848)** | Le protocole de rebalance coopératif côté broker devient GA — rebalances incrémentaux, moins de « stop-the-world » | Consumer groups plus stables sur les gros déploiements ; activation par configuration |
+| **Fin du support des très vieux clients (KIP-896)** | Les versions de protocole antérieures à 2.1 sont retirées | Un client Kafka **< 2.1 ne peut plus se connecter** à un broker 4.0 — audit obligatoire avant migration |
+| **Java 17 requis** | Broker, Connect et les outils exigent Java 17 (clients : Java 11+) | Vérifier les runtimes des workers Connect et des services hérités |
+| **EOS v1 retiré** | Exactly-once semantics v1 supprimé — seul EOS v2 subsiste | Les applications Streams très anciennes configurées EOS v1 doivent être migrées avant |
+| **Tiered storage maturant (KIP-405)** | Stockage hiérarchisé : segments froids déportés vers le stockage objet | Rétention longue durée à coût réduit — à évaluer pour les usages d'archivage |
+
+> 💡 **Le point clé pour la formation** : la 4.0 est une version de *nettoage* — elle retire plus
+> qu'elle n'ajoute. C'est précisément ce qui rend la préparation de la migration importante.
+
+#### Stratégie de migration vers Kafka 4.0
+
+**Règle d'or : on ne migre jamais ZooKeeper → KRaft en même temps que 3.x → 4.0.**
+
+```
+Étape 1          Étape 2             Étape 3              Étape 4
+┌─────────────┐  ┌────────────────┐  ┌────────────────┐  ┌─────────────┐
+│ Inventaire  │→ │ Clients ≥ 3.x  │→ │ ZK → KRaft     │→ │ Brokers     │
+│ des clients │  │ (rolling)      │  │ (sur la 3.x !) │  │ 3.9 → 4.0   │
+└─────────────┘  └────────────────┘  └────────────────┘  └─────────────┘
+```
+
+1. **Inventaire** : lister tous les clients (producers, consumers, Streams, Connect) et leurs
+   versions de `kafka-clients`. Tout client < 2.1 est un **bloqueur** — il cessera de fonctionner
+   après la migration du broker.
+2. **Montée de version des clients d'abord** : les clients 3.x sont *forward-compatible* avec les
+   brokers 4.0. Mettre à jour les applications **avant** de toucher aux brokers — jamais l'inverse.
+3. **Migration ZK → KRaft sur la 3.x** : le pont de migration (mode « dual-write ») n'existe que
+   sur les versions 3.x — il a été **supprimé en 4.0**. C'est le piège principal du calendrier.
+4. **Rolling upgrade des brokers** : 3.9 → 4.0 broker par broker, en surveillant les partitions
+   under-replicated entre chaque étape.
+
+**Points de vigilance :**
+
+| Point | Pourquoi c'est critique |
+|-------|-------------------------|
+| Kafka Streams | Compatibilité runtime stricte — vérifier la matrice officielle ; un rolling bounce peut être nécessaire (eager rebalancing retiré) |
+| Connect workers | Java 17 obligatoire — un worker en Java 11 ne redémarrera pas |
+| Clients non-Java | librdkafka, confluent-kafka-python, etc. ont leur propre matrice — vérifier les versions minimales annoncées par leurs mainteneurs |
+| Rollback | Prévoir la procédure de retour arrière **avant** de commencer — un downgrade de broker 4.0 vers 3.x n'est pas supporté une fois les métadonnées converties |
+
 ---
 
 ### 6. Producer et Consumer
@@ -667,6 +712,38 @@ flowchart TB
 > 📝 **Note** : Le Sandbox ne supporte pas les Opérateurs (Strimzi). Kafka est déployé via des manifests YAML natifs. L'accès se fait via `oc port-forward` car les Routes externes sont limitées.
 >
 > 📖 **Guide complet** : Voir [kafka-sandbox/README.md](kafka-sandbox/README.md) pour le tutoriel détaillé.
+
+### 8. Considérations matérielles (hardware)
+
+Kafka est avant tout un système **d'E/S disque séquentielles** — le dimensionnement suit cette logique :
+
+| Ressource | Recommandation | Pourquoi |
+|-----------|----------------|----------|
+| **Disque** | SSD/NVMe, volumes dédiés par `log.dir` | Les écritures sont séquentielles et append-only — le facteur limitant est le débit soutenu, pas les IOPS aléatoires |
+| **RAM** | 6 Go heap broker max, le reste à l'**OS page cache** | Kafka lit massivement via le page cache — 64 Go de RAM système servent mieux que 32 Go de heap |
+| **CPU** | 8-16 cœurs par broker en production | Compression (lz4/zstd) et TLS consomment du CPU ; au-delà, scaler en nombre de brokers |
+| **Réseau** | 10 GbE minimum en production | La réplication multiplie le trafic : 100 Mo/s d'ingress = 100 Mo/s de réplication supplémentaire par réplica |
+| **RAID** | JBOD multi-`log.dirs` préféré au RAID | Kafka gère lui-même la redondance par réplication — le RAID-5/6 ajoute de la latence sans bénéfice de fiabilité |
+
+> 💡 **Règle empirique de sizing** : dimensionner le disque pour `débit × rétention × facteur de
+> réplication × 1.3` (marge). Exemple : 10 Mo/s × 7 jours × RF 3 sur 3 brokers ≈ 6 To par broker.
+
+### 9. Alternatives architecturales
+
+| Architecture | Avantages | Inconvénients | Quand la choisir |
+|--------------|-----------|---------------|------------------|
+| **Cluster unique multi-AZ** | Simple, une seule vérité, latence intra-cluster faible | Pas de survie à la perte d'une région | Cas par défaut — couvre la majorité des besoins |
+| **Multi-cluster + MirrorMaker 2** | DR inter-région, isolation des charges, migration progressive | Complexité opérationnelle, offsets non transposables simplement, risque de divergence | Disaster recovery régional, conformité données par zone |
+| **Stretch cluster inter-région** | Pas de réplication applicative à gérer | Latence réseau réplication synchrone, partition de vote KRaft délicate (quorum) | Régions très proches (< 10 ms RTT) — rare en pratique |
+| **Kafka managé (Confluent Cloud, MSK…)** | Opérations déléguées, SLA, elasticité | Coût au volume, moins de contrôle bas niveau | Équipes plateforme réduites, focus produit |
+| **Alternatives à Kafka** (Pulsar, Redpanda, Kinesis) | Pulsar : multi-tenancy native ; Redpanda : sans JVM, latence ; Kinesis : intégration AWS | Écosystème connecteurs/clients moins riche, compétences plus rares | Contraintes spécifiques (latence extrême, lock-in cloud assumé) |
+
+> 🧭 **Point de discussion pour la formation** : la « meilleure » architecture n'existe pas en
+> absolu — elle se déduit des SLO (RTO/RPO), du volume, de la latence cible et de la taille de
+> l'équipe d'exploitation. Le cluster unique bien répliqué (RF=3, `min.insync.replicas=2`) reste
+> la réponse correcte dans ~80 % des cas.
+
+---
 
 ## Ports et URLs
 
