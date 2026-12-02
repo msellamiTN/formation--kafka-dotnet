@@ -183,11 +183,14 @@ def main():
     ]
     H = "/api/transactions/health"
 
-    def steps_for(lab, dll, port, health, steps):
-        if built.get(lab):
-            run_lab(lab, dll, port, health, steps)
-        else:
+    def steps_for(lab, dll, port, health, steps, swagger_optional=False):
+        if not built.get(lab):
             log(f"\n## 🧪 {lab} — ignoré (build en échec)")
+            return
+        try:
+            run_lab(lab, dll, port, health, steps, swagger_optional)
+        except Exception as exc:  # noqa: BLE001 — un crash ne doit pas tuer le rapport
+            record(lab, "exécution du lab", False, f"harness error: {exc}"[:200])
 
     P = {lab: (dll, port) for lab, _, dll, port in PROJECTS}
 
