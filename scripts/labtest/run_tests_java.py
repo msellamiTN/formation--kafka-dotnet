@@ -186,7 +186,22 @@ def run_lab(name, jar, port, steps, env_extra=None):
         record(name, "arrêt propre", proc.returncode is not None)
         if any(not ok for lab, _, ok, _ in results if lab == name):
             try:
-                failed_logs[name] = open(f"/tmp/labtest-{port}.log").read()[-3500:]
+                content = open(f"/tmp/labtest-{port}.log").read()
+                lines = content.splitlines()
+                hits = []
+                for i, ln in enumerate(lines):
+                    if "ERROR" in ln or "Exception" in ln or "Caused by" in ln:
+                        hits.append((i, ln))
+                chunks = []
+                covered = -1
+                for i, ln in hits:
+                    if i <= covered:
+                        continue
+                    end = min(i + 8, len(lines))
+                    chunks.append("\n".join(lines[i:end]))
+                    covered = end
+                extract = "\n---\n".join(chunks)[:4500]
+                failed_logs[name] = (extract + "\n...\n[tail]\n" + content[-800:]) if extract else content[-3500:]
             except Exception:
                 pass
 
@@ -300,10 +315,10 @@ def main():
                 mark = "✅" if ok else "❌"
                 f.write(f"- {mark} {step}" + (f" — `{detail}`" if detail and not ok else "") + "\n")
             f.write("\n")
-    if failed_logs:
-        f.write("\n---\n\n## Logs des labs en échec\n\n")
-        for lab, tail in failed_logs.items():
-            f.write(f"### {lab} — fin du log applicatif\n\n```\n{tail}\n```\n\n")
+        if failed_logs:
+            f.write("\n---\n\n## Logs des labs en échec\n\n")
+            for lab, tail in failed_logs.items():
+                f.write(f"### {lab} — fin du log applicatif\n\n```\n{tail}\n```\n\n")
     log(f"Rapport écrit : {REPORT_PATH}")
     return 0 if passed == total else 1
 
