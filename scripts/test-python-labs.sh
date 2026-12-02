@@ -42,7 +42,10 @@ fi
 
 # ── Étape 1 : préparation du dossier partagé ─────────────
 echo "▸ [1/5] Copie des labs dans infra/python/labtest/ …"
-rm -rf "$STAGE"
+# Cleanup via le conteneur (root) — les __pycache__ créés par python sont
+# root-owned et un rm côté hôte échoue, ce qui provoquait ensuite un
+# nesting app/app au cp -r (cause du "Could not import module app.main").
+docker exec -u root python rm -rf /app/labtest 2>/dev/null || rm -rf "$STAGE" 2>/dev/null || true
 mkdir -p "$STAGE/labs"
 
 copy_lab() {  # $1 = short name, $2 = lab python dir
@@ -100,6 +103,7 @@ echo "▸ [4/5] Exécution des tests (12 labs)…"
 echo "───────────────────────────────────────────────────────"
 docker exec -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
             -e SCHEMA_REGISTRY_URL=http://schema-registry:8081 \
+            -e PYTHONDONTWRITEBYTECODE=1 \
             python python3 /app/labtest/run_tests.py
 RC=$?
 echo "───────────────────────────────────────────────────────"
