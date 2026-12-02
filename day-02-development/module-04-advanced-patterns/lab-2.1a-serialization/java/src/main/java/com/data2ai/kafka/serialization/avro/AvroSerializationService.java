@@ -2,6 +2,7 @@ package com.data2ai.kafka.serialization.avro;
 
 import com.data2ai.kafka.serialization.model.Transaction;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.confluent.kafka.serializers.KafkaAvroDeserializer;
 import io.confluent.kafka.serializers.KafkaAvroSerializer;
 import jakarta.annotation.PreDestroy;
@@ -62,7 +63,8 @@ public class AvroSerializationService {
     private final KafkaAvroSerializer serializer;
     private final KafkaAvroDeserializer deserializer;
     private final Schema schema;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule());
 
     public AvroSerializationService(
             @Value("${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}") String bootstrapServers,

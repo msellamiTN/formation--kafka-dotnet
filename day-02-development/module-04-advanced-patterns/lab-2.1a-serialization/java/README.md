@@ -894,6 +894,15 @@ public Map<String, Object> roundtrip(Transaction tx) throws Exception {
 > (`00 00 00 00 07` for schema id 7) precedes a payload **smaller than the JSON** — typically
 > 60-70% of the JSON size for this schema, because field names are not repeated.
 
+> ⚠️ **Jackson trap**: a bare `new ObjectMapper()` cannot serialize `java.time.Instant`
+> (`Transaction.timestamp`) — it throws `InvalidDefinitionException`. Register the time module
+> (dependency already in the pom):
+>
+> ```java
+> private final ObjectMapper objectMapper = new ObjectMapper()
+>         .registerModule(new JavaTimeModule());   // com.fasterxml.jackson.datatype.jsr310
+> ```
+
 #### 10.7 REST endpoints
 
 Add three endpoints to `TransactionController` (service injected via constructor):
