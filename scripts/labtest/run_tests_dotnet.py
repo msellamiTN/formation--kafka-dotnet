@@ -116,7 +116,7 @@ def build_all():
     return built
 
 
-def run_lab(name, dll, port, health_path, steps, swagger_optional=False):
+def run_lab(name, dll, port, health_path, steps, swagger_optional=False, env_extra=None):
     log(f"\n## 🧪 {name} (port {port})")
     env = dict(os.environ)
     env["ASPNETCORE_URLS"] = f"http://127.0.0.1:{port}"
@@ -125,6 +125,8 @@ def run_lab(name, dll, port, health_path, steps, swagger_optional=False):
     env["SchemaRegistry__Url"] = "http://schema-registry:8081"
     env["SCHEMA_REGISTRY_URL"] = "http://schema-registry:8081"
     env["ASPNETCORE_ENVIRONMENT"] = "Production"
+    if env_extra:
+        env.update(env_extra)
     logf = open(f"/tmp/labtest-{port}.log", "w")
     proc = subprocess.Popen(
         ["dotnet", f"{BUILD_ROOT}/{name}/{dll}"],
@@ -192,12 +194,12 @@ def main():
     ]
     H = "/api/transactions/health"
 
-    def steps_for(lab, dll, port, health, steps, swagger_optional=False):
+    def steps_for(lab, dll, port, health, steps, swagger_optional=False, env_extra=None):
         if not built.get(lab):
             log(f"\n## 🧪 {lab} — ignoré (build en échec)")
             return
         try:
-            run_lab(lab, dll, port, health, steps, swagger_optional)
+            run_lab(lab, dll, port, health, steps, swagger_optional, env_extra)
         except Exception as exc:  # noqa: BLE001 — un crash ne doit pas tuer le rapport
             record(lab, "exécution du lab", False, f"harness error: {exc}"[:200])
 
@@ -272,8 +274,8 @@ def main():
     ])
     steps_for("module-08-observability", *P["module-08-observability"], "/health", [
         ("GET stats", "GET", "/api/v1/stats", None, {200}, None),
-        ("GET /metrics prometheus (retry: compteur apres 1er msg)", "GET", "/metrics", None, {200}, "messages_processed", 10),
-    ], swagger_optional=True)
+        ("GET /metrics prometheus (retry: compteur apres 1er msg)", "GET", "/metrics", None, {200}, "messages_processed", 15),
+    ], swagger_optional=True, env_extra={"KAFKA_GROUP_ID": "module08-metrics-harness-group"})
 
     # ---- rapport ----
     total = len(results)
