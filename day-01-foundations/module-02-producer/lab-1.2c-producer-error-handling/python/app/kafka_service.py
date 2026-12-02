@@ -73,7 +73,7 @@ class ResilientKafkaProducerService:
         self._dlq_producer = Producer(producer_config)
         self._executor = ThreadPoolExecutor(max_workers=4)
 
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._consecutive_failures = 0
         self._last_failure: float = 0.0
         self._messages_produced = 0

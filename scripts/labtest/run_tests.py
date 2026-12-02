@@ -140,6 +140,10 @@ def run_lab(name, path, port, health_path, steps, env_extra=None):
             proc.wait(timeout=8)
         except Exception:
             proc.kill()
+            try:
+                proc.wait(timeout=3)
+            except Exception:
+                pass
         logf.close()
         record(name, "arrêt propre", proc.returncode is not None)
 
