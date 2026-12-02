@@ -348,7 +348,7 @@ Partition 0:
                                               ↑
                                          Nouveaux messages
                                          (append-only)
-```text
+``` 
 
 #### Pourquoi plusieurs partitions ?
 
