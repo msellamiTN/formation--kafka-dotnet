@@ -198,6 +198,8 @@ async def send_transaction_avro(tx: Transaction):
 async def avro_roundtrip(tx: Transaction):
     """Sérialise puis désérialise en mémoire — démontre le format wire Avro
     (magic byte + schema id + payload binaire) et compare les tailles JSON/Avro."""
+    if not tx.transaction_id or not tx.transaction_id.strip():
+        tx.transaction_id = f"TX-RT-{uuid4().hex[:8]}"
     tx.timestamp = datetime.now(timezone.utc)
     try:
         result = await asyncio.to_thread(_avro().roundtrip, tx)
