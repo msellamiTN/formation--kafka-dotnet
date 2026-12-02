@@ -54,6 +54,7 @@ PROJECTS = [
 results = []
 log_lines = []
 step_no = 0
+failed_logs = {}
 
 
 def log(msg):
@@ -183,6 +184,11 @@ def run_lab(name, jar, port, steps, env_extra=None):
                 pass
         logf.close()
         record(name, "arrêt propre", proc.returncode is not None)
+        if any(not ok for lab, _, ok, _ in results if lab == name):
+            try:
+                failed_logs[name] = open(f"/tmp/labtest-{port}.log").read()[-3500:]
+            except Exception:
+                pass
 
 
 def main():
@@ -294,6 +300,10 @@ def main():
                 mark = "✅" if ok else "❌"
                 f.write(f"- {mark} {step}" + (f" — `{detail}`" if detail and not ok else "") + "\n")
             f.write("\n")
+    if failed_logs:
+        f.write("\n---\n\n## Logs des labs en échec\n\n")
+        for lab, tail in failed_logs.items():
+            f.write(f"### {lab} — fin du log applicatif\n\n```\n{tail}\n```\n\n")
     log(f"Rapport écrit : {REPORT_PATH}")
     return 0 if passed == total else 1
 
