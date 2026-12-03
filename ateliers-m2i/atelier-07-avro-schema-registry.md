@@ -50,15 +50,15 @@ curl -s -X POST http://localhost:8081/apis/ccompat/v7/subjects/banking.transacti
   }'
 ```
 
-**Sortie attendue** : `{"id":1}` — le schéma a reçu l'**id global 1**.
+**Sortie attendue** : `{"id":N}` — l'**id est global** et incrémental ; sur un registry où une application a déjà auto-enregistré son schéma, le vôtre reçoit l'id suivant (ex. `{"id":2}`). Ce n'est pas une erreur — c'est la preuve que l'id est une référence globale, pas un numéro de version.
 
 ```bash
 # relire les versions du sujet
 curl -s http://localhost:8081/apis/ccompat/v7/subjects/banking.transactions-value/versions
 # attendu : [1]
 
-# relire le schéma par id
-curl -s http://localhost:8081/apis/ccompat/v7/schemas/ids/1
+# relire le schéma par id — utilisez l'id RÉELLEMENT retourné ci-dessus
+curl -s http://localhost:8081/apis/ccompat/v7/schemas/ids/2
 ```
 
 > 🎓 **Vocabulaire** : `subject` = le canal de versioning (convention :
@@ -108,12 +108,14 @@ docker run -d --name atelier07-java \
 ### J2. Vérifier la santé et le schéma exposé
 
 ```bash
-curl -s http://localhost:8080/api/v1/health
-curl -s http://localhost:8080/api/v1/transactions/avro/schema
+curl -s http://localhost:8080/actuator/health
+curl -s http://localhost:8080/api/v1/transactions/avro/schema | python3 -m json.tool
 ```
 
-**Sortie attendue** : health `UP`, et le schéma Avro de la Transaction
- sérialisé en JSON — **l'application connaît son contrat**.
+**Sortie attendue** : health `UP`, et la réponse du schema endpoint — structure `{"schema": {...}, "subject": "banking.transactions.avro-value"}`. Deux détails à faire remarquer aux apprenants dans le schéma retourné :
+
+- le champ `type` est sérialisé en **`int`** — l'enum java devient un ordinal Avro (la API JSON accepte `"TRANSFER"`, le binaire stocke sa position) ;
+- le sujet de l'application est `banking.transactions.avro-value` : l'app écrit dans un **topic dédié** `banking.transactions.avro`, distinct du topic JSON des ateliers précédents. Les deux sujets cohabiteront dans le registry — le vôtre, enregistré à la main en section 2, et le sien, auto-enregistré au démarrage.
 
 ### J3. Lire le serializer avant de l'utiliser (10 min)
 
@@ -152,20 +154,30 @@ curl -s -X POST http://localhost:8080/api/v1/transactions/avro \
   }'
 ```
 
-**Sortie attendue** : un JSON de confirmation avec `transactionId` — et dans le
-registry, le sujet s'est auto-enregistré :
+**Sortie réelle** (validée en session) :
+
+```json
+{"partition":0,"offset":0,"subject":"banking.transactions.avro-value",
+ "topic":"banking.transactions.avro","message":"Avro transaction produced",
+ "transactionId":"4b705100-…"}
+```
+
+L'API répond la partition, l'offset **et le sujet registry** utilisé — relisez-le :
 
 ```bash
 curl -s http://localhost:8081/apis/ccompat/v7/subjects
 ```
 
-**Attendu** : un sujet `banking.transactions-value` (ou celui de l'application)
-est listé. Le mode `auto.register` — pratique en dev, **interdit en production**.
+**Attendu** : `banking.transactions.avro-value` figure dans la liste, aux côtés de
+votre sujet manuel `banking.transactions-value`. Le mode `auto.register` — pratique
+en dev, **interdit en production**.
 
 ### J5. Le roundtrip — preuve complète avec headers
 
 ```bash
-curl -s http://localhost:8080/api/v1/transactions/avro/roundtrip
+curl -s -X POST http://localhost:8080/api/v1/transactions/avro/roundtrip \
+  -H 'Content-Type: application/json' \
+  -d '{"fromAccount":"FR763000100012345","toAccount":"FR763000100098765","amount":250.00,"currency":"EUR","type":"TRANSFER","description":"Roundtrip","customerId":"CUST-001"}'
 ```
 
 **Sortie attendue** : le détail de l'aller-retour sérialisation → désérialisation,
@@ -177,7 +189,7 @@ car les noms de champs ne sont pas répétés dans chaque message.
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
-  --bootstrap-server localhost:29092 --topic banking.transactions \
+  --bootstrap-server localhost:29092 --topic banking.transactions.avro \
   --from-beginning --max-messages 1 --timeout-ms 5000 \
   --formatter-property print.headers=true | tail -2
 ```
@@ -186,6 +198,8 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
 custom est dans le chemin de données**, ce n'est pas de la théorie.
 
 ## 5. L'évolution de schéma — le cœur du sujet
+
+> 📌 Les exercices de cette section manipulent **votre sujet manuel** `banking.transactions-value` — pas celui de l'application (`banking.transactions.avro-value`). En production, évoluer le schéma applicatif demande de redeployer les producers/consumers concernés ; ici on entraîne le geste sur un sujet de test, c'est plus sûr.
 
 ### 5.1 Une évolution compatible (ajout de champ AVEC défaut)
 
@@ -225,9 +239,10 @@ curl -s -X POST "http://localhost:8081/apis/ccompat/v7/compatibility/subjects/ba
 ```bash
 docker stop atelier07-java 2>/dev/null; docker rm atelier07-java 2>/dev/null
 docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
-  --delete --topic banking.transactions 2>/dev/null || true
-# supprimer le sujet du registry (pédagogique — en prod on ne supprime pas)
+  --delete --topic banking.transactions.avro 2>/dev/null || true
+# supprimer les DEUX sujets du registry (pédagogique — en prod on ne supprime pas)
 curl -s -X DELETE http://localhost:8081/apis/ccompat/v7/subjects/banking.transactions-value
+curl -s -X DELETE http://localhost:8081/apis/ccompat/v7/subjects/banking.transactions.avro-value
 ```
 
 ## ✅ Checklist de validation
@@ -244,6 +259,7 @@ curl -s -X DELETE http://localhost:8081/apis/ccompat/v7/subjects/banking.transac
 
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
+| roundtrip → 405 | endpoint en POST, pas GET | `curl -X POST` — comme tous les endpoints d'action de cette API |
 | POST avro → 400 | 'VIREMENT' n'existe pas dans l'enum | types valides : TRANSFER, WITHDRAWAL, DEPOSIT, PAYMENT, CARD_PAYMENT, INTERNATIONAL_TRANSFER, BILL_PAYMENT |
 | 404 sur toutes les URLs registry | préfixe manquant | `/apis/ccompat/v7` — pas la racine |
 | java : logs vides longtemps | premier build maven | patience — `docker logs -f atelier07-java` |
