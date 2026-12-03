@@ -84,6 +84,20 @@ if [ "$switching" = "1" ]; then
     echo ""
 fi
 
+# ── Redémarrage idempotent : si le mode demandé tourne déjà ────────────
+# up.sh signifie "je veux cette stack, point final" — pas "erreur si elle
+# existe". On arrête proprement l'existant avant de repartir.
+FIRST_CONTAINER="${CONTAINERS%% *}"
+if docker ps --format '{{.Names}}' | grep -qx "$FIRST_CONTAINER"; then
+    echo "🔁 la stack $MODE tourne déjà — redémarrage propre…"
+    docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" down --remove-orphans 2>/dev/null || true
+    for v in $(docker volume ls -q --filter "name=${PROJECT_NAME}_kafka"); do
+        docker volume rm "$v" >/dev/null 2>&1 || true
+    done
+    echo "   ✔ arrêtée — redémarrage sur données fraîches"
+    echo ""
+fi
+
 # Check for conflicts before starting (Portainer excluded - persistent, shared with base stack)
 echo "Checking for existing containers..."
 for container in $CONTAINERS; do
