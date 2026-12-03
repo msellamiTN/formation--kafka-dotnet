@@ -111,9 +111,17 @@ kafka-console-producer.sh / consumer.sh
 
 ### Étape 2 — configurer et formater : les 3 gestes KRaft
 
+📖 **D'abord, lisez le fichier** : [`config/server.properties`](./config/server.properties) —
+chaque paramètre y est commenté en 5 blocs (identité KRaft, réseau, stockage,
+rétention/segments, confort). C'est exactement le fichier que votre broker chargera.
+
 ```bash
 bash scripts/02-configure.sh
 ```
+
+Le script copie ce fichier vers `~/kafka/config/kraft/server.properties` (en remplaçant
+le placeholder `__HOME__` par vos chemins réels), sauvegarde l'original Apache en
+`.orig` pour comparaison, puis exécute les gestes 2 et 3.
 
 **Sortie attendue** — la fin affiche `meta.properties`, la preuve gravée :
 
