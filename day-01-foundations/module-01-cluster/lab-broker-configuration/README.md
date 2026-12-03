@@ -13,20 +13,34 @@
 broker KRaft **complet et annoté** — chaque paramètre avec son rôle et la recommandation
 production. C'est le livrable principal du TP : lisez-le en entier, il sera votre référence.
 
-## 2. Comprendre comment notre stack configure le broker
+## 2. La configuration de notre stack : de vrais fichiers montés
 
-Vous ne voyez pas de `server.properties` dans le docker-compose — pourquoi ?
-L'image `apache/kafka` transforme les **variables d'environnement** en configuration :
+La stack de formation utilise le mécanisme officiel **« File input »** de l'image
+`apache/kafka` : le docker-compose monte un vrai fichier properties dans le conteneur :
 
-```
-RÈGLE DE TRADUCTION
-KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR  →  offsets.topic.replication.factor
-  │       └─ les underscores deviennent des points ─┘
-  └─ le préfixe KAFKA_ disparaît
+```yaml
+volumes:
+  - ./config/single-node.properties:/mnt/shared/config/server.properties:ro
 ```
 
-**Exercice 0** — ouvrez `infra/docker-compose.single-node.yml` et traduisez chaque variable
-`KAFKA_*` en nom de propriété. Puis vérifiez dans le broker réel :
+Tout fichier monté dans `/mnt/shared/config` **remplace la configuration par défaut** —
+le broker charge littéralement `infra/config/single-node.properties` de ce repo.
+
+```
+Fichiers de configuration par environnement
+infra/config/single-node.properties      ← docker-compose.single-node.yml
+infra/config/base.properties             ← docker-compose.base.yml
+infra/config/cluster-broker-1.properties ← kafka1 du cluster 3 nœuds
+infra/config/cluster-broker-2.properties ← kafka2  (seuls node.id et
+infra/config/cluster-broker-3.properties ← kafka3   advertised.listeners diffèrent)
+```
+
+**Exercice 0** — ouvrez `infra/config/single-node.properties` et comparez-le au fichier
+de référence annoté de ce TP : quelles recommandations production la stack de formation
+viole-t-elle **volontairement**, et pourquoi est-ce acceptable ici ? Puis modifiez le
+fichier (ex. `auto.create.topics.enable=false`), recréez le conteneur
+(`docker compose -f infra/docker-compose.single-node.yml up -d --force-recreate kafka`)
+et observez l'effet réel. Vérifiez aussi dans le broker :
 
 ```bash
 # La configuration EFFECTIVE du broker en cours — les valeurs réellement appliquées
