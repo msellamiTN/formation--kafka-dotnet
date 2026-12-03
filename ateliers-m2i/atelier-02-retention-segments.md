@@ -28,10 +28,17 @@ Le topic `banking.transactions` peut exister — il sera recréé si besoin.
 docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 
-# produire 100 messages numérotés
-for i in $(seq 1 100); do echo "transaction-$i"; done | \
+# produire 100 transactions réalistes (même format que les ateliers 01c/03)
+for i in $(seq 1 100); do
+  TXN="TXN-$(printf %05d $i)"
+  ACC="FR76$((RANDOM % 900000 + 100000))"
+  case $((RANDOM % 3)) in 0) OP="DEBIT";; 1) OP="CREDIT";; *) OP="VIREMENT";; esac
+  AMT="$((RANDOM % 5000 + 10)).$((RANDOM % 100))"
+  echo "$ACC:{\"transactionId\":\"$TXN\",\"account\":\"$ACC\",\"operation\":\"$OP\",\"amount\":$AMT,\"currency\":\"EUR\"}"
+done | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:29092 --topic banking.transactions
+  --bootstrap-server localhost:29092 --topic banking.transactions \
+  --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 **Sortie attendue** : aucune (silence = succès pour le producer pipé).
@@ -111,7 +118,12 @@ docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
   --alter --add-config segment.bytes=1024
 
 # produire assez pour dépasser 1 Ko par partition
-for i in $(seq 101 300); do echo "transaction-$i-payload-remplissage"; done | \
+for i in $(seq 101 300); do
+  TXN="TXN-$(printf %05d $i)"
+  ACC="FR76$((RANDOM % 900000 + 100000))"
+  case $((RANDOM % 3)) in 0) OP="DEBIT";; 1) OP="CREDIT";; *) OP="VIREMENT";; esac
+  echo "$ACC:{\"transactionId\":\"$TXN\",\"account\":\"$ACC\",\"operation\":\"$OP\",\"amount\":$((RANDOM % 5000 + 10)).00,\"currency\":\"EUR\"}"
+done | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:29092 --topic banking.transactions
 
