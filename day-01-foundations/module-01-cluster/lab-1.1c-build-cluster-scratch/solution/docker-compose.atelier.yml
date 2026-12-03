@@ -1,0 +1,85 @@
+# ═══════════════════════════════════════════════════════════════════════
+# docker-compose.atelier.yml — cluster Kafka 4.x KRaft 3 nœuds, construit à la main
+# Chaque section est commentée — comparer avec le README section 4.
+# ═══════════════════════════════════════════════════════════════════════
+
+# Pas de bloc "services" racine versionné : compose v2 l'infère.
+services:
+
+  # ── Modèle répété 3 fois : seuls node.id, nom, ports hôte changent ──
+  kafka-a1:
+    image: apache/kafka:latest        # image officielle Apache — KRaft natif
+    container_name: kafka-a1          # nom fixe = commandes docker exec prévisibles
+    hostname: kafka-a1                # identité réseau DANS le réseau docker
+    ports:
+      - "19092:9092"                  # hôte:19092 → conteneur:9092 (PLAINTEXT_HOST)
+    environment:
+      # CLUSTER_ID = identifiant unique du cluster KRaft, requis par l'entrypoint
+      # pour formater le storage au 1er démarrage. DOIT être identique sur les 3 nœuds.
+      # Générez le vôtre : docker run --rm apache/kafka:latest /opt/kafka/bin/kafka-storage.sh random-uuid
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      # Tout le reste de la config broker est dans le FICHIER monté ci-dessous —
+      # mécanisme officiel « file input » de l'image : tout fichier dans
+      # /mnt/shared/config remplace la configuration par défaut.
+    volumes:
+      - ./config/node-1.properties:/mnt/shared/config/server.properties:ro  # :ro = le broker ne peut pas réécrire sa config
+      - kafka-a1-data:/var/lib/kafka/data   # volume persistant = les segments survivent au recreate
+    networks:
+      - atelier-net
+    healthcheck:                        # compose attendra ça avant "healthy"
+      test: ["CMD-SHELL", "nc -z localhost 9092 || exit 1"]
+      start_period: 30s                 # le broker met ~10s à ouvrir ses listeners
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kafka-a2:
+    image: apache/kafka:latest
+    container_name: kafka-a2
+    hostname: kafka-a2
+    ports:
+      - "19093:9092"                  # ⚠️ port hôte DIFFÉRENT — sinon conflit avec a1
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk   # identique sur les 3 nœuds — obligatoire
+    volumes:
+      - ./config/node-2.properties:/mnt/shared/config/server.properties:ro
+      - kafka-a2-data:/var/lib/kafka/data
+    networks:
+      - atelier-net
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9092 || exit 1"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kafka-a3:
+    image: apache/kafka:latest
+    container_name: kafka-a3
+    hostname: kafka-a3
+    ports:
+      - "19094:9092"
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes:
+      - ./config/node-3.properties:/mnt/shared/config/server.properties:ro
+      - kafka-a3-data:/var/lib/kafka/data
+    networks:
+      - atelier-net
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9092 || exit 1"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+# ── Volumes persistants nommés — un par nœud (jamais partagés !) ──
+volumes:
+  kafka-a1-data:
+  kafka-a2-data:
+  kafka-a3-data:
+
+# ── Réseau isolé dédié à l'atelier — aucune interférence avec la stack de formation ──
+networks:
+  atelier-net:
+    driver: bridge

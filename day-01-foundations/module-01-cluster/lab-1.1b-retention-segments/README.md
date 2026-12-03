@@ -1,7 +1,7 @@
 # TP — Politiques de rétention & segments de log
 
 <!-- nav-sequence -->
-> [⬅️ lab 1.1a — config broker](../lab-1.1a-broker-configuration/README.md) · [🏠 index](../../../README.md) · [lab 1.2a — producer basique ➡️](../../module-02-producer/lab-1.2a-producer-basic/README.md)
+> [⬅️ lab 1.1a — config broker](../lab-1.1a-broker-configuration/README.md) · [🏠 index](../../../README.md) · [lab 1.1c — atelier cluster ➡️](../lab-1.1c-build-cluster-scratch/README.md)
 
 
 > 🎯 **Programme M2i — Jour 1** : *« Politiques de rétention »* et *« Fichiers journaux de Kafka »*.

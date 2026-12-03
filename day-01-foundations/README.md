@@ -27,7 +27,8 @@ flowchart LR
         T["📖 1.1 théorie<br/>architecture, KRaft,<br/>rétention, APIs"]
         A["🧪 1.1a configuration<br/>broker"]
         B["🧪 1.1b rétention<br/>& segments"]
-        T --> A --> B
+        C["🧪 1.1c atelier<br/>cluster de zéro"]
+        T --> A --> B --> C
     end
     subgraph MIDI["🌇 J1 après-midi — producers & consumers"]
         P1["🧪 1.2a→1.2c<br/>producer progressif"]
@@ -36,7 +37,7 @@ flowchart LR
         C2["🧪 1.3d<br/>consumer.properties"]
         P1 --> P2 --> C1 --> C2
     end
-    B --> P1
+    C --> P1
     style MATIN fill:#e1f5ff,stroke:#0288d1
     style MIDI fill:#fff3e0,stroke:#f57c00
 ```
@@ -46,6 +47,7 @@ flowchart LR
 | **1.1** | Matin | Introduction & architecture — théorie (fondamentaux, log, rétention, réplication, 5 APIs, KRaft, nouveautés 4.0) | 1 h 30 | [Module 01](module-01-cluster/) · [Bloc cours](../docs/COURS.md) |
 | **1.1a** | Après-midi | 🧪 TP — installation & configuration du broker — *premier TP du programme* | 45 min | [lab-1.1a-broker-configuration](module-01-cluster/lab-1.1a-broker-configuration/) |
 | **1.1b** | Après-midi | 🧪 TP — rétention & segments sur disque (théorie du matin mise en pratique) | 30 min | [lab-1.1b-retention-segments](module-01-cluster/lab-1.1b-retention-segments/) |
+| **1.1c** | Après-midi | 🧪 Atelier — construire un cluster 3 nœuds de zéro (capstone) | 1 h 15 | [lab-1.1c-build-cluster-scratch](module-01-cluster/lab-1.1c-build-cluster-scratch/) |
 | **1.2** | Après-midi | Producer — pratique progressive | 1 h 30 | [1.2a basique](module-02-producer/lab-1.2a-producer-basic/) → [1.2b clés](module-02-producer/lab-1.2b-producer-keyed/) → [1.2c erreurs & DLQ](module-02-producer/lab-1.2c-producer-error-handling/) |
 | **1.2d** | Après-midi | 🧪 `producer.properties` personnalisé + batching | 30 min | [lab-1.2d-producer-properties](module-02-producer/lab-1.2d-producer-properties/) |
 | **1.3** | Après-midi | Consumer — pratique progressive | 1 h 30 | [1.3a basique](module-03-consumer/lab-1.3a-consumer-basic/) → [1.3b groupes](module-03-consumer/lab-1.3b-consumer-group/) → [1.3c commit manuel](module-03-consumer/lab-1.3c-consumer-manual-commit/) |
