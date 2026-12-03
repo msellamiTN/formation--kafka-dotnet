@@ -7,19 +7,32 @@
 ## Prérequis
 
 ```bash
-docker ps --filter name=kafka --format '{{.Status}}'   # healthy requis
+docker ps --filter name=kafka1 --format '{{.Names}} — {{.Status}}'   # healthy requis
 docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 ```
 
-## 1. Préparer des données lisibles
+> 💡 Le topic contient déjà les transactions des ateliers 02/03/04 — parfait :
+> consommer un flux **mélangé** (CLI + API java) est plus réaliste qu'un fixture.
+> On en ajoute une vague fraîche pour la lisibilité des expériences.
+
+## 1. Préparer des données — le format transactions unifié
 
 ```bash
-for i in $(seq 1 30); do echo "CPT-00$((i % 3 + 1)):operation-$i"; done | \
+for i in $(seq 1 30); do
+  ACC="FR7630000$((i % 3 + 1))"
+  TXN="TXN-05-$(printf %03d $i)"
+  case $((RANDOM % 3)) in 0) OP="DEBIT";; 1) OP="CREDIT";; *) OP="VIREMENT";; esac
+  echo "$ACC:{\"transactionId\":\"$TXN\",\"account\":\"$ACC\",\"operation\":\"$OP\",\"amount\":$((i * 15)).00,\"currency\":\"EUR\"}"
+done | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
+
+> 📌 Clé = **compte** (la pratique métier de l'atelier 03) : les opérations de
+> `FR76300001` atterrissent toutes dans la même partition — observez-le en
+> lisant avec `print.partition`.
 
 ## 2. Un consumer seul — il mange toutes les partitions
 
@@ -32,7 +45,8 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
 
 **Sortie attendue** : des messages marqués `Partition:0`, `Partition:1` **et**
 `Partition:2` — un consumer seul dans son groupe est assigné à **toutes** les
-partitions.
+partitions. Vous croiserez les transactions JSON des ateliers précédents et
+celles de la vague fraîche.
 
 ## 3. Le cœur du sujet : kafka-consumer-groups.sh
 
@@ -41,13 +55,13 @@ docker exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh \
   --bootstrap-server localhost:29092 --group atelier05 --describe
 ```
 
-**Sortie attendue** :
+**Sortie attendue** (les chiffres varient) :
 
 ```
 GROUP     TOPIC                 PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG  CONSUMER-ID  HOST  CLIENT-ID
-atelier05 banking.transactions  0          10              10              0    -            -     -
-atelier05 banking.transactions  1          10              10              0    -            -     -
-atelier05 banking.transactions  2          10              10              0    -            -     -
+atelier05 banking.transactions  0          45              45              0    -            -     -
+atelier05 banking.transactions  1          38              38              0    -            -     -
+atelier05 banking.transactions  2          41              41              0    -            -     -
 ```
 
 | Colonne | Signification | En production |
@@ -58,7 +72,8 @@ atelier05 banking.transactions  2          10              10              0    
 
 > 🎓 Le consumer précédent a terminé (max-messages) — c'est pourquoi aucun
 > `CONSUMER-ID` n'est visible. Le groupe existe **indépendamment des consumers** :
-> c'est une entité persistante, ses offsets vivent dans `__consumer_offsets`.
+> c'est une entité persistante, ses offsets vivent dans `__consumer_offsets` —
+> les 50 dossiers que vous avez vus sur disque à l'atelier 02 !
 
 ## 4. Le rééquilibrage en direct — l'expérience centrale
 
@@ -103,6 +118,12 @@ console-consumer-yyyyy             …     …          1 (2)
 >
 > Et la limite : un 4ᵉ consumer dans ce groupe serait **inactif** — 3 partitions,
 > jamais plus de 3 consumers utiles. Le nombre de partitions borne le parallélisme.
+>
+> 💡 **Version moderne** : Kafka 4.x propose le rebalance coopératif KIP-848
+> (le message que vous voyez au démarrage de chaque console-consumer) —
+> `--command-property group.protocol=consumer` pour l'essayer. Moins de
+> stop-the-world : les partitions migrent progressivement au lieu de tout
+> révoquer d'un coup.
 
 ## 5. Rejouer l'historique — reset des offsets
 
@@ -117,16 +138,21 @@ docker exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh \
 
 > ⚠️ **Le groupe doit être inactif** pour un reset — sinon refus. En production,
 > le reset est l'outil du replay : retraiter l'historique après un bug corrigé.
+> Cas bancaire typique : le service de calcul de risque a eu un bug pendant
+> 2 heures — on corrige, on reset, il reconsomme toutes les transactions.
 
 Autres cibles de reset à connaître : `--to-latest`, `--shift-by -100`,
 `--to-datetime 2025-01-01T00:00:00.000` (testez avec `--dry-run` d'abord !).
 
 ## 6. Créer un consumer.properties personnalisé
 
+Le cœur du TP officiel. Créez sur la VM :
+
 ```bash
 cat > ~/consumer.properties <<'EOF'
 # ══ consumer.properties — atelier 05 ══════════════════════════════════
-bootstrap.servers=localhost:9092
+# Ce fichier sert DANS les conteneurs : listener interne (règle d'or atelier 01c)
+bootstrap.servers=localhost:29092
 
 # Identité du groupe — LA décision architecturale côté lecture :
 # même group = partage de charge ; groupes distincts = copies indépendantes
@@ -146,9 +172,9 @@ enable.auto.commit=true
 auto.commit.interval.ms=5000
 EOF
 
-docker cp ~/consumer.properties kafka:/tmp/consumer.properties
+# copier dans le conteneur puis utiliser
+docker cp ~/consumer.properties kafka1:/tmp/consumer.properties
 
-# utilisation
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --consumer.config /tmp/consumer.properties \
   --topic banking.transactions --max-messages 3 2>/dev/null
@@ -162,11 +188,13 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
 ## 7. Nettoyage
 
 ```bash
-# Ctrl+C sur tous les consumers, puis :
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
-  --delete --topic banking.transactions 2>/dev/null || true
+# Ctrl+C sur tous les consumers des terminaux A/B, puis :
 rm ~/consumer.properties
 ```
+
+> 📌 **On ne supprime pas le topic** — les transactions servent à l'atelier 06
+> (consumer java) et au-delà. Les groupes `atelier05*` restent visibles dans
+> Conduktor : observez-les sous l'onglet Consumers.
 
 ## ✅ Checklist de validation
 
@@ -175,7 +203,8 @@ rm ~/consumer.properties
 - [ ] Je sais pourquoi un 4ᵉ consumer serait inutile sur 3 partitions
 - [ ] Reset `--to-earliest` exécuté sur un groupe inactif
 - [ ] Piège `auto.offset.reset` compris (premier démarrage du groupe uniquement)
-- [ ] Consumers arrêtés, topic supprimé
+- [ ] Lien fait entre `__consumer_offsets` sur disque (atelier 02) et les groupes
+- [ ] Consumers arrêtés, topic conservé
 
 ## 🔧 Dépannage
 
@@ -185,4 +214,6 @@ rm ~/consumer.properties
 | le consumer ne relit rien en earliest | offsets déjà commis dans le groupe | nouveau group.id ou reset |
 | `describe` montre des colonnes vides | groupe sans membre actif — **normal** | consumer-id n'apparaît que pour les vivants |
 | messages lus dans le désordre | **c'est normal entre partitions** | l'ordre n'est garanti que DANS une partition |
-| rebalance lent à se résoudre | session.timeout.ms (45 s défaut) | patience — ou réduire pour la formation |
+| rebalance lent à se résoudre | session.timeout.ms (45 s défaut) | patience — ou `group.protocol=consumer` (KIP-848) |
+| `does not support METADATA` | bootstrap sur le listener HOST | dans les conteneurs : `localhost:29092` — y compris dans le consumer.properties |
+| timeout avec `--consumer.config` | bootstrap.servers du fichier incorrect | le fichier sert dans le conteneur : `localhost:29092`, pas 9092 |
