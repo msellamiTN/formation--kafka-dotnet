@@ -207,61 +207,68 @@ le défaut depuis Kafka 3.x — vérifiez-le dans la sortie `--describe --all` d
 
 ## 4. Manipulation — reconfiguration dynamique à chaud
 
-Certaines configurations peuvent être modifiées **sans redémarrer** le broker :
+Certaines configurations peuvent être modifiées **sans redémarrer** le broker — mais
+**pas toutes**. Le set des configs broker dynamiques est restreint (KIP-226) : tenter
+d'en modifier une autre échoue avec `InvalidRequestException: Cannot update these
+configs dynamically`. C'est une leçon en soi — la vraie compétence est de savoir
+*lesquelles* sont dynamiques.
 
-```mermaid
-flowchart TD
-    A["1️⃣ DYNAMIC per-broker<br/><i>--entity-name 1</i>"] -->|priorité max| W["🏆 Valeur gagnante"]
-    B["2️⃣ DYNAMIC default<br/><i>--entity-default</i>"] -->|si 1 absente| W
-    C["3️⃣ STATIC — server.properties<br/><i>le fichier monté</i>"] -->|si 1 et 2 absentes| W
-    D["4️⃣ DEFAULT — compilé dans Kafka"] -->|filet final| W
-    style A fill:#ffebee,stroke:#c62828
-    style B fill:#fff3e0,stroke:#f57c00
-    style C fill:#e1f5ff,stroke:#0288d1
-    style D fill:#f5f5f5,stroke:#757575
-```
-
-> 💡 **Le synonyme le dit** — dans `--describe --all`, le membre *gauche* du jeu de
-> synonymes est toujours la valeur gagnante : `synonyms={DYNAMIC_...:x, STATIC_...:y}`
-> signifie que `x` (dynamique) masque `y` (fichier).
-
-### Étape 4.1 — ajouter une config dynamique
+### Étape 4.1 — une config broker vraiment dynamique : `unclean.leader.election.enable`
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
-  --entity-type brokers --entity-default \
-  --alter --add-config log.retention.hours=24
+docker exec kafka /opt/kafka/bin/kafka-configs.sh   --bootstrap-server localhost:9092   --entity-type brokers --entity-default   --alter --add-config unclean.leader.election.enable=true
 ```
 
 **Sortie attendue** :
 
 ```
-Completed updating config for broker: .
+Completed updating default config for brokers in the cluster.
 ```
 
 ### Étape 4.2 — vérifier la source dynamique
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
-  --entity-type brokers --entity-default --describe --all 2>/dev/null | grep retention.hours
+docker exec kafka /opt/kafka/bin/kafka-configs.sh   --bootstrap-server localhost:9092   --entity-type brokers --entity-default --describe --all 2>/dev/null | grep unclean
 ```
 
-**Sortie attendue** — la source est devenue `DYNAMIC_DEFAULT_BROKER_CONFIG` :
+**Sortie attendue** — la source est devenue `DYNAMIC_DEFAULT_BROKER_CONFIG` (elle masque
+le défaut statique — premier synonyme = valeur gagnante) :
 
 ```
-  log.retention.hours=24 sensitive=false synonyms={DYNAMIC_DEFAULT_BROKER_CONFIG:log.retention.hours=24, ...}
+  unclean.leader.election.enable=true sensitive=false synonyms={DYNAMIC_DEFAULT_BROKER_CONFIG:unclean.leader.election.enable=true, DEFAULT_CONFIG:unclean.leader.election.enable=false}
 ```
+
+> ⚠️ **Réflexion** — vous venez d'activer dynamiquement l'élection impure, celle-là même
+> que la section 3.2 recommande de laisser à `false`. La reconfiguration dynamique est
+> un pouvoir : en production elle est auditée et restreinte, pas un confort de debug.
 
 ### Étape 4.3 — annuler, retour à la valeur statique
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
-  --entity-type brokers --entity-default \
-  --alter --delete-config log.retention.hours
+docker exec kafka /opt/kafka/bin/kafka-configs.sh   --bootstrap-server localhost:9092   --entity-type brokers --entity-default   --alter --delete-config unclean.leader.election.enable
 ```
+
+### Étape 4.4 — la rétention, elle, se règle dynamiquement… au niveau TOPIC
+
+`log.retention.hours` n'est **pas** modifiable dynamiquement au niveau broker en
+Kafka 4.x — mais les configs de topic sont beaucoup plus souples :
+
+```bash
+# rétention courte sur UN topic — dynamique, immédiat, sans restart
+docker exec kafka /opt/kafka/bin/kafka-configs.sh   --bootstrap-server localhost:9092   --entity-type topics --entity-name banking.transactions   --alter --add-config retention.ms=3600000
+
+# vérifier
+docker exec kafka /opt/kafka/bin/kafka-configs.sh   --bootstrap-server localhost:9092   --entity-type topics --entity-name banking.transactions --describe | grep retention
+
+# annuler
+docker exec kafka /opt/kafka/bin/kafka-configs.sh   --bootstrap-server localhost:9092   --entity-type topics --entity-name banking.transactions   --alter --delete-config retention.ms
+```
+
+> 💡 **La règle à retenir** — trois niveaux de dynamisme décroissant :
+> **topic** (très souple, la plupart des configs de rétention/nettoyage) >
+> **broker dynamique** (set restreint KIP-226) > **broker statique**
+> (tout le reste — exige un restart ou un rolling restart du cluster).
+> En cas de doute : `InvalidRequestException` vous le dira — et c'est normal de tester.
 
 **Question 2** — quelle différence entre `--entity-name 1` et `--entity-default` ?
 Quelle précédence s'applique si les deux existent ? Vérifiez votre réponse en posant
@@ -453,6 +460,7 @@ sleep 15 && docker ps --filter name=kafka --format '{{.Status}}'
 | 3 | Le topic est créé malgré `auto.create.topics.enable=false` | fichier édité mais conteneur non recréé — l'ancienne config tourne encore | `--force-recreate kafka` après chaque édition |
 | 4 | `cat: /mnt/shared/config/server.properties: No such file or directory` | conteneur créé avant l'ajout du montage — il faut un `down`/`up` complet, pas un simple restart | `docker compose down && docker compose up -d` |
 | 5 | `docker compose up` ne fait rien / erreur `environment must be a mapping` | YAML compose invalide — la validation échoue **avant** tout changement | `docker compose -f ... config -q` doit être silencieux avant toute manipulation |
+| 6 | `InvalidRequestException: Cannot update these configs dynamically` | la config visée n'est pas dans le set dynamique KIP-226 — ex. `log.retention.hours` au niveau broker | config topic si possible (très souple), sinon restart/rolling restart — c'est documenté en §4.4 |
 
 ## Nettoyage complet (fin de TP)
 
