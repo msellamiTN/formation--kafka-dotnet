@@ -83,7 +83,7 @@ curl -s -X POST http://localhost:8080/api/v1/transactions \
     "toAccount": "FR763000100098765",
     "amount": 2300.00,
     "currency": "EUR",
-    "type": "VIREMENT",
+    "type": "TRANSFER",
     "description": "Loyer",
     "customerId": "CUST-002"
   }'
@@ -135,6 +135,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:2
 
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
+| POST retourne 400 « Cannot deserialize TransactionType » | l'enum est en anglais métier | types valides : TRANSFER, WITHDRAWAL, DEPOSIT, PAYMENT, CARD_PAYMENT, INTERNATIONAL_TRANSFER, BILL_PAYMENT |
 | java : logs vides longtemps | premier build maven — téléchargement | patience, `docker logs -f atelier04-java` |
 | java : `Connection to node -1` | mauvais bootstrap | `KAFKA_BOOTSTRAP_SERVERS=kafka1:29092` — vérifiez l'env var |
 | java : port 8080 occupé | un autre lab tourne | `docker ps` → arrêter l'ancien, ou changer le mapping `-p 8082:8080` |
