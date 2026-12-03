@@ -41,7 +41,7 @@ Le console-producer peut envoyer des clés avec `parse.key` :
 printf 'CPT-001:virement-100-eur\nCPT-002:virement-250-eur\nCPT-001:virement-75-eur\n' | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 Consommation avec les clés visibles :
@@ -50,7 +50,7 @@ Consommation avec les clés visibles :
 docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
   --from-beginning --max-messages 3 \
-  --property print.key=true --property key.separator=" → "
+  --formatter-property print.key=true --formatter-property key.separator=" → "
 ```
 
 **Sortie attendue** (l'ordre des partitions peut varier) :
@@ -67,8 +67,8 @@ CPT-001 → virement-75-eur
 docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
   --from-beginning --max-messages 3 \
-  --property print.key=true --property print.partition=true \
-  --property key.separator=":" 
+  --formatter-property print.key=true --formatter-property print.partition=true \
+  --formatter-property key.separator=":" 
 ```
 
 **Sortie attendue** :
@@ -129,7 +129,7 @@ docker cp ~/producer.properties kafka:/tmp/producer.properties
 printf 'CPT-003:virement-batch-1\nCPT-003:virement-batch-2\n' | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --producer.config /tmp/producer.properties --topic banking.transactions \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 **Sortie attendue** : silence (succès).
@@ -160,12 +160,12 @@ docker exec kafka /opt/kafka/bin/kafka-producer-perf-test.sh \
 for i in $(seq 1 30); do echo "CPT-00$((i % 3 + 1)):msg-$i"; done | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --producer.config /tmp/producer.properties --topic banking.transactions \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 
 # compter les messages par partition
 docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
-  --from-beginning --property print.partition=true 2>/dev/null | \
+  --from-beginning --formatter-property print.partition=true 2>/dev/null | \
   grep -o 'Partition:[0-9]' | sort | uniq -c
 ```
 

@@ -178,7 +178,7 @@ car les noms de champs ne sont pas répétés dans chaque message.
 docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
   --from-beginning --max-messages 1 --timeout-ms 5000 \
-  --property print.headers=true 2>/dev/null | tail -2
+  --formatter-property print.headers=true 2>/dev/null | tail -2
 ```
 
 **Attendu** : la ligne des headers contient `schema-version` — **votre serializer

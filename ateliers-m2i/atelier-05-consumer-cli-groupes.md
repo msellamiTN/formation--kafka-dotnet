@@ -18,7 +18,7 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 for i in $(seq 1 30); do echo "CPT-00$((i % 3 + 1)):operation-$i"; done | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 ## 2. Un consumer seul — il mange toutes les partitions
@@ -27,7 +27,7 @@ for i in $(seq 1 30); do echo "CPT-00$((i % 3 + 1)):operation-$i"; done | \
 docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
   --group atelier05 --from-beginning --max-messages 10 \
-  --property print.partition=true 2>/dev/null
+  --formatter-property print.partition=true 2>/dev/null
 ```
 
 **Sortie attendue** : des messages marqués `Partition:0`, `Partition:1` **et**
@@ -69,7 +69,7 @@ Ouvrez **deux terminaux**.
 ```bash
 docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
-  --group atelier05-live --property print.partition=true
+  --group atelier05-live --formatter-property print.partition=true
 ```
 
 Laissez tourner. Dans un **troisième terminal**, observez :
@@ -86,7 +86,7 @@ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
 ```bash
 docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
-  --group atelier05-live --property print.partition=true
+  --group atelier05-live --formatter-property print.partition=true
 ```
 
 Retournez au describe :

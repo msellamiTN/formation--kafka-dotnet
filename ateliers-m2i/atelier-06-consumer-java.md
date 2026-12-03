@@ -14,7 +14,7 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 for i in $(seq 1 20); do echo "CPT-00$((i % 3 + 1)):operation-$i"; done | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 ## 🚦 Environnement d'exécution
@@ -99,7 +99,7 @@ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
 for i in $(seq 21 25); do echo "CPT-001:pendant-le-sommeil-$i"; done | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:9092 --topic banking.transactions \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 
 # 4. vérifier le LAG grandissant — personne ne lit
 docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \

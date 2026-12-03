@@ -74,7 +74,7 @@ Comparez mentalement avec la sortie `describe --status` de l'atelier 01c.
 printf 'CPT-200:{"amount": 1200, "currency": "EUR"}\n' | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:29092 --topic banking.transactions.ui \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 > 🎓 Le message CLI apparaît dans le live tail **sans rafraîchir**. C'est l'outil

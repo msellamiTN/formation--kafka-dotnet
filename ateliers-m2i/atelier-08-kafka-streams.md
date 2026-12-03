@@ -48,7 +48,7 @@ done
 printf 'P1:{"id":"P1","name":"Laptop","category":"informatique"}\nP2:{"id":"P2","name":"Souris","category":"informatique"}\nP3:{"id":"P3","name":"Bureau","category":"mobilier"}\n' | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:9092 --topic products \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 ## 3. Démarrer la topologie — java en conteneur maven
@@ -97,7 +97,7 @@ Retrouvez dans le code chaque étape du schéma de la section 1. Questions :
 printf 'P1:{"productId":"P1","amount":1200.00,"quantity":1}\nP2:{"productId":"P2","amount":25.00,"quantity":3}\nP1:{"productId":"P1","amount":1150.00,"quantity":1}\nP3:{"productId":"P3","amount":450.00,"quantity":2}\n' | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:9092 --topic sales-events \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 ### 5.1 Les grosses ventes isolées
@@ -116,7 +116,7 @@ docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
 docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:9092 --topic sales-by-product \
   --from-beginning --timeout-ms 8000 \
-  --property print.key=true --property key.separator=" → " 2>/dev/null
+  --formatter-property print.key=true --formatter-property key.separator=" → " 2>/dev/null
 ```
 
 **Attendu** : des lignes par clé produit avec des cumuls **qui évoluent** —
@@ -157,7 +157,7 @@ docker stop atelier08-streams
 printf 'P1:{"productId":"P1","amount":999.00,"quantity":1}\n' | \
   docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:9092 --topic sales-events \
-  --property parse.key=true --property key.separator=:
+  --reader-property parse.key=true --reader-property key.separator=:
 
 docker start atelier08-streams
 # reconsommer sales-by-product : l'agrégat P1 reprend là où il en était —
