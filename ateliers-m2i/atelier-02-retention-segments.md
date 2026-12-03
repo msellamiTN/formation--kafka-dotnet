@@ -46,22 +46,33 @@ done | \
 ## 2. Le disque — où sont les données ?
 
 ```bash
-docker exec kafka1 ls -la /var/lib/kafka/data/ | head -15
+docker exec kafka1 ls -la /var/lib/kafka/data/ | grep banking
 ```
 
-**Sortie attendue** (extrait) :
+**Sortie attendue** :
 
 ```
-drwxr-xr-x  2 root root 4096 … banking.transactions-0
-drwxr-xr-x  2 root root 4096 … banking.transactions-1
-drwxr-xr-x  2 root root 4096 … banking.transactions-2
--rw-r--r--  1 root root    0 … cleaner-offset-checkpoint
--rw-r--r--  1 root root  133 … meta.properties
+drwxr-xr-x  2 appuser appuser 4096 … banking.transactions-0
+drwxr-xr-x  2 appuser appuser 4096 … banking.transactions-1
+drwxr-xr-x  2 appuser appuser 4096 … banking.transactions-2
 ```
 
 > 🎓 **Lecture** : `banking.transactions-0` = topic `banking.transactions`,
 > **partition 0**. Un répertoire par partition — le partitionnement est une
 > structure de dossiers, pas une abstraction. 3 partitions → 3 dossiers.
+
+> ⚠️ **Ne faites PAS `ls … | head -15`** : le répertoire contient aussi les 50
+> partitions de `__consumer_offsets` (le topic interne des offsets de groupes) et
+> `__cluster_metadata` (le journal Raft du quorum KRaft !). L'underscore `_` se
+> trie **avant** les lettres — vos topics n'apparaissent jamais dans les 15
+> premières lignes. Filtrez avec `grep` ou listez le dossier directement.
+> Bonus pédagogique : `__cluster_metadata-0` est visible ici — KRaft stocke ses
+> métadonnées dans un topic Kafka comme les autres.
+
+> 💡 **Bonus cluster** : RF=3 sur 3 brokers → chaque broker héberge les 3
+> partitions. Vérifiez la réplication sur disque :
+> `docker exec kafka2 ls /var/lib/kafka/data/ | grep banking` — mêmes dossiers.
+> Deux exemplaires physiques de chaque segment, sur deux machines distinctes.
 
 ## 3. À l'intérieur d'une partition : les segments
 
