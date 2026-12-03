@@ -48,8 +48,8 @@ docker exec kafka /opt/kafka/bin/kafka-configs.sh \
   --bootstrap-server localhost:9092 \
   --entity-type brokers --entity-name 1 --describe 2>/dev/null | head -30
 
-# Le fichier chargé par le broker — le chemin dépend de l'image, essayez dans l'ordre :
-docker exec kafka sh -c 'cat /opt/kafka/config/kraft/server.properties 2>/dev/null || cat /etc/kafka/docker/server.properties 2>/dev/null || ls /opt/kafka/config/kraft/ /mnt/shared/config/ 2>/dev/null' | grep -v "^#" | grep -v "^$" | head -25
+# Le fichier chargé par le broker — c'est celui du repo, monté en lecture seule :
+docker exec kafka cat /mnt/shared/config/server.properties | grep -v "^#" | grep -v "^$" 
 ```
 
 **Question 1** — comparez le fichier annoté du TP avec la configuration réelle du conteneur.
