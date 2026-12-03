@@ -10,26 +10,31 @@
 > single-node comme socle des ateliers suivants — ou servir de démonstration
 > formateur en fin de J1.
 
-## Prérequis — le single-node doit être arrêté (conflit de ports)
+## Prérequis — rien à arrêter à la main
 
-```bash
-cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
-docker compose -f docker-compose.single-node.yml down
-```
-
-> ⚠️ Les deux stacks publient 9092/8090/8081 — elles ne peuvent **pas** cohabiter.
-> Vos données single-node sont dans son volume, elles ne seront pas perdues.
+Le script de démarrage **bascule automatiquement** : si le single-node tourne,
+il est arrêté proprement avant le déploiement du cluster. Les deux stacks
+publient les mêmes ports (9092/8090/8081) et ne peuvent pas cohabiter — mais
+leurs volumes sont distincts : **aucune donnée n'est perdue** lors d'une bascule.
 
 ## 1. Démarrer le cluster complet
 
 ```bash
+cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
 ./scripts/up.sh cluster
 ```
 
-**Sortie attendue** (extrait) :
+**Sortie attendue** (extrait) — notez la première ligne si le single-node tournait :
 
 ```
- ✔ Container kafka1           Healthy
+🔀 bascule détectée — arrêt propre de l'autre stack (docker-compose.single-node.yml)…
+   ✔ arrêtée — les volumes sont conservés, aucune donnée perdue
+▸ démarrage de la stack cluster (3 brokers KRaft)…
+▸ attente de la santé des brokers (peut prendre 30-45 s)…
+✅ stack cluster (3 brokers KRaft) opérationnelle :
+   kafka1 — healthy
+   kafka2 — healthy
+   kafka3 — healthy
  ✔ Container kafka2           Healthy
  ✔ Container kafka3           Healthy
  ✔ Container kafka-ui         Started
@@ -236,10 +241,12 @@ docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
 ```bash
 # Ctrl+C sur les terminals A et B, puis :
 cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
-docker compose -f docker-compose.cluster.yml down
 
-# pour continuer les ateliers en single-node :
+# pour continuer les ateliers en single-node — la bascule est automatique :
 ./scripts/up.sh
+
+# ou arrêter sans redémarrer :
+./scripts/down.sh cluster
 ```
 
 ## ✅ Checklist de validation
