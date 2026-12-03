@@ -14,7 +14,7 @@
 ## Étape 1 — démarrer la stack
 
 ```bash
-cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
+cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster
 ./scripts/up.sh
 ```
 

@@ -54,6 +54,36 @@ else
     exit 1
 fi
 
+# ── Bascule automatique : si l'AUTRE stack tourne, l'arrêter d'abord ──────
+# Les deux modes publient les mêmes ports (9092/8090/8081) et utilisent des
+# noms de conteneurs distincts — on détecte le mode concurrent par ses brokers.
+if [ "$MODE" = "cluster" ]; then
+    OTHER_BROKERS="kafka"
+    OTHER_COMPOSE="$SINGLE_NODE_FILE"
+    OTHER_LABEL="single-node"
+else
+    OTHER_BROKERS="kafka1"
+    OTHER_COMPOSE="$CLUSTER_FILE"
+    OTHER_LABEL="cluster"
+fi
+
+switching=0
+for b in $OTHER_BROKERS; do
+    if docker ps --format '{{.Names}}' | grep -qx "$b"; then
+        switching=1
+    fi
+done
+
+if [ "$switching" = "1" ]; then
+    echo "🔀 bascule détectée — arrêt propre de la stack $OTHER_LABEL…"
+    docker compose -p "$PROJECT_NAME" -f "$OTHER_COMPOSE" down --remove-orphans 2>/dev/null || true
+    for v in $(docker volume ls -q --filter "name=${PROJECT_NAME}_kafka"); do
+        docker volume rm "$v" >/dev/null 2>&1 || true
+    done
+    echo "   ✔ arrêtée — données kafka remises à zéro (clean slate, comme down.sh)"
+    echo ""
+fi
+
 # Check for conflicts before starting (Portainer excluded - persistent, shared with base stack)
 echo "Checking for existing containers..."
 for container in $CONTAINERS; do

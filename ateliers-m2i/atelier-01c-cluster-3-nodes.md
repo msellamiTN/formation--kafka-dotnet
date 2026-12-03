@@ -20,15 +20,15 @@ leurs volumes sont distincts : **aucune donnée n'est perdue** lors d'une bascul
 ## 1. Démarrer le cluster complet
 
 ```bash
-cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
+cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster
 ./scripts/up.sh cluster
 ```
 
 **Sortie attendue** (extrait) — notez la première ligne si le single-node tournait :
 
 ```
-🔀 bascule détectée — arrêt propre de l'autre stack (docker-compose.single-node.yml)…
-   ✔ arrêtée — les volumes sont conservés, aucune donnée perdue
+🔀 bascule détectée — arrêt propre de la stack single-node…
+   ✔ arrêtée — données kafka remises à zéro (clean slate, comme down.sh)
 ▸ démarrage de la stack cluster (3 brokers KRaft)…
 ▸ attente de la santé des brokers (peut prendre 30-45 s)…
 ✅ stack cluster (3 brokers KRaft) opérationnelle :
@@ -240,7 +240,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
 
 ```bash
 # Ctrl+C sur les terminals A et B, puis :
-cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
+cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster
 
 # pour continuer les ateliers en single-node — la bascule est automatique :
 ./scripts/up.sh

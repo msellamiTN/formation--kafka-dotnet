@@ -14,8 +14,8 @@ Ce répertoire contient deux modes de déploiement KRaft (Kafka Raft) utilisant 
   - Kafka UI : 8090
   - JupyterLab : 8888
   - Portainer : 9443 (HTTPS), 8000 (Edge Agents)
-- **Démarrage** : `./scripts/up.sh` ou `./scripts/up.sh single-node`
-- **Arrêt** : `./scripts/down.sh` ou `./scripts/down.sh single-node`
+- **Démarrage** : `../scripts/up.sh` (ou depuis `module-01-cluster/` : `./scripts/up.sh`)
+- **Arrêt** : `../scripts/down.sh`
 
 ## Mode Cluster
 
@@ -30,12 +30,15 @@ Ce répertoire contient deux modes de déploiement KRaft (Kafka Raft) utilisant 
   - Kafka UI : 8090
   - JupyterLab : 8888
   - Portainer : 9443 (HTTPS), 8000 (Edge Agents)
-- **Démarrage** : `./scripts/up.sh cluster`
-- **Arrêt** : `./scripts/down.sh cluster`
+- **Démarrage** : `../scripts/up.sh cluster`
+- **Arrêt** : `../scripts/down.sh cluster`
 
 ## Démarrage Rapide
 
 ```bash
+# Les scripts vivent au niveau module — depuis infra/ :
+cd ..
+
 # Nœud unique (défaut)
 ./scripts/up.sh
 
@@ -46,15 +49,14 @@ Ce répertoire contient deux modes de déploiement KRaft (Kafka Raft) utilisant 
 # Arrêter
 ./scripts/down.sh           # single-node
 ./scripts/down.sh cluster   # cluster
-./scripts/down.sh all       # tout arrêter
 ```
 
 > 🔀 **Bascule automatique** : les deux stacks publient les mêmes ports
 > (9092/8090/8081) et ne peuvent pas cohabiter. `up.sh` détecte l'autre stack
-> en cours et l'arrête proprement avant de démarrer celle demandée — les volumes
-> de chaque stack sont distincts, **aucune donnée n'est perdue** lors d'une bascule.
-> Le script attend activement que les brokers soient `healthy` (deadline 90 s)
-> avant de rendre la main, et affiche les endpoints à la fin.
+> en cours et l'arrête proprement avant de démarrer celle demandée.
+> ⚠️ Comme `down.sh`, la bascule **remet les données kafka à zéro** (clean slate
+> volontaire de la formation — les topics se recréent dans chaque atelier).
+> Le script attend que les services soient prêts et affiche les endpoints à la fin.
 
 ## Configuration KRaft
 
