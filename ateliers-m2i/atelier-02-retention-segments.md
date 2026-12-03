@@ -75,6 +75,19 @@ drwxr-xr-x  2 appuser appuser 4096 … banking.transactions-2
 > `docker exec kafka2 ls /var/lib/kafka/data/ | grep banking` — mêmes dossiers.
 > Deux exemplaires physiques de chaque segment, sur deux machines distinctes.
 
+```mermaid
+flowchart LR
+    W[écriture<br/>producer] --> S3
+    subgraph P0["banking.transactions-0/"]
+        direction LR
+        S1["0000…0.log<br/>segment ancien<br/>(fermé)"]
+        S2["0000…8.log<br/>segment<br/>(fermé)"]
+        S3["0000…15.log<br/>segment ACTIF<br/>(seul en écriture)"]
+    end
+    S3 -->|segment.ms<br/>écoulé| R[roulement →<br/>nouveau segment]
+    S1 -.->|rétention dépassée<br/>ou segment supprimable| D{{suppression}}
+```
+
 ## 3. À l'intérieur d'une partition : les segments
 
 ```bash

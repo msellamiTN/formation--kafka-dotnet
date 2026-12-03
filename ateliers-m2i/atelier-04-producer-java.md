@@ -28,6 +28,20 @@ docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:2
 | Réseau | `bhf-kafka-network` — broker joint par `kafka1:29092` |
 | Lab source | `day-01-foundations/module-02-producer/lab-1.2a-producer-basic/java` |
 
+```mermaid
+flowchart LR
+    subgraph APP["atelier04-java (conteneur)"]
+        EP["POST /api/v1/transactions<br/>POST /api/v1/transactions/batch"]
+        KT[KafkaTemplate<br/>spring-kafka]
+        EP --> KT
+    end
+    KT -->|KAFKA_BOOTSTRAP_SERVERS<br/>kafka1:29092| K1
+    subgraph CLUSTER["cluster"]
+        K1[kafka1] --- K2[kafka2] --- K3[kafka3]
+    end
+    K1 --> T[("banking.transactions<br/>3 partitions / RF 3")]
+```
+
 ## 1. Lancer le producer java
 
 ### J1. Build et run — tout en docker

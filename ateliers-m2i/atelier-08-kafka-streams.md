@@ -11,6 +11,23 @@
 docker ps --filter name=kafka --format '{{.Status}}'   # healthy requis
 ```
 
+```mermaid
+flowchart TB
+    IN[("sales-events")] --> F{filter<br/>total > 100 €}
+    F -->|oui| LS[("large-sales")]
+    IN --> SK[selectKey → productId]
+    SK --> GBK[groupByKey → aggregate]
+    GBK --> ST[(sales-by-product-store<br/>RocksDB local)]
+    ST --> OUT[("sales-by-product")]
+    ST -.->|replication| CHG[("…-changelog")]
+    IN --> WIN[groupByKey 'all-sales'<br/>+ window 1 min]
+    WIN --> SPM[("sales-per-minute")]
+    PT[("products<br/>KTable products-store")]
+    SK --> J[join]
+    PT --> J
+    J --> ENR[("enriched-sales")]
+```
+
 ## 1. La topologie que vous allez exécuter
 
 ```

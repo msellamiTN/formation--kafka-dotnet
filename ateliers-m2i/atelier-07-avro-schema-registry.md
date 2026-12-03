@@ -65,6 +65,21 @@ curl -s http://localhost:8081/apis/ccompat/v7/schemas/ids/2
 > `<topic>-value`). Chaque évolution crée une **version** nouvelle ; l'**id** est
 > global et c'est lui qui voyage dans chaque message.
 
+```mermaid
+sequenceDiagram
+    participant P as Producer Avro
+    participant R as Schema Registry
+    participant K as Topic Kafka
+    participant C as Consumer
+    P->>R: schéma connu ? (register / lookup)
+    R-->>P: schema_id = 2
+    P->>K: [0x00 | id=2 | payload Avro binaire]
+    K-->>C: livraison du message
+    C->>R: GET /schemas/ids/2 (1re fois, puis cache)
+    R-->>C: schéma complet
+    Note over C: désérialise le binaire<br/>avec le contrat téléchargé
+```
+
 ## 3. Le wire format — ce qui circule vraiment dans Kafka
 
 ```

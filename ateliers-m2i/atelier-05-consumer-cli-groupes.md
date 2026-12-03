@@ -88,6 +88,19 @@ atelier05 banking.transactions  2          41              41              0    
 > c'est une entité persistante, ses offsets vivent dans `__consumer_offsets` —
 > les 50 dossiers que vous avez vus sur disque à l'atelier 02 !
 
+```mermaid
+flowchart TB
+    subgraph AVANT["1 membre"]
+        A["console-consumer-A<br/>partitions 0 + 1 + 2"]
+    end
+    subgraph APRES["2 membres — coopérative rebalancing"]
+        B["console-consumer-A<br/>partitions 0 + 1"]
+        C["console-consumer-B<br/>partition 2"]
+    end
+    AVANT -->|+1 consumer rejoint<br/>le groupe| APRES
+    P["3 partitions fixes<br/>→ max 3 consumers utiles"] -.-> APRES
+```
+
 ## 4. Le rééquilibrage en direct — l'expérience centrale
 
 Ouvrez **deux terminaux**.

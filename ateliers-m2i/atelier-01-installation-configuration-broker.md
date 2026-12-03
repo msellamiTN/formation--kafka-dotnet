@@ -65,6 +65,16 @@ Sans rien modifier : sur un cluster à **3** brokers, pourquoi le fichier fixe-t
 quand même `offsets.topic.replication.factor=3` explicitement alors que 3 est aussi
 le RF « naturel » ici ? *(Indice : que vaut le défaut si on l'omet ? Réponse en bas d'atelier.)*
 
+```mermaid
+sequenceDiagram
+    participant C as Client (CLI)
+    participant B as Broker kafka1
+    C->>B: ① bootstrap localhost:9092
+    B-->>C: ② métadonnées : "le broker est à<br/>PLAINTEXT_HOST://localhost:9092"
+    C->>B: ③ reconnexion sur l'adresse annoncée
+    Note over C,B: Si advertised.listeners ment → ③ échoue<br/>même si ① a réussi
+```
+
 ## 3. Le piège `advertised.listeners` — compris une fois pour toutes
 
 ```

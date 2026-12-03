@@ -22,8 +22,8 @@ pandoc atelier-01-installation-configuration-broker.md -o atelier-01.pdf \
 pandoc README.md atelier-0*.md -o ateliers-m2i-complet.pdf --pdf-engine=xelatex
 ```
 
-⚠️ Les diagrammes mermaid ne se rendent pas avec pandoc — ils sont décrits en texte
-dans chaque atelier (pas de dépendance visuelle).
+⚠️ Les diagrammes **mermaid** se rendent sur le site mkdocs ; sous pandoc ils
+restent en bloc code — chaque atelier garde donc aussi sa description textuelle.
 
 ## 🚦 Convention de ports — LA règle anti-conflit de ce recueil
 

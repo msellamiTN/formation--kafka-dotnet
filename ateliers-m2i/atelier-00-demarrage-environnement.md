@@ -11,6 +11,31 @@
 - Le repo cloné et à jour : `git pull` dans `formation--kafka-dotnet`
 - ~6 Go de RAM libres, ~10 Go de disque
 
+```mermaid
+flowchart LR
+    subgraph VM["Votre VM de formation"]
+        direction TB
+        subgraph KC["Cluster Kafka KRaft (3 nœuds)"]
+            K1[kafka1<br/>broker+controller]
+            K2[kafka2<br/>broker+controller]
+            K3[kafka3<br/>broker+controller]
+            K1 <--> K2
+            K2 <--> K3
+            K1 <--> K3
+        end
+        SR[schema-registry<br/>Apicurio :8081]
+        UI[kafka-ui :8080]
+        CDK[conduktor-console :8082]
+        CDB[(conduktor-db<br/>postgres)]
+    end
+    YOU((vous)) -->|CLI dans les conteneurs| K1
+    YOU -->|navigateur| UI
+    YOU -->|navigateur| CDK
+    KC --> SR
+    CDK --> CDB
+    CDK -->|bootstrap interne<br/>kafka1,2,3:29092| KC
+```
+
 ## Étape 1 — démarrer la stack
 
 ```bash

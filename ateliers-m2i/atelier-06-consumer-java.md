@@ -40,6 +40,18 @@ done | \
 | Consumer group | `fraud-detection-service-java` |
 | Endpoints | `GET /api/v1/alerts` · `GET /api/v1/stats` |
 
+```mermaid
+flowchart TB
+    POLL["poll() → records"] --> PARSE{JSON<br/>valide ?}
+    PARSE -->|oui| RISK["computeRiskScore()<br/>≥5000 → alerte"]
+    RISK --> COMMIT["commitSync()<br/>→ offset avance"]
+    PARSE -->|"non — poison pill"| SKIP["log + processingErrors++<br/>→ offset avance quand même"]
+    COMMIT --> POLL
+    SKIP --> POLL
+    SKIP -.->|"escalade prod"| DLT[["DLT topic / alerte"]]
+    style SKIP fill:#f96
+```
+
 ## 1. Le concept avant le code — pourquoi le commit manuel ?
 
 ```

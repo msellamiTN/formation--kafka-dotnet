@@ -54,6 +54,27 @@ Broker endpoints :
 > Vérifiez : `docker ps --format '{{.Names}} {{.Status}}' | grep kafka` —
 > les TROIS doivent être `healthy` avant de continuer.
 
+```mermaid
+flowchart TB
+    subgraph QUORUM["Quorum Raft — 3 contrôleurs s'élisent"]
+        direction LR
+        C1[kafka1 :9093<br/>voter 1]
+        C2[kafka2 :9093<br/>voter 2]
+        C3[kafka3 :9093<br/>voter 3]
+        C1 <-.->|élection<br/>métadonnées| C2
+        C2 <-.-> C3
+        C1 <-.-> C3
+    end
+    subgraph DATA["Données — partitions répliquées"]
+        P[Topic banking.transactions<br/>3 partitions × RF 3]
+    end
+    QUORUM --> DATA
+    CLI[CLI in-container] -->|bootstrap<br/>localhost:29092| C1
+    HOST[Client hôte VM] -->|localhost:9092| C1
+    HOST -->|localhost:9093| C2
+    HOST -->|localhost:9094| C3
+```
+
 ## 2. Comprendre la configuration — 3 fichiers, une seule différence vitale
 
 ```bash

@@ -29,6 +29,19 @@ cd day-01-foundations/module-01-cluster
 > `CDK_CLUSTERS_0_BOOTSTRAPSERVERS=kafka1:29092,kafka2:29092,kafka3:29092` +
 > Schema Registry sur `/apis/ccompat/v7` — retrouvez-les dans le compose.
 
+```mermaid
+flowchart LR
+    BROWSER((navigateur<br/>localhost:8082)) --> CONSOLE[conduktor-console]
+    CONSOLE --> DB[(conduktor-db<br/>postgres : interne)]
+    CONSOLE -->|CDK_CLUSTERS_0_BOOTSTRAPSERVERS<br/>kafka1,2,3:29092| KC
+    CONSOLE -->|/apis/ccompat/v7| SR[schema-registry]
+    subgraph KC["cluster"]
+        K1[kafka1]
+        K2[kafka2]
+        K3[kafka3]
+    end
+```
+
 ## 2. Premier contact — création du compte admin
 
 ```bash

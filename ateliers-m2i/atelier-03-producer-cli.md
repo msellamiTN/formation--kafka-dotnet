@@ -39,6 +39,17 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
 
 **Attendu** : le JSON de TXN-00001
 
+```mermaid
+flowchart LR
+    MSG["clé = FR76300003<br/>(le compte)"] --> H[fonction de hachage<br/>murmur2]
+    H -->|hash % 3| P0[partition 0]
+    H -->|hash % 3| P1[partition 1]
+    H -->|hash % 3| P2[partition 2]
+    style P1 fill:#9f6
+    NOTE["Même clé → TOUJOURS même partition<br/>→ ordre garanti par compte"]
+    MSG -.-> NOTE
+```
+
 ## 2. Messages avec clé — le routing devient visible
 
 Le console-producer peut envoyer des clés avec `parse.key`. **En vraie core
