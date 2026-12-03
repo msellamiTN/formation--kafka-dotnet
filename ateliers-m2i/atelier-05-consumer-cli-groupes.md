@@ -50,6 +50,7 @@ done | \
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier05 --from-beginning --max-messages 10 \
   --formatter-property print.partition=true 2>/dev/null
@@ -95,6 +96,7 @@ Ouvrez **deux terminaux**.
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier05-live --formatter-property print.partition=true
 ```
@@ -112,6 +114,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh \
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier05-live --formatter-property print.partition=true
 ```
@@ -182,12 +185,18 @@ auto.offset.reset=earliest
 # Commit automatique — pratique mais risqué (perte si crash avant traitement)
 enable.auto.commit=true
 auto.commit.interval.ms=5000
+
+# Protocole de rebalance moderne (KIP-848, production-ready en Kafka 4.x) —
+# rebalance coopératif incrémental : fini le stop-the-world, et fini le
+# message de rappel au démarrage de chaque console-consumer
+group.protocol=consumer
 EOF
 
 # copier dans le conteneur puis utiliser
 docker cp ~/consumer.properties kafka1:/tmp/consumer.properties
 
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --consumer.config /tmp/consumer.properties \
   --topic banking.transactions --max-messages 3 2>/dev/null
 ```

@@ -141,6 +141,7 @@ docker exec postgres-banking psql -U postgres -d banking -c '\d public.comptes'
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic pg.public.comptes \
   --from-beginning --timeout-ms 8000 2>/dev/null | tail -1
 ```

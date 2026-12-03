@@ -32,6 +32,7 @@ echo '{"transactionId":"TXN-00001","account":"FR76300001","operation":"VIREMENT"
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 1
 ```
@@ -55,6 +56,7 @@ Consommation avec les clés visibles :
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 4 \
   --formatter-property print.key=true --formatter-property key.separator=" → "
@@ -76,6 +78,7 @@ FR76300001 → {"transactionId":"TXN-00012",…}
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 4 \
   --formatter-property print.key=true --formatter-property print.partition=true \
@@ -183,6 +186,7 @@ done | \
 
 # compter les messages par partition
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --formatter-property print.partition=true 2>/dev/null | \
   grep -o 'Partition:[0-9]' | sort | uniq -c

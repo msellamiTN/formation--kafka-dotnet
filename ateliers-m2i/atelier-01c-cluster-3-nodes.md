@@ -203,6 +203,7 @@ done | \
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier-cluster --from-beginning
 ```

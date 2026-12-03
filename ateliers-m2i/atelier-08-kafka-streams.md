@@ -104,6 +104,7 @@ printf 'P1:{"productId":"P1","amount":1200.00,"quantity":1}\nP2:{"productId":"P2
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic large-sales \
   --from-beginning --timeout-ms 8000 2>/dev/null
 ```
@@ -114,6 +115,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic sales-by-product \
   --from-beginning --timeout-ms 8000 \
   --formatter-property print.key=true --formatter-property key.separator=" → " 2>/dev/null

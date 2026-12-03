@@ -123,6 +123,7 @@ curl -s -w "\n→ code=%{http_code}\n" -X POST http://localhost:8080/api/v1/tran
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 4 \
   --formatter-property print.key=true --formatter-property key.separator=" → "

@@ -121,6 +121,7 @@ echo "environnement OK" | docker exec -i kafka1 /opt/kafka/bin/kafka-console-pro
 
 # consommer
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic atelier00.sante \
   --from-beginning --max-messages 1
 ```
