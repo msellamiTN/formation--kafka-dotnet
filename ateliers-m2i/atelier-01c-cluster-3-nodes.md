@@ -1,0 +1,264 @@
+# Atelier 01c — Cluster Kafka 3 nœuds full stack : configuration et tolérance de panne
+
+> ⏱️ 1 h 15 · J1 après-midi (avancé) — *« installation et configuration de Kafka 4.0
+> en cluster »* — la version multi-nœuds du programme.
+> Objectif : faire tourner le **vrai** cluster de la formation — 3 brokers KRaft +
+> toute la stack (kafka-ui, schema-registry) — et **prouver** la réplication en
+> tuant un broker en pleine production de messages.
+
+> 📌 **Position** : après l'atelier 01 (single-node maîtrisé). Peut remplacer le
+> single-node comme socle des ateliers suivants — ou servir de démonstration
+> formateur en fin de J1.
+
+## Prérequis — le single-node doit être arrêté (conflit de ports)
+
+```bash
+cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
+docker compose -f docker-compose.single-node.yml down
+```
+
+> ⚠️ Les deux stacks publient 9092/8090/8081 — elles ne peuvent **pas** cohabiter.
+> Vos données single-node sont dans son volume, elles ne seront pas perdues.
+
+## 1. Démarrer le cluster complet
+
+```bash
+./scripts/up.sh cluster
+```
+
+**Sortie attendue** (extrait) :
+
+```
+ ✔ Container kafka1           Healthy
+ ✔ Container kafka2           Healthy
+ ✔ Container kafka3           Healthy
+ ✔ Container kafka-ui         Started
+ ✔ Container schema-registry  Started
+```
+
+> ⏳ 3 brokers qui forment un quorum Raft = plus long qu'un single-node (~30-45 s).
+> Vérifiez : `docker ps --format '{{.Names}} {{.Status}}' | grep kafka` —
+> les TROIS doivent être `healthy` avant de continuer.
+
+## 2. Comprendre la configuration — 3 fichiers, une seule différence vitale
+
+```bash
+diff config/cluster-broker-1.properties config/cluster-broker-2.properties
+```
+
+**Sortie attendue** : seulement `node.id` (et rien d'autre de structurel) change.
+
+```bash
+grep -E "node.id|quorum" config/cluster-broker-1.properties
+```
+
+**Attendu** :
+
+```
+node.id=1
+controller.quorum.voters=1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+```
+
+> 🎓 **La règle d'or du cluster KRaft** — la liste `controller.quorum.voters` est
+> **identique sur les 3 nœuds** : c'est la définition même du cluster. Seul
+> `node.id` individualise chaque membre. (L'atelier 1.1c du repo vous fait
+> construire ces fichiers à la main — ici ils sont fournis, vous les vérifiez.)
+
+| Port hôte | Broker | Usage |
+|-----------|--------|-------|
+| 9092 | kafka1 | bootstrap principal depuis la VM |
+| 9093 | kafka2 | bootstrap alternatif |
+| 9094 | kafka3 | bootstrap alternatif |
+
+En interne docker, les 3 brokers sont joints par `kafka1:29092`, `kafka2:29092`,
+`kafka3:29092` — c'est ce qu'utilisent kafka-ui et vos applications conteneurisées.
+
+## 3. Le quorum Raft en vie — la preuve par les métadonnées
+
+```bash
+docker exec kafka1 /opt/kafka/bin/kafka-metadata-quorum.sh \
+  --bootstrap-server localhost:9092 describe --status
+```
+
+**Sortie attendue** :
+
+```
+ClusterId:          x4fG…
+LeaderId:           1
+LeaderEpoch:        1
+HighWatermark:      …
+MaxFollowerLag:     0
+MaxFollowerLagTimeMs: 0
+CurrentVoters:      [1,2,3]
+CurrentObservers:   []
+```
+
+> 🎓 Lisez cette sortie comme un médecin lit un ECG :
+> - **`CurrentVoters: [1,2,3]`** — les 3 controleurs du quorum, en vie
+> - **`LeaderId`** — un seul leader de métadonnées à la fois (peut être 1, 2 ou 3)
+> - **`MaxFollowerLag: 0`** — les followers sont à jour, cluster sain
+>
+> C'est `controller.quorum.voters` **en train de fonctionner** — plus un concept.
+
+## 4. Créer un topic répliqué — la différence fondamentale
+
+```bash
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --create --topic banking.transactions --partitions 3 --replication-factor 3
+
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --describe --topic banking.transactions
+```
+
+**Sortie attendue** :
+
+```
+Topic: banking.transactions  PartitionCount: 3  ReplicationFactor: 3
+  Partition: 0  Leader: 1  Replicas: 1,2,3  Isr: 1,2,3
+  Partition: 1  Leader: 2  Replicas: 2,3,1  Isr: 2,3,1
+  Partition: 2  Leader: 3  Replicas: 3,1,2  Isr: 3,1,2
+```
+
+| Colonne | Signification |
+|---------|---------------|
+| `Leader` | le broker qui sert les lectures/écritures de cette partition |
+| `Replicas` | les 3 copies — **l'ordre compte** : le premier est le leader préféré |
+| `Isr` | In-Sync Replicas — ceux qui sont à jour **en ce moment** |
+
+> 🎓 **Les leaders sont distribués** : partition 0 sur broker 1, partition 1 sur
+> broker 2… Chaque broker est leader d'environ un tiers des partitions — c'est
+> l'équilibrage de charge natif de Kafka, aucune config à faire.
+
+## 5. 💥 L'expérience centrale — tuer un broker en pleine production
+
+### 5.1 Terminal A — production continue
+
+```bash
+i=0; while true; do i=$((i+1)); echo "msg-$i"; sleep 0.3; done | \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions \
+  --producer-property acks=all
+```
+
+> 📌 Notez `acks=all` — le producer exige l'acquittement de **tous** les replicas
+> synchronisés. C'est la config qui rend la survie possible.
+
+### 5.2 Terminal B — consommation continue
+
+```bash
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions \
+  --group atelier-cluster --from-beginning
+```
+
+### 5.3 Terminal C — le meurtre
+
+```bash
+# photographier l'avant
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --describe --topic banking.transactions | grep Partition
+
+docker kill kafka2
+
+# observer l'après — quelques secondes plus tard
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --describe --topic banking.transactions | grep Partition
+```
+
+**Sortie attendue** — partition 1 (dont kafka2 était leader) a un **nouveau leader** :
+
+```
+  Partition: 1  Leader: 3  Replicas: 2,3,1  Isr: 3,1     ← 2 a disparu de l'ISR !
+```
+
+> 🎓 **Ce qui vient de se passer** — une élection de leader :
+> 1. le contrôleur détecte la mort de kafka2 (heartbeats perdus)
+> 2. pour chaque partition dont kafka2 était leader, un replica **synchronisé**
+>    est promu — ici broker 3
+> 3. kafka2 est sorti de l'ISR de toutes les partitions
+> 4. **le terminal A continue de produire** — regardez : pas de perte, quelques
+>    erreurs transitoires de retry au maximum
+>
+> C'est la promesse Kafka tenue sous vos yeux : `acks=all` + ISR ≥ 1 = zéro perte.
+
+### 5.4 Et le consumer ?
+
+Le terminal B **n'a rien vu passer** — le groupe suit les nouveaux leaders
+automatiquement. C'est toute la valeur du protocole.
+
+### 5.5 La guérison
+
+```bash
+docker start kafka2
+sleep 20
+
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --describe --topic banking.transactions | grep Partition
+```
+
+**Sortie attendue** : `Isr: 1,2,3` restauré partout — kafka2 a **rattrapé** son
+retard en répliquant depuis les leaders. L'état sain est revenu **sans intervention**.
+
+> ⚠️ Notez que kafka2 ne redevient **pas** leader automatiquement — les leaders
+> ne bougent pas sans raison (sauf `auto.leader.rebalance` après délai). La
+> distribution des rôles n'est pas la distribution de copies.
+
+## 6. Vérifier dans Kafka UI — la dimension visuelle
+
+Ouvrez http://localhost:8090 :
+
+- **Brokers** : 3 nœuds listés — kafka2 a disparu puis réapparu pendant l'expérience
+- **Topics → banking.transactions** : la distribution des leaders par partition
+- **Consumers → atelier-cluster** : le LAG du groupe en temps réel
+
+> 📌 Moment formateur : faire l'expérience du kill **pendant que les apprenants
+> regardent kafka-ui** — le broker grisé, l'ISR qui se réduit, puis la guérison.
+> C'est la démo la plus marquante de la journée.
+
+## 7. Durcir le topic — min.insync.replicas
+
+```bash
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:9092 \
+  --entity-type topics --entity-name banking.transactions \
+  --alter --add-config min.insync.replicas=2
+```
+
+> 🎓 **Le couple de production** : `acks=all` (producer) + `min.insync.replicas=2`
+> (topic) = écriture acceptée seulement si au moins 2 replicas confirment. Avec
+> RF=3, vous survivez à la perte d'un broker **en écriture comme en lecture**.
+> Question de réflexion : que se passe-t-il si DEUX brokers tombent avec cette
+> config ? (Réponse : les écritures sont **refusées** — disponibilité sacrifiée
+> à la cohérence. C'est un choix, pas une panne.)
+
+## 8. Arrêt propre et retour au single-node
+
+```bash
+# Ctrl+C sur les terminals A et B, puis :
+cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
+docker compose -f docker-compose.cluster.yml down
+
+# pour continuer les ateliers en single-node :
+./scripts/up.sh
+```
+
+## ✅ Checklist de validation
+
+- [ ] Les 3 brokers `healthy`, `CurrentVoters: [1,2,3]` observé
+- [ ] Diff des 3 fichiers de config compris : seul `node.id` change
+- [ ] Topic RF=3 décrit — leaders distribués, ISR plein
+- [ ] Broker tué en production : élection observée, **aucune perte**, consumer transparent
+- [ ] Redémarrage : ISR guéri automatiquement
+- [ ] Je sais expliquer `acks=all` + `min.insync.replicas=2` et le sacrifice disponibilité/cohérence
+- [ ] Cluster arrêté proprement
+
+## 🔧 Dépannage
+
+| Symptôme | Cause | Réparation |
+|----------|-------|-----------|
+| un broker ne devient jamais healthy | config montée invalide ou port host occupé | `docker logs kafka2 --tail 30` ; vérifier qu'aucune autre stack ne tourne |
+| `CurrentVoters` ne montre pas [1,2,3] | quorum mal formé — fichiers incohérents | vérifier que les 3 `cluster-broker-*.properties` ont la MÊME ligne voters |
+| le producer s'arrête au kill | `acks` trop faible ou timeout court | c'est l'expérience : avec `acks=0/1` la perte est réelle — comparez ! |
+| l'élection prend > 30 s | heartbeat timeouts par défaut | normal en config par défaut — patience, c'est aussi la leçon |
+| kafka2 ne revient pas dans l'ISR | rattrapage en cours sur gros volume | observer `MaxFollowerLag` dans le quorum status |
+| ports déjà alloués au démarrage | le single-node tourne encore | étape prérequis — `down` obligatoire |

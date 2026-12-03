@@ -62,6 +62,7 @@ Chaque atelier respecte le même contrat :
 |---|---------|------------------|-------|
 | 00 | Démarrage et vérification de l'environnement | avant tout | 20 min |
 | 01 | Installation & configuration du broker (docker, server.properties) | J1 aprèsmidi | 1 h |
+| 01c | **Cluster 3 nœuds full stack** — quorum Raft, RF=3, kill broker en production | J1 aprèsmidi (avancé) | 1 h 15 |
 | 02 | Rétention & segments — Kafka sur disque | J1 aprèsmidi | 45 min |
 | 03 | Producer en ligne de commande + producer.properties | J1 aprèsmidi | 45 min |
 | 04 | Producer applicatif — java ☕ | J1 aprèsmidi | 1 h 30 |
