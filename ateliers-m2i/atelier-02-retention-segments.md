@@ -4,26 +4,34 @@
 > Objectif : voir de vos yeux comment Kafka organise les données — topics → partitions
 > → segments — et déclencher vous-même un nettoyage de rétention.
 
-## Prérequis
+## Prérequis — le **cluster 3 nœuds** doit tourner
 
 ```bash
-docker ps --filter name=kafka --format '{{.Status}}'
+docker ps --filter name=kafka1 --format '{{.Names}} — {{.Status}}'
 ```
 
-**Attendu** : `Up X (healthy)`. Le topic `banking.transactions` de l'atelier 01
-peut exister — il sera recréé si besoin.
+**Attendu** : `kafka1 — Up X (healthy)`. Sinon :
+
+```bash
+cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster
+./scripts/up.sh cluster
+```
+
+On explore le disque de **kafka1** — les segments s'y comportent exactement comme
+sur un broker seul, mais les données sont répliquées sur kafka2/kafka3.
+Le topic `banking.transactions` peut exister — il sera recréé si besoin.
 
 ## 1. Produire des données à explorer
 
 ```bash
 # le topic existe-t-il ?
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 1
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 
 # produire 100 messages numérotés
 for i in $(seq 1 100); do echo "transaction-$i"; done | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions
 ```
 
 **Sortie attendue** : aucune (silence = succès pour le producer pipé).
@@ -31,7 +39,7 @@ for i in $(seq 1 100); do echo "transaction-$i"; done | \
 ## 2. Le disque — où sont les données ?
 
 ```bash
-docker exec kafka ls -la /var/lib/kafka/data/ | head -15
+docker exec kafka1 ls -la /var/lib/kafka/data/ | head -15
 ```
 
 **Sortie attendue** (extrait) :
@@ -51,7 +59,7 @@ drwxr-xr-x  2 root root 4096 … banking.transactions-2
 ## 3. À l'intérieur d'une partition : les segments
 
 ```bash
-docker exec kafka ls -la /var/lib/kafka/data/banking.transactions-0/
+docker exec kafka1 ls -la /var/lib/kafka/data/banking.transactions-0/
 ```
 
 **Sortie attendue** :
@@ -76,7 +84,7 @@ docker exec kafka ls -la /var/lib/kafka/data/banking.transactions-0/
 ## 4. Lire un segment brut
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-dump-log.sh \
+docker exec kafka1 /opt/kafka/bin/kafka-dump-log.sh \
   --files /var/lib/kafka/data/banking.transactions-0/00000000000000000000.log 2>/dev/null | head -8
 ```
 
@@ -97,17 +105,17 @@ baseOffset: 0 lastOffset: 2 count: 3 baseSequence: -1 lastSequence: -1
 `log.segment.bytes=1G` par défaut : un seul segment ici. Réduisons pour voir :
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:29092 \
   --entity-type topics --entity-name banking.transactions \
   --alter --add-config segment.bytes=1024
 
 # produire assez pour dépasser 1 Ko par partition
 for i in $(seq 101 300); do echo "transaction-$i-payload-remplissage"; done | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions
 
-docker exec kafka ls /var/lib/kafka/data/banking.transactions-0/ | grep '\.log'
+docker exec kafka1 ls /var/lib/kafka/data/banking.transactions-0/ | grep '\.log'
 ```
 
 **Sortie attendue** — **plusieurs** segments :
@@ -126,8 +134,8 @@ docker exec kafka ls /var/lib/kafka/data/banking.transactions-0/ | grep '\.log'
 ### 6.1 Configurer une rétention ultra-courte
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:29092 \
   --entity-type topics --entity-name banking.transactions \
   --alter --add-config retention.ms=10000,segment.ms=5000
 ```
@@ -135,7 +143,7 @@ docker exec kafka /opt/kafka/bin/kafka-configs.sh \
 ### 6.2 Photographier l'avant
 
 ```bash
-docker exec kafka ls /var/lib/kafka/data/banking.transactions-0/ > /tmp/avant.txt
+docker exec kafka1 ls /var/lib/kafka/data/banking.transactions-0/ > /tmp/avant.txt
 cat /tmp/avant.txt
 ```
 
@@ -146,7 +154,7 @@ défaut — patience, ou observez) :
 
 ```bash
 # patientez 1-2 min puis comparez
-docker exec kafka ls /var/lib/kafka/data/banking.transactions-0/
+docker exec kafka1 ls /var/lib/kafka/data/banking.transactions-0/
 ```
 
 **Sortie attendue** : les **anciens segments ont disparu** — il ne reste que
@@ -161,8 +169,8 @@ le segment actif et les plus récents. Seuls les segments **fermés** sont élig
 ## 7. Résolution de l'énigme de l'espace disque
 
 ```bash
-docker exec kafka du -sh /var/lib/kafka/data/ 2>/dev/null
-docker exec kafka sh -c 'du -sh /var/lib/kafka/data/banking.transactions-*'
+docker exec kafka1 du -sh /var/lib/kafka/data/ 2>/dev/null
+docker exec kafka1 sh -c 'du -sh /var/lib/kafka/data/banking.transactions-*'
 ```
 
 Comparez les partitions : sont-elles équilibrées ? Rappel — sans clé, le producer
@@ -171,7 +179,7 @@ répartit en round-robin par batch ; l'atelier 03 montrera l'effet des clés.
 ## 8. Restauration — rendre l'environnement propre
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --delete --topic banking.transactions 2>/dev/null || true
 ```
 

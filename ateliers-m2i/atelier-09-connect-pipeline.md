@@ -123,7 +123,7 @@ curl -s http://localhost:8083/connectors/postgres-cdc-connector/status 2>/dev/nu
 Debezium commence par photographier l'existant :
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | grep -i pg
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list | grep -i pg
 ```
 
 **Attendu** : un topic par table capturée (ex: `pg.public.comptes`).
@@ -140,8 +140,8 @@ docker exec postgres-banking psql -U postgres -d banking -c '\d public.comptes'
 ### 6.3 Lire l'événement dans Kafka
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic pg.public.comptes \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic pg.public.comptes \
   --from-beginning --timeout-ms 8000 2>/dev/null | tail -1
 ```
 
@@ -182,9 +182,9 @@ Reconsommez : `op: "u"` avec **before ET after** — comparez les soldes.
 cd ~/formation--kafka-dotnet/day-03-integration/module-06-kafka-connect
 docker compose -f docker-compose.module.yml down
 # les topics pg.* peuvent être supprimés
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --list | grep '^pg\.' | while read t; do
-  docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic "$t"
+  docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --delete --topic "$t"
 done 2>/dev/null; true
 ```
 

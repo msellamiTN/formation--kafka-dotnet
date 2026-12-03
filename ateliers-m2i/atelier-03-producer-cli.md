@@ -16,18 +16,18 @@ docker ps --filter name=kafka --format '{{.Status}}'
 ## 1. Production simple — le hello world du producer
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 1
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 
-echo "premier-virement" | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions
+echo "premier-virement" | docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions
 ```
 
 **Sortie attendue** : silence (succès). Vérification :
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 1
 ```
 
@@ -39,16 +39,16 @@ Le console-producer peut envoyer des clés avec `parse.key` :
 
 ```bash
 printf 'CPT-001:virement-100-eur\nCPT-002:virement-250-eur\nCPT-001:virement-75-eur\n' | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 Consommation avec les clés visibles :
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 3 \
   --formatter-property print.key=true --formatter-property key.separator=" → "
 ```
@@ -64,8 +64,8 @@ CPT-001 → virement-75-eur
 ### 2.1 La preuve du déterminisme — quelle partition pour quelle clé ?
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 3 \
   --formatter-property print.key=true --formatter-property print.partition=true \
   --formatter-property key.separator=":" 
@@ -127,7 +127,7 @@ EOF
 docker cp ~/producer.properties kafka:/tmp/producer.properties
 
 printf 'CPT-003:virement-batch-1\nCPT-003:virement-batch-2\n' | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --producer.config /tmp/producer.properties --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
@@ -138,7 +138,7 @@ printf 'CPT-003:virement-batch-1\nCPT-003:virement-batch-2\n' | \
 d'afficher son comportement avec cette config :
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-producer-perf-test.sh \
+docker exec kafka1 /opt/kafka/bin/kafka-producer-perf-test.sh \
   --topic banking.transactions --num-records 1000 --record-size 100 \
   --throughput -1 --producer.config /tmp/producer.properties 2>/dev/null | tail -3
 ```
@@ -158,13 +158,13 @@ docker exec kafka /opt/kafka/bin/kafka-producer-perf-test.sh \
 ```bash
 # 30 messages avec 3 clés distinctes, distribution régulière
 for i in $(seq 1 30); do echo "CPT-00$((i % 3 + 1)):msg-$i"; done | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --producer.config /tmp/producer.properties --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 
 # compter les messages par partition
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --formatter-property print.partition=true 2>/dev/null | \
   grep -o 'Partition:[0-9]' | sort | uniq -c
 ```
@@ -181,7 +181,7 @@ bancaire garde ses opérations ordonnées**.
 ## 6. Nettoyage
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --delete --topic banking.transactions 2>/dev/null || true
 rm ~/producer.properties
 ```
@@ -202,5 +202,5 @@ rm ~/producer.properties
 | la clé n'apparaît pas à la consommation | `print.key` oublié côté consumer | ajouter les deux properties côté consumer |
 | `:` mangé dans les messages | key.separator mal choisi | choisir un séparateur absent des données |
 | producer pipé : messages tronqués/bizarres | `-it` au lieu de `-i` | en pipe : `-i` seul, jamais `-t` |
-| `NoBrokersAvailable` / timeouts | bootstrap incorrect | dans le conteneur c'est `localhost:9092`, pas `kafka:9092` |
+| `NoBrokersAvailable` / timeouts | bootstrap incorrect | dans le conteneur c'est `localhost:9092`, pas `kafka1:29092` |
 | perf-test échoue à lire la config | fichier pas copié dans le conteneur | refaire le `docker cp` |

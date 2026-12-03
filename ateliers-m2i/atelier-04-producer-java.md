@@ -8,8 +8,8 @@
 
 ```bash
 docker ps --filter name=kafka --format '{{.Status}}'   # healthy requis
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 1
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 ```
 
 ## 🚦 Environnement d'exécution
@@ -18,7 +18,7 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 |---------|--------|
 | Port applicatif | **8080** |
 | Image | buildée depuis le Dockerfile du lab |
-| Réseau | `bhf-kafka-network` — broker joint par `kafka:29092` |
+| Réseau | `bhf-kafka-network` — broker joint par `kafka1:29092` |
 
 > 📌 L'application tourne **en conteneur sur le réseau du cluster** — comme en
 > production. Jamais de localhost entre conteneurs.
@@ -40,7 +40,7 @@ docker build -t atelier04-producer-java .
 docker run -d --name atelier04-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
-  -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka1:29092 \
   atelier04-producer-java
 ```
 
@@ -57,7 +57,7 @@ docker run -d --name atelier04-java \
 > Suivez le démarrage : `docker logs -f atelier04-java` — attendez `Started …Application`.
 >
 > ⚠️ **Pas de localhost ici** : le conteneur joint `bhf-kafka-network` et parle
-> au broker par son nom docker `kafka:29092` — jamais `host.docker.internal`
+> au broker par son nom docker `kafka1:29092` — jamais `host.docker.internal`
 > (qui n'existe pas nativement sur Linux).
 
 ### J2. Vérifier la santé
@@ -104,7 +104,7 @@ langage — les mêmes concepts que le CLI de l'atelier 03, en java.
 | sérialisation | `JsonSerializer` configuré dans KafkaConfig |
 | acks | `spring.kafka.producer.acks=all` |
 | callback d'acquittement | `CompletableFuture` du send |
-| bootstrap interne | `kafka:29092` |
+| bootstrap interne | `kafka1:29092` |
 
 > 🎓 **Le protocole est le même que le CLI de l'atelier 03** — seul le SDK change.
 > Un sysadmin Kafka ne sait pas (et n'a pas à savoir) dans quel langage vos
@@ -115,7 +115,7 @@ langage — les mêmes concepts que le CLI de l'atelier 03, en java.
 
 ```bash
 docker stop atelier04-java 2>/dev/null; docker rm atelier04-java 2>/dev/null
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --delete --topic banking.transactions 2>/dev/null || true
 ```
 
@@ -123,7 +123,7 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 
 - [ ] L'application java a produit une transaction visible dans Kafka
 - [ ] J'ai lu le code producer et retrouvé les concepts du CLI (clé, acks, callback)
-- [ ] Je comprends pourquoi le bootstrap est `kafka:29092` et pas `localhost:9092`
+- [ ] Je comprends pourquoi le bootstrap est `kafka1:29092` et pas `localhost:9092`
 - [ ] Conteneurs applicatifs arrêtés, topic supprimé
 
 ## 🔧 Dépannage
@@ -131,6 +131,6 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
 | java : logs vides longtemps | premier build maven — téléchargement | patience, `docker logs -f atelier04-java` |
-| java : `Connection to node -1` | mauvais bootstrap | `KAFKA_BOOTSTRAP_SERVERS=kafka:29092` — vérifiez l'env var |
+| java : `Connection to node -1` | mauvais bootstrap | `KAFKA_BOOTSTRAP_SERVERS=kafka1:29092` — vérifiez l'env var |
 | java : port 8080 occupé | un autre lab tourne | `docker ps` → arrêter l'ancien, ou changer le mapping `-p 8082:8080` |
 | la transaction n'arrive pas dans Kafka | erreur applicative | `docker logs atelier04-java` — la cause y est toujours |

@@ -9,11 +9,11 @@
 ```bash
 docker ps --filter name=kafka --format '{{.Status}}'   # healthy requis
 # topic + données de test
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 1
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 for i in $(seq 1 20); do echo "CPT-00$((i % 3 + 1)):operation-$i"; done | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
 
@@ -23,7 +23,7 @@ for i in $(seq 1 20); do echo "CPT-00$((i % 3 + 1)):operation-$i"; done | \
 |---------|--------|
 | Port applicatif | **8080** |
 | Image | buildée depuis le Dockerfile du lab |
-| Réseau | `bhf-kafka-network` — broker joint par `kafka:29092` |
+| Réseau | `bhf-kafka-network` — broker joint par `kafka1:29092` |
 
 ## 1. Le concept avant le code — pourquoi le commit manuel ?
 
@@ -53,12 +53,12 @@ docker build -t atelier06-consumer-java .
 docker run -d --name atelier06-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
-  -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka1:29092 \
   atelier06-consumer-java
 ```
 
 > 📌 Même pattern `docker build` + `docker run` que l'atelier 04 — Dockerfile
-> multi-stage du lab, réseau du cluster, broker joint par `kafka:29092`.
+> multi-stage du lab, réseau du cluster, broker joint par `kafka1:29092`.
 > Le cache des couches maven de l'atelier 04 accélère ce build.
 >
 > ⏳ `docker logs -f atelier06-java` — attendez `Started …Application`.
@@ -90,20 +90,20 @@ Avec votre application java :
 
 ```bash
 # 1. noter la position du groupe
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
-  --bootstrap-server localhost:9092 --describe --all-groups 2>/dev/null | grep -v console
+docker exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:29092 --describe --all-groups 2>/dev/null | grep -v console
 
 # 2. arrêter l'application (docker stop atelier06-java / pkill uvicorn)
 
 # 3. produire 5 nouveaux messages pendant que le consumer dort
 for i in $(seq 21 25); do echo "CPT-001:pendant-le-sommeil-$i"; done | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 
 # 4. vérifier le LAG grandissant — personne ne lit
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
-  --bootstrap-server localhost:9092 --describe --all-groups 2>/dev/null | grep -v console
+docker exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:29092 --describe --all-groups 2>/dev/null | grep -v console
 
 # 5. redémarrer l'application → les 5 messages rattrapés, LAG → 0
 ```
@@ -116,7 +116,7 @@ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
 
 ```bash
 docker stop atelier06-java 2>/dev/null; docker rm atelier06-java 2>/dev/null
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --delete --topic banking.transactions 2>/dev/null || true
 ```
 
@@ -133,7 +133,7 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
 | consumer up mais rien ne se passe | groupe avec offsets déjà au bout | produire de nouveaux messages — ou recréer le topic |
-| `partitions assigned` absent des logs | mauvais bootstrap (`localhost` au lieu de `kafka:29092`) | vérifier l'env var du conteneur |
+| `partitions assigned` absent des logs | mauvais bootstrap (`localhost` au lieu de `kafka1:29092`) | vérifier l'env var du conteneur |
 | rebalances en boucle | traitement trop long vs `max.poll.interval.ms` | symptôme de production classique — traitement doit être < 5 min par batch |
 | doublons après restart | **normal** — c'est le contrat at-least-once | l'idempotence consumer est la réponse (module complémentaire) |
 | le LAG ne descend pas malgré un consumer vivant | consumer crash-loop ou lent | lire les logs applicatifs — la cause y est toujours |

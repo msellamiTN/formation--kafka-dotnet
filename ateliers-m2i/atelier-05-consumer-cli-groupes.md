@@ -8,24 +8,24 @@
 
 ```bash
 docker ps --filter name=kafka --format '{{.Status}}'   # healthy requis
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 1
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 ```
 
 ## 1. Préparer des données lisibles
 
 ```bash
 for i in $(seq 1 30); do echo "CPT-00$((i % 3 + 1)):operation-$i"; done | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 ## 2. Un consumer seul — il mange toutes les partitions
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier05 --from-beginning --max-messages 10 \
   --formatter-property print.partition=true 2>/dev/null
 ```
@@ -37,8 +37,8 @@ partitions.
 ## 3. Le cœur du sujet : kafka-consumer-groups.sh
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
-  --bootstrap-server localhost:9092 --group atelier05 --describe
+docker exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:29092 --group atelier05 --describe
 ```
 
 **Sortie attendue** :
@@ -67,16 +67,16 @@ Ouvrez **deux terminaux**.
 ### Terminal A — premier membre du groupe
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier05-live --formatter-property print.partition=true
 ```
 
 Laissez tourner. Dans un **troisième terminal**, observez :
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
-  --bootstrap-server localhost:9092 --group atelier05-live --describe --members
+docker exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:29092 --group atelier05-live --describe --members
 ```
 
 **Sortie attendue** : 1 membre, assigné aux partitions `0,1,2` (colonne ASSIGNMENT).
@@ -84,8 +84,8 @@ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
 ### Terminal B — un deuxième membre rejoint
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier05-live --formatter-property print.partition=true
 ```
 
@@ -108,8 +108,8 @@ console-consumer-yyyyy             …     …          1 (2)
 
 ```bash
 # arrêter les consumers du groupe d'abord !
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
-  --bootstrap-server localhost:9092 --group atelier05 \
+docker exec kafka1 /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:29092 --group atelier05 \
   --reset-offsets --to-earliest --topic banking.transactions --execute
 ```
 
@@ -149,7 +149,7 @@ EOF
 docker cp ~/consumer.properties kafka:/tmp/consumer.properties
 
 # utilisation
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --consumer.config /tmp/consumer.properties \
   --topic banking.transactions --max-messages 3 2>/dev/null
 ```
@@ -163,7 +163,7 @@ docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
 
 ```bash
 # Ctrl+C sur tous les consumers, puis :
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --delete --topic banking.transactions 2>/dev/null || true
 rm ~/consumer.properties
 ```

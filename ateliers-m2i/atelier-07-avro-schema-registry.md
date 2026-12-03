@@ -18,22 +18,22 @@ curl -s http://localhost:8081/apis/ccompat/v7/subjects        # attendu : [] ou 
 ## 1. Le problème en une démonstration — JSON n'a pas de contrat
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --if-not-exists --topic banking.transactions --partitions 1 --replication-factor 1
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --if-not-exists --topic banking.transactions --partitions 1 --replication-factor 3
 
 # un producer écrit du JSON sain
 echo '{"transactionId":"TX-1","amount":100.0,"currency":"EUR"}' | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions
 
 # …et RIEN ne l'empêche d'écrire n'importe quoi ensuite :
 echo '{"montant":"cent euros","devise":"EUR"}' | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions
 
 echo 'ceci-nest-meme-pas-du-json' | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions
 ```
 
 **Tout est accepté.** Kafka transporte des octets — le contrat est une convention.
@@ -92,7 +92,7 @@ docker build -t atelier07-serialization-java .
 docker run -d --name atelier07-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
-  -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka1:29092 \
   -e SCHEMA_REGISTRY_URL=http://schema-registry:8081 \
   atelier07-serialization-java
 ```
@@ -175,8 +175,8 @@ car les noms de champs ne sont pas répétés dans chaque message.
 ### J6. Inspecter les headers dans Kafka — la preuve tangible
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 1 --timeout-ms 5000 \
   --formatter-property print.headers=true 2>/dev/null | tail -2
 ```
@@ -223,7 +223,7 @@ curl -s -X POST "http://localhost:8081/apis/ccompat/v7/compatibility/subjects/ba
 
 ```bash
 docker stop atelier07-java 2>/dev/null; docker rm atelier07-java 2>/dev/null
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --delete --topic banking.transactions 2>/dev/null || true
 # supprimer le sujet du registry (pédagogique — en prod on ne supprime pas)
 curl -s -X DELETE http://localhost:8081/apis/ccompat/v7/subjects/banking.transactions-value
@@ -245,7 +245,7 @@ curl -s -X DELETE http://localhost:8081/apis/ccompat/v7/subjects/banking.transac
 |----------|-------|-----------|
 | 404 sur toutes les URLs registry | préfixe manquant | `/apis/ccompat/v7` — pas la racine |
 | java : logs vides longtemps | premier build maven | patience — `docker logs -f atelier07-java` |
-| java : `Connection to node -1` | bootstrap incorrect | `kafka:29092` dans les env vars, pas localhost |
+| java : `Connection to node -1` | bootstrap incorrect | `kafka1:29092` dans les env vars, pas localhost |
 | sérialisation rejetée côté app | validation métier du serializer | champs requis + `amount > 0` — c'est le custom qui parle |
 | le header n'apparaît pas | mauvaise signature serialize (2 args) | le bug classique — la version à 3 args est la correction du lab |
 | port 8080 déjà pris | autre atelier java en cours | `docker ps` → stopper, ou `-p 8082:8080` |

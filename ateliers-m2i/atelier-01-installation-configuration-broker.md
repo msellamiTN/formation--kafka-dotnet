@@ -17,7 +17,7 @@ docker ps --filter name=kafka --format '{{.Status}}'
 Le conteneur ne devine rien — il charge **un fichier précis**, monté depuis l'hôte :
 
 ```
-hôte : infra/config/single-node.properties
+hôte : infra/config/cluster-broker-1.properties
          │  monté en lecture seule par docker-compose
          ▼
 conteneur : /mnt/shared/config/server.properties  ← CE fichier est chargé au boot
@@ -26,11 +26,11 @@ conteneur : /mnt/shared/config/server.properties  ← CE fichier est chargé au 
 Vérification — le contenu que voit le broker :
 
 ```bash
-docker exec kafka cat /mnt/shared/config/server.properties | head -30
+docker exec kafka1 cat /mnt/shared/config/server.properties | head -30
 ```
 
 **Sortie attendue** : le fichier commenté, commençant par
-`# server.properties — single-node de formation (KRaft combiné broker+controller)`.
+`# server.properties — broker 1 du cluster de formation (KRaft combiné broker+controller)`.
 
 La boucle pédagogique de tout cet atelier :
 
@@ -45,7 +45,7 @@ La boucle pédagogique de tout cet atelier :
 
 ## 2. Lecture guidée des paramètres vitaux
 
-Ouvrez `infra/config/single-node.properties` dans votre éditeur. Pour chaque
+Ouvrez `infra/config/cluster-broker-1.properties` dans votre éditeur. Pour chaque
 paramètre ci-dessous, retrouvez la ligne dans le fichier :
 
 | Paramètre | Question à se poser | Réponse en vérifiant |
@@ -76,11 +76,11 @@ listeners coexistent :
 
 | Listener | Port | Qui l'utilise |
 |----------|------|---------------|
-| `PLAINTEXT://kafka:29092` | 29092 | les conteneurs docker (kafka-ui, apps) |
+| `PLAINTEXT://kafka1:29092` | 29092 | les conteneurs docker (kafka-ui, apps) |
 | `PLAINTEXT_HOST://localhost:9092` | 9092 | vous, depuis la VM |
 
 Vérification dans le fichier : retrouvez ces lignes. C'est la raison pour
-laquelle les conteneurs parlent au broker via `kafka:29092` alors que vous
+laquelle les conteneurs parlent au broker via `kafka1:29092` alors que vous
 utilisez `localhost:9092`.
 
 ## 4. Reconfiguration dynamique — le pouvoir (limité) de l'API Admin
@@ -91,8 +91,8 @@ exact est restreint (KIP-226) — découvrons-le en pratique.
 ### 4.1 Une config dynamique qui marche
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:29092 \
   --entity-type brokers --entity-default \
   --alter --add-config unclean.leader.election.enable=true
 ```
@@ -102,8 +102,8 @@ docker exec kafka /opt/kafka/bin/kafka-configs.sh \
 ### 4.2 Vérifier la provenance de la valeur
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:29092 \
   --entity-type brokers --entity-default --describe --all 2>/dev/null | grep -i unclean
 ```
 
@@ -118,8 +118,8 @@ la preuve que la valeur vient de l'API, pas du fichier.
 ### 4.3 Le refus pédagogique — `log.retention.hours` n'est PAS dynamique
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:29092 \
   --entity-type brokers --entity-default \
   --alter --add-config log.retention.hours=24
 ```
@@ -140,12 +140,12 @@ InvalidRequestException: Cannot update these configs dynamically: [log.retention
 
 ```bash
 # créer un topic de test
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --topic banking.transactions --partitions 3 --replication-factor 1
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --topic banking.transactions --partitions 3 --replication-factor 3
 
 # rétention 1 heure sur CE topic — à chaud, accepté
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:29092 \
   --entity-type topics --entity-name banking.transactions \
   --alter --add-config retention.ms=3600000
 ```
@@ -155,8 +155,8 @@ docker exec kafka /opt/kafka/bin/kafka-configs.sh \
 ### 4.5 Nettoyage de la config dynamique
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:29092 \
   --entity-type brokers --entity-default \
   --alter --delete-config unclean.leader.election.enable
 ```
@@ -165,7 +165,7 @@ docker exec kafka /opt/kafka/bin/kafka-configs.sh \
 
 ### 5.1 Modifier le fichier sur l'hôte
 
-Dans `infra/config/single-node.properties`, changez :
+Dans `infra/config/cluster-broker-1.properties`, changez :
 
 ```properties
 auto.create.topics.enable=false
@@ -175,7 +175,7 @@ auto.create.topics.enable=false
 
 ```bash
 cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster/infra
-docker compose -f docker-compose.single-node.yml up -d --force-recreate kafka
+docker compose -f docker-compose.cluster.yml up -d --force-recreate kafka1
 sleep 15 && docker ps --filter name=kafka --format '{{.Status}}'
 ```
 
@@ -184,8 +184,8 @@ sleep 15 && docker ps --filter name=kafka --format '{{.Status}}'
 ### 5.3 Observer l'effet — produire vers un topic inexistant
 
 ```bash
-echo "test" | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic topic.inexistant 2>&1 | head -5
+echo "test" | docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic topic.inexistant 2>&1 | head -5
 ```
 
 **Sortie attendue** — le rejet :
@@ -203,8 +203,8 @@ UnknownTopicOrPartitionException: This server does not host this topic-partition
 Remettez `auto.create.topics.enable=true` dans le fichier, recreate, et vérifiez :
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:29092 \
   --entity-type brokers --entity-default --describe --all 2>/dev/null \
   | grep auto.create
 ```

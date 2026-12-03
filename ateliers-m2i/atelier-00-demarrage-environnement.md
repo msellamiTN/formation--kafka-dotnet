@@ -15,7 +15,7 @@
 
 ```bash
 cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster
-./scripts/up.sh
+./scripts/up.sh cluster
 ```
 
 **Sortie attendue** (extrait) :
@@ -36,13 +36,13 @@ cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster
 ### 2.1 Le broker répond
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 | head -3
+docker exec kafka1 /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092 | head -3
 ```
 
 **Sortie attendue** :
 
 ```
-localhost:9092 (id: 1 rack: null) -> (
+localhost:29092 (id: 1 rack: null) -> (
 	Produce(0): 0 to 11 [usable: 11],
 ```
 
@@ -52,7 +52,7 @@ localhost:9092 (id: 1 rack: null) -> (
 ### 2.2 La config chargée est bien le fichier monté
 
 ```bash
-docker exec kafka env | grep STATIC_BROKER_CONFIG
+docker exec kafka1 env | grep STATIC_BROKER_CONFIG
 ```
 
 **Sortie attendue** :
@@ -61,13 +61,13 @@ docker exec kafka env | grep STATIC_BROKER_CONFIG
 STATIC_BROKER_CONFIG=/mnt/shared/config/server.properties
 ```
 
-C'est LA preuve que le broker charge `infra/config/single-node.properties` —
+C'est LA preuve que le broker charge `infra/config/cluster-broker-1.properties` —
 le fichier que les ateliers 01-02 vous feront modifier.
 
 ### 2.3 Les données ne sont PAS dans /tmp
 
 ```bash
-docker exec kafka grep "^log.dirs" /mnt/shared/config/server.properties
+docker exec kafka1 grep "^log.dirs" /mnt/shared/config/server.properties
 ```
 
 **Sortie attendue** :
@@ -112,16 +112,16 @@ docker exec python python3 --version && docker exec python pip --version
 
 ```bash
 # créer un topic
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --topic atelier00.sante --partitions 1 --replication-factor 1
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --topic atelier00.sante --partitions 1 --replication-factor 3
 
 # produire un message
-echo "environnement OK" | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic atelier00.sante
+echo "environnement OK" | docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic atelier00.sante
 
 # consommer
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic atelier00.sante \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic atelier00.sante \
   --from-beginning --max-messages 1
 ```
 
@@ -133,7 +133,7 @@ docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
 ## Étape 4 — nettoyage
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --delete --topic atelier00.sante
 ```
 
@@ -149,8 +149,8 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
-| `kafka` redémarre en boucle | config montée invalide | `docker logs kafka --tail 30` → corriger `config/single-node.properties` → `--force-recreate kafka` |
-| kafka-ui absent de `docker ps` | variables KAFKA_CLUSTERS mal formées dans le compose | vérifier la section kafka-ui de `docker-compose.single-node.yml` (pas d'indentation cassée) |
+| `kafka` redémarre en boucle | config montée invalide | `docker logs kafka1 --tail 30` → corriger `config/cluster-broker-1.properties` → `--force-recreate kafka1` |
+| kafka-ui absent de `docker ps` | variables KAFKA_CLUSTERS mal formées dans le compose | vérifier la section kafka-ui de `docker-compose.cluster.yml` (pas d'indentation cassée) |
 | `Connection to node -1` en boucle | broker pas encore prêt | attendre healthy — c'est normal les 20 premières secondes |
 | `port is already allocated` | l'autre stack (cluster) tourne encore | `./scripts/up.sh` gère la bascule automatiquement — ou `./scripts/down.sh all` |
-| kafka healthy mais UI ne le voit pas | bootstrap interne | les conteneurs parlent à `kafka:29092`, pas 9092 — vérifier le compose |
+| kafka healthy mais UI ne le voit pas | bootstrap interne | les conteneurs parlent à `kafka1:29092`, pas 9092 — vérifier le compose |

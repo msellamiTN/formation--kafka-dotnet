@@ -40,14 +40,14 @@ sales-events (entrée)
 
 ```bash
 for t in sales-events products; do
-  docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-    --create --if-not-exists --topic $t --partitions 3 --replication-factor 1
+  docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+    --create --if-not-exists --topic $t --partitions 3 --replication-factor 3
 done
 
 # le référentiel produits (clé = id produit — c'est un compact-candidate !)
 printf 'P1:{"id":"P1","name":"Laptop","category":"informatique"}\nP2:{"id":"P2","name":"Souris","category":"informatique"}\nP3:{"id":"P3","name":"Bureau","category":"mobilier"}\n' | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic products \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic products \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
 
@@ -61,7 +61,7 @@ docker build -t atelier08-streams-java .
 docker run -d --name atelier08-streams \
   --network bhf-kafka-network \
   -p 8080:8080 \
-  -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka1:29092 \
   -e APPLICATION_ID=sales-streams-app-atelier08 \
   atelier08-streams-java
 ```
@@ -95,16 +95,16 @@ Retrouvez dans le code chaque étape du schéma de la section 1. Questions :
 
 ```bash
 printf 'P1:{"productId":"P1","amount":1200.00,"quantity":1}\nP2:{"productId":"P2","amount":25.00,"quantity":3}\nP1:{"productId":"P1","amount":1150.00,"quantity":1}\nP3:{"productId":"P3","amount":450.00,"quantity":2}\n' | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic sales-events \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic sales-events \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
 
 ### 5.1 Les grosses ventes isolées
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic large-sales \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic large-sales \
   --from-beginning --timeout-ms 8000 2>/dev/null
 ```
 
@@ -113,8 +113,8 @@ docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
 ### 5.2 L'agrégat par produit — la magie de la KTable
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic sales-by-product \
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic sales-by-product \
   --from-beginning --timeout-ms 8000 \
   --formatter-property print.key=true --formatter-property key.separator=" → " 2>/dev/null
 ```
@@ -130,7 +130,7 @@ chaque nouvelle vente P1 met à jour l'agrégat P1. C'est un flux de **mises à 
 ## 6. Les topics internes — l'état rendu visible
 
 ```bash
-docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | grep atelier08
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list | grep atelier08
 ```
 
 **Sortie attendue** — des topics que VOUS n'avez pas créés :
@@ -155,8 +155,8 @@ sales-streams-app-atelier08-…-repartition
 docker stop atelier08-streams
 # produire encore une vente pendant l'arrêt
 printf 'P1:{"productId":"P1","amount":999.00,"quantity":1}\n' | \
-  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic sales-events \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:29092 --topic sales-events \
   --reader-property parse.key=true --reader-property key.separator=:
 
 docker start atelier08-streams
@@ -169,7 +169,7 @@ docker start atelier08-streams
 ```bash
 docker stop atelier08-streams 2>/dev/null; docker rm atelier08-streams 2>/dev/null
 for t in sales-events products all-sales enriched-sales large-sales sales-by-product sales-per-minute; do
-  docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
     --delete --topic $t 2>/dev/null
 done; true
 ```
