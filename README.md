@@ -12,7 +12,8 @@
 
 ## 🧭 Comment naviguer dans ce repository
 
-1. **Vous démarrez la formation** → suivez le [parcours chronologique](#-parcours-chronologique-complet) lab par lab, dans l'ordre — chaque lab suppose les précédents acquis
+0. **Vous êtes formateur ou vous préparez la session** → [📋 README-M2I — déroulé officiel 2 jours](./README-M2I.md)
+1. **Vous démarrez la formation** → suivez le parcours chronologique ci-dessous, lab par lab — chaque lab suppose les précédents acquis
 2. **Vous cherchez un lab précis** → table de navigation ci-dessous : cliquez le lab, puis choisissez votre track `dotnet/` · `java/` · `python/` à l'intérieur
 3. **Vous cherchez la théorie** → chaque journée a son README de cours : [Jour 1](./day-01-foundations/README.md) · [Jour 2](./day-02-development/README.md) · [Jour 3](./day-03-integration/README.md)
 4. **Vous installez l'environnement** → [Quick Start](#-quick-start)
