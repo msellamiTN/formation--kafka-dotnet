@@ -28,14 +28,18 @@ Le `.index` mappe offset → position dans le `.log` ; le `.timeindex` mappe tim
 
 ```bash
 # Lister les partitions et segments d'un topic
-docker exec kafka ls -la /tmp/kraft-combined-logs/ | head -20
-docker exec kafka ls /tmp/kraft-combined-logs/banking.transactions-0/ 2>/dev/null || \
-docker exec kafka sh -c 'ls -d /tmp/kraft-combined-logs/banking.transactions-* 2>/dev/null | head -5'
+docker exec kafka ls -la /var/lib/kafka/data/ | head -20
+docker exec kafka ls /var/lib/kafka/data/banking.transactions-0/ 2>/dev/null || \
+docker exec kafka sh -c 'ls -d /var/lib/kafka/data/banking.transactions-* 2>/dev/null | head -5'
 ```
 
-> 💡 Le chemin exact dépend de `log.dirs` — vérifiez-le :
-> `docker exec kafka cat /opt/kafka/config/kraft/server.properties 2>/dev/null | grep log.dirs`
-> ou inspectez les variables `KAFKA_LOG_DIRS` du conteneur.
+> 💡 **Dans notre stack le chemin est `/var/lib/kafka/data`** (volume `kafka-data` du compose).
+> Pour un cluster quelconque, découvrez-le plutôt que de deviner :
+>
+> ```bash
+> # Méthode fiable : la variable d'environnement du conteneur ou la config broker
+> docker exec kafka sh -c 'printenv | grep -i log_dirs; grep -h "^log.dirs" /opt/kafka/config/kraft/server.properties 2>/dev/null'
+> ```
 
 ## 2. Produire et observer la croissance des segments
 
@@ -60,7 +64,7 @@ en quelques messages au lieu du 1 Go par défaut, et rendre le mécanisme observ
 
 ```bash
 # Observer la rotation : plusieurs fichiers .log apparaissent
-docker exec kafka ls /tmp/kraft-combined-logs/tp.retention-0/
+docker exec kafka ls /var/lib/kafka/data/tp.retention-0/
 ```
 
 ## 3. La rétention en action
@@ -70,11 +74,11 @@ docker exec kafka ls /tmp/kraft-combined-logs/tp.retention-0/
 
 ```bash
 # Noter les segments présents
-docker exec kafka ls /tmp/kraft-combined-logs/tp.retention-0/ > /tmp/avant.txt; cat /tmp/avant.txt
+docker exec kafka ls /var/lib/kafka/data/tp.retention-0/ > /tmp/avant.txt; cat /tmp/avant.txt
 
 # Attendre 2-3 minutes puis comparer
 sleep 150
-docker exec kafka ls /tmp/kraft-combined-logs/tp.retention-0/
+docker exec kafka ls /var/lib/kafka/data/tp.retention-0/
 ```
 
 **Question 2** — le *dernier* segment (le segment actif) disparaît-il aussi ? Non : un segment
