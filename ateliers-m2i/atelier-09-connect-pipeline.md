@@ -128,9 +128,27 @@ Debezium commence par photographier l'existant :
 docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list | grep banking.postgres
 ```
 
-**Attendu** : un topic par table capturée — `banking.postgres.public.customers`,
-`…accounts`, `…transactions`, `…transfers` — **déjà remplis** : le snapshot
-initial a lu les lignes d'exemple (`op: "r"` = read).
+**Attendu** : un topic par table **non vide** — `banking.postgres.public.customers`,
+`…accounts`, `…transactions`. Mais **pas `…transfers`** : la table est vide dans
+les données d'exemple → zéro événement au snapshot → Debezium ne crée le topic
+qu'à la première écriture réelle. Vérifiez :
+
+```bash
+# insérez un transfer → le topic apparaît sous vos yeux
+docker exec postgres-banking psql -U banking -d core_banking -c "
+INSERT INTO transfers (transfer_reference, from_account_id, to_account_id, amount, status)
+SELECT 'TRF-CDC-001', a1.account_id, a2.account_id, 500.00, 'PENDING'
+FROM accounts a1, accounts a2
+WHERE a1.account_number='FR7612345000010001234567890'
+  AND a2.account_number='FR7612345000010001234567891';"
+
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --list | grep transfers     # → banking.postgres.public.transfers
+```
+
+> 🎓 **Le topic CDC matérialise les données, pas le schéma** — une table
+> silencieuse n'a pas de topic. En audit prod : topic manquant ≠ connecteur cassé,
+> possiblement juste table sans écriture.
 
 ### 6.2 INSERT en direct
 
@@ -222,5 +240,6 @@ done 2>/dev/null; true
 | aucun événement à l'INSERT | consumer sur mauvais topic ou slot en retard | vérifier `--list` ; les événements arrivent en quelques secondes |
 | `psql: role "postgres" does not exist` | mauvais user | `-U banking -d core_banking` — voir `POSTGRES_USER/POSTGRES_DB` du compose |
 | `curl 8083` vide / connection refused | stack module pas démarrée | `cd day-03-integration/module-06-kafka-connect && docker compose -f docker-compose.module.yml up -d`, puis attendre ~1 min |
+| `GET /status` → 404 juste après le POST | task pas encore assignée (`"tasks":[]`) | réessayez après `sleep 3` — la création est asynchrone |
 | connecteur `FAILED` « Connection refused » au broker | `BOOTSTRAP_SERVERS` pointe `kafka:` (single-node) | le compose utilise `kafka1:29092,…` sur le cluster 3 nœuds |
 | 8083 ne répond pas après 2 min | worker crashé au boot | `docker logs kafka-connect --tail 30` — souvent le broker pas healthy au démarrage |
