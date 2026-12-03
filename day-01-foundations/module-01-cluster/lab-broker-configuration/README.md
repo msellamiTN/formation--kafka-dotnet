@@ -30,6 +30,29 @@ le broker charge littéralement `infra/config/single-node.properties` de ce repo
 La boucle pédagogique du TP est donc : **éditer le fichier du repo → recréer le
 conteneur → observer l'effet réel sur le cluster**.
 
+```mermaid
+flowchart LR
+    subgraph Repo["📁 Repo de formation (hôte)"]
+        F["infra/config/<br/>single-node.properties"]
+    end
+    subgraph Docker["🐳 Conteneur kafka"]
+        M["/mnt/shared/config/<br/>server.properties<br/><i>montage :ro</i>"]
+        B["⚙️ Broker KRaft<br/><i>charge au démarrage</i>"]
+        D["💾 /var/lib/kafka/data<br/><i>segments persistés</i>"]
+    end
+    F -->|"docker compose<br/>volume mount"| M
+    M -->|"lu par l'entrypoint<br/>de l'image"| B
+    B -->|"log.dirs"| D
+    style F fill:#e1f5ff,stroke:#0288d1
+    style M fill:#fff3e0,stroke:#f57c00
+    style B fill:#e8f5e9,stroke:#388e3c
+    style D fill:#f3e5f5,stroke:#7b1fa2
+```
+
+> 💡 **À retenir** — le montage est en **lecture seule** (`:ro`) : le broker ne peut pas
+> réécrire sa propre configuration. Toute modification passe par *vous*, sur l'hôte,
+> dans un fichier versionné par git. C'est l'infrastructure-as-code appliquée à Kafka.
+
 ```
 Fichiers de configuration par environnement
 infra/config/single-node.properties      ← docker-compose.single-node.yml
@@ -38,6 +61,13 @@ infra/config/cluster-broker-1.properties ← kafka1 du cluster 3 nœuds
 infra/config/cluster-broker-2.properties ← kafka2  (seuls node.id et
 infra/config/cluster-broker-3.properties ← kafka3   advertised.listeners diffèrent)
 ```
+
+> 📌 **Ce qui reste en variables d'environnement — volontairement** :
+> - `CLUSTER_ID` — l'entrypoint de l'image en a besoin pour *formater* le storage KRaft
+>   au premier démarrage ; ce n'est pas une propriété broker
+> - `KAFKA_HEAP_OPTS` — réglage JVM (`-Xmx`), hors périmètre de `server.properties`
+>
+> Tout le reste — réseau, stockage, réplication — vit dans le fichier.
 
 ### Étape 1 — vérifier que le broker charge bien CE fichier
 
@@ -97,6 +127,11 @@ banking.transactions-0
 - `banking.transactions-0` = la partition 0 du topic métier — explorez-la au
   TP `lab-retention-segments`.
 
+> 🏛️ **Montrez-le du doigt en formation** — `__cluster_metadata-0` *est* ZooKeeper,
+> internalisé. Avant KRaft, cette métadonnée vivait dans un cluster externe entier
+> (3-5 nœuds ZooKeeper à opérer, sécuriser, upgrader). Maintenant : un répertoire,
+> répliqué par Raft entre les controllers.
+
 **Exercice 0** — ouvrez `infra/config/single-node.properties` et comparez-le au fichier
 annoté du TP : quelles recommandations production la stack de formation viole-t-elle
 **volontairement**, et pourquoi est-ce acceptable ici ?
@@ -113,6 +148,26 @@ replication.factor = 3        (côté topic/broker)
 + acks = all                  (côté producer — vu au lab 1.2d)
 = aucune écriture acquittée ne se perd à la panne d'un broker
 ```
+
+```mermaid
+sequenceDiagram
+    participant P as 📤 Producer<br/>(acks=all)
+    participant L as 🟢 Leader<br/>partition
+    participant F1 as 🔵 Follower ISR 1
+    participant F2 as 🔵 Follower ISR 2
+    P->>L: message
+    L->>F1: réplique
+    L->>F2: réplique
+    F1-->>L: reçu ✔
+    F2-->>L: reçu ✔
+    Note over L: min.insync.replicas=2 atteint
+    L-->>P: ✅ ack — acquitté
+    Note over P,F2: 💥 panne du leader après l'ack ?<br/>les followers ont le message — rien n'est perdu
+```
+
+> ⚠️ **Le maillon faible décide** — si l'un des trois manque, la chaîne entière est rompue :
+> `acks=all` + `min.insync.replicas=1` = ack dès que le leader seul a écrit → panne du
+> leader = perte. C'est le défaut silencieux le plus dangereux de Kafka.
 
 **Question 1** — pourquoi les trois sont-ils nécessaires *ensemble* ?
 Déroulez le scénario : RF=3 mais `acks=1` — ou `acks=all` mais `min.insync.replicas=1` avec
@@ -149,6 +204,22 @@ le défaut depuis Kafka 3.x — vérifiez-le dans la sortie `--describe --all` d
 ## 4. Manipulation — reconfiguration dynamique à chaud
 
 Certaines configurations peuvent être modifiées **sans redémarrer** le broker :
+
+```mermaid
+flowchart TD
+    A["1️⃣ DYNAMIC per-broker<br/><i>--entity-name 1</i>"] -->|priorité max| W["🏆 Valeur gagnante"]
+    B["2️⃣ DYNAMIC default<br/><i>--entity-default</i>"] -->|si 1 absente| W
+    C["3️⃣ STATIC — server.properties<br/><i>le fichier monté</i>"] -->|si 1 et 2 absentes| W
+    D["4️⃣ DEFAULT — compilé dans Kafka"] -->|filet final| W
+    style A fill:#ffebee,stroke:#c62828
+    style B fill:#fff3e0,stroke:#f57c00
+    style C fill:#e1f5ff,stroke:#0288d1
+    style D fill:#f5f5f5,stroke:#757575
+```
+
+> 💡 **Le synonyme le dit** — dans `--describe --all`, le membre *gauche* du jeu de
+> synonymes est toujours la valeur gagnante : `synonyms={DYNAMIC_...:x, STATIC_...:y}`
+> signifie que `x` (dynamique) masque `y` (fichier).
 
 ### Étape 4.1 — ajouter une config dynamique
 
@@ -196,6 +267,25 @@ des valeurs *différentes* sur les deux entités puis en lisant la config effect
 
 Le cœur du TP : modifier **le vrai fichier** et observer l'effet sur le cluster.
 C'est la boucle complète d'un exploitant Kafka.
+
+```mermaid
+flowchart LR
+    E["✏️ Éditer<br/>config/*.properties"] --> R["🔄 --force-recreate<br/>kafka"]
+    R --> H["⏳ Attendre<br/>(healthy)"]
+    H --> T["🧪 Tester le<br/>comportement"]
+    T -->|"preuve ✅"| C["🎉 Effet observé"]
+    T -->|"rien ne change ❓"| D["🔍 Pièges §7"]
+    D --> E
+    style E fill:#e1f5ff,stroke:#0288d1
+    style R fill:#fff3e0,stroke:#f57c00
+    style H fill:#fff8e1,stroke:#fbc02d
+    style C fill:#e8f5e9,stroke:#388e3c
+    style D fill:#ffebee,stroke:#c62828
+```
+
+> ⏱️ **Règle d'or du TP** — jamais de test avant `(healthy)` dans `docker ps`.
+> `Started` signifie seulement « conteneur lancé » : le broker ouvre ses listeners
+> 5-10 secondes plus tard.
 
 ### Étape 5.1 — éditer le fichier du repo
 
@@ -278,6 +368,10 @@ WARN [Producer clientId=console-producer] Error while fetching metadata with cor
 
 **Ctrl+C** pour sortir.
 
+> 🎓 **Instant pédagogique** — faites observer les `correlation id` qui montent :
+> 3, 7, 11… le producer *réessaie* indéfiniment. Ce n'est pas un échec rapide —
+> c'est un refus silencieux infini côté application si personne ne surveille les logs.
+
 ### Étape 5.4 — la preuve finale
 
 ```bash
@@ -291,10 +385,12 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh \
 TOPIC NON CRÉÉ — protection active ✅
 ```
 
-Avant la modification, le même produce aurait **créé le topic silencieusement** avec les
-défauts du broker (nombre de partitions arbitraire, RF par défaut) — c'est pourquoi
-`auto.create.topics.enable=false` est la norme en production : la création de topics
-devient un acte d'exploitation explicite et contrôlé.
+> 🚨 **Pourquoi c'est la norme production** — avant la modification, le même produce
+> aurait **créé le topic silencieusement** avec les défauts du broker (nombre de
+> partitions arbitraire, RF par défaut). Une faute de frappe dans un nom de topic
+> (`banking.transacion` sans le « t ») devenait un vrai topic qui avalait des messages
+> dans le vide. Avec `auto.create.topics.enable=false`, la création de topics devient
+> un acte d'exploitation explicite — et les typos échouent visiblement.
 
 ### Étape 5.5 — création explicite, la voie production
 
