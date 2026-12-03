@@ -10,11 +10,23 @@
 docker ps --filter name=kafka1 --format '{{.Names}} — {{.Status}}'   # healthy requis
 docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
+
+# VÉRIFICATION BLOQUANTE — l'expérience du rebalance EXIGE 3 partitions :
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --describe --topic banking.transactions | grep -E "PartitionCount"
 ```
 
 > 💡 Le topic contient déjà les transactions des ateliers 02/03/04 — parfait :
 > consommer un flux **mélangé** (CLI + API java) est plus réaliste qu'un fixture.
 > On en ajoute une vague fraîche pour la lisibilité des expériences.
+
+> ⚠️ **Le piège invisible de cet atelier** : si le topic est en 1 partition
+> (héritage d'une vieille création — `--if-not-exists` ne corrige jamais la
+> config existante), tout le reste **semble** fonctionner… sauf que tous les
+> messages tombent en `Partition:0` et que le rebalance de la section 4 est
+> impossible (1 partition = 1 seul consumer actif, point final). Contrat non
+> négociable : `PartitionCount: 3  ReplicationFactor: 3` au describe. Sinon :
+> delete le topic, attendez sa disparition complète dans `--list`, recréez.
 
 ## 1. Préparer des données — le format transactions unifié
 
@@ -210,6 +222,8 @@ rm ~/consumer.properties
 
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
+| tous les messages en `Partition:0` | topic en 1 partition — pas un hasard du hachage | describe → si PartitionCount: 1, delete + recreate en 3/3 |
+| le 2ᵉ consumer ne reçoit rien dans le rebalance | normal **s’il n’y a qu’1 partition** ; anormal avec 3 | vérifier PartitionCount — la répartition 2+1 exige 3 partitions |
 | reset refusé | le groupe a des membres actifs | Ctrl+C tous les consumers, attendre 10 s |
 | le consumer ne relit rien en earliest | offsets déjà commis dans le groupe | nouveau group.id ou reset |
 | `describe` montre des colonnes vides | groupe sans membre actif — **normal** | consumer-id n'apparaît que pour les vivants |
