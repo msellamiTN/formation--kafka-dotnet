@@ -56,21 +56,35 @@ docker stop kafka
 Les scripts de [`scripts/`](./scripts/) sont **commentés ligne par ligne** — ouvrez-les
 en parallèle de l'exécution. Ils sont idempotents et défensifs (`set -euo pipefail`).
 
-### Étape 0 — Java 17, le prérequis nouveau de Kafka 4.x
+### Étape 0 — tous les prérequis en un script
 
 ```bash
 bash scripts/00-prerequis.sh
 ```
 
+Le script vérifie **et installe si besoin** (apt ou dnf/yum détecté automatiquement) :
+
+| Prérequis | Rôle | Si absent |
+|-----------|------|-----------|
+| **Java 17+** | le broker est une JVM — **exigence nouvelle de Kafka 4.x** (c'était Java 8/11 en 3.x) | OpenJDK 17 headless installé |
+| **wget / curl** | télécharger la distribution | wget installé |
+| **tar** | extraire le `.tgz` | installé si besoin |
+| ~~Scala~~ | **PAS un prérequis !** — la runtime est embarquée dans `libs/scala-library-*.jar` | rien à faire |
+
 **Sortie attendue** :
 
 ```
-✅ Java 17+ ≥ 17 — prérequis satisfait
+✅ Tous les prérequis sont satisfaits — passez à 01-download.sh
+   Récapitulatif : java 17.0.x, wget/curl ✔, tar ✔
 ```
 
-> 📌 **Nouveauté Kafka 4.0** — Java 17 **minimum** requis (c'était Java 8/11 en 3.x).
-> C'est un point du programme « nouveautés » vécu concrètement : un broker 4.x
-> refuse de démarrer sur un vieux JDK.
+> 📌 **Nouveauté Kafka 4.0 vécue** — un broker 4.x refuse de démarrer sur un vieux
+> JDK (`UnsupportedClassVersionError`).
+>
+> 💡 **Le piège du nom** — `kafka_2.13-4.0.0.tgz` : le `2.13` est la version de Scala
+> **avec laquelle le broker a été compilé**, pas une dépendance à installer. Beaucoup
+> de tutoriels anciens font installer Scala inutilement — ce atelier vous épargne
+> cette erreur.
 
 ### Étape 1 — télécharger et extraire la distribution
 
