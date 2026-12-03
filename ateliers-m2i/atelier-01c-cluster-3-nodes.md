@@ -24,24 +24,33 @@ cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster
 ./scripts/up.sh cluster
 ```
 
-**Sortie attendue** (extrait) — notez la première ligne si le single-node tournait :
+**Sortie attendue** — notez les deux premières lignes si le single-node tournait :
 
 ```
 🔀 bascule détectée — arrêt propre de la stack single-node…
    ✔ arrêtée — données kafka remises à zéro (clean slate, comme down.sh)
-▸ démarrage de la stack cluster (3 brokers KRaft)…
-▸ attente de la santé des brokers (peut prendre 30-45 s)…
-✅ stack cluster (3 brokers KRaft) opérationnelle :
-   kafka1 — healthy
-   kafka2 — healthy
-   kafka3 — healthy
+
+Starting Kafka KRaft CLUSTER (3 nodes)...
+Checking for existing containers...
+Waiting for services to be ready...
+  ✔ kafka1 ready
+  ✔ kafka2 ready
+  ✔ kafka3 ready
+  ✔ kafka-ui ready
+  ✔ schema-registry ready
+
+✅ Kafka KRaft cluster is ready!
+
+Broker endpoints :
+  kafka1: localhost:9092   kafka2: localhost:9093   kafka3: localhost:9094
  ✔ Container kafka2           Healthy
  ✔ Container kafka3           Healthy
  ✔ Container kafka-ui         Started
  ✔ Container schema-registry  Started
 ```
 
-> ⏳ 3 brokers qui forment un quorum Raft = plus long qu'un single-node (~30-45 s).
+> ⏳ 3 brokers qui forment un quorum Raft = plus long qu'un single-node — le script
+> attend chaque service (jusqu'à 5 min par conteneur si nécessaire).
 > Vérifiez : `docker ps --format '{{.Names}} {{.Status}}' | grep kafka` —
 > les TROIS doivent être `healthy` avant de continuer.
 

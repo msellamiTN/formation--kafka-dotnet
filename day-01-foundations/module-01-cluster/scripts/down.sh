@@ -17,10 +17,17 @@ elif [ "$MODE" = "single-node" ]; then
     COMPOSE_FILE="$SINGLE_NODE_FILE"
     CONTAINERS="kafka kafka-ui schema-registry python jupyterlab"
     echo "Stopping Kafka KRaft SINGLE NODE..."
+elif [ "$MODE" = "all" ]; then
+    echo "Stopping BOTH stacks..."
+    "$0" single-node
+    "$0" cluster
+    echo "✅ Tout est arrêté."
+    exit 0
 else
-    echo "Usage: $0 [single-node|cluster]"
+    echo "Usage: $0 [single-node|cluster|all]"
     echo "  single-node: Stop single node setup"
     echo "  cluster:     Stop 3-node cluster setup"
+    echo "  all:         Stop both"
     exit 1
 fi
 
