@@ -94,11 +94,16 @@ Retrouvez dans le code chaque étape du schéma de la section 1. Questions :
 ## 5. Produire des ventes — observer le flux
 
 ```bash
-printf 'P1:{"productId":"P1","amount":1200.00,"quantity":1}\nP2:{"productId":"P2","amount":25.00,"quantity":3}\nP1:{"productId":"P1","amount":1150.00,"quantity":1}\nP3:{"productId":"P3","amount":450.00,"quantity":2}\n' | \
+printf 'P1:{"productId":"P1","unitPrice":1200.00,"quantity":1}\nP2:{"productId":"P2","unitPrice":25.00,"quantity":3}\nP1:{"productId":"P1","unitPrice":1150.00,"quantity":1}\nP3:{"productId":"P3","unitPrice":450.00,"quantity":2}\n' | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:29092 --topic sales-events \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
+
+> 📌 Le modèle `Sale` attend **`unitPrice`** (le montant total = `quantity × unitPrice`).
+> Un champ `amount` serait **inconnu** → Jackson rejette tout le record → clé `unknown`,
+> agrégat 0 : le poison pill Streams, invisible sans le state store. Vérifiez
+> `Sale.java` si un champ semble ignoré.
 
 ### 5.1 Les grosses ventes isolées
 
@@ -184,7 +189,7 @@ sales-streams-app-atelier08-…-repartition
 ```bash
 docker stop atelier08-streams
 # produire encore une vente pendant l'arrêt
-printf 'P1:{"productId":"P1","amount":999.00,"quantity":1}\n' | \
+printf 'P1:{"productId":"P1","unitPrice":999.00,"quantity":1}\n' | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:29092 --topic sales-events \
   --reader-property parse.key=true --reader-property key.separator=:
@@ -219,6 +224,7 @@ done; true
 |----------|-------|-----------|
 | coincé en `REBALANCING` | les topics d'entrée n'existent pas ou un autre membre du groupe traîne | créer les topics ; attendre l'expiration de l'ancien membre |
 | aucune sortie malgré des entrées | JSON mal formé → record empoisonné | lire les logs : les erreurs de désérialisation y sont |
+| store = `{"unknown":{"count":0,…}}` | champ JSON inconnu (ex. `amount` au lieu de `unitPrice`) — Jackson `FAIL_ON_UNKNOWN_PROPERTIES` rejette le record → `selectKey` catch → `"unknown"` | faire correspondre le JSON au modèle `Sale.java` — le poison pill de Streams |
 | les agrégats ne bougent pas | clés JSON incohérentes entre ventes | même `productId` exact — la clé gouverne l'agrégation |
 | `UNKNOWN_TOPIC` au démarrage | topics internes non auto-créés | `auto.create.topics.enable` doit être true — ou les créer |
 | `UnsatisfiedLinkError librocksdbjni / libstdc++` puis `PENDING_ERROR` | image JRE **alpine** (musl) — RocksDB JNI exige **glibc** | base `eclipse-temurin:17-jre` (pas `-alpine`) ; règle : musl ok stateless, glibc obligatoire Streams/Flink |
