@@ -21,12 +21,12 @@ docker ps --filter name=kafka --format '{{.Status}}'   # healthy requis
 │  PostgreSQL      │ ──replication──▶ │  Kafka Connect        │
 │  banking         │   (Debezium)     │  (worker distribué)   │
 │  ┌────────────┐  │                  └───────────┬───────────┘
-│  │ comptes    │  │  INSERT/UPDATE/DELETE        │ publie
-│  │ operations │  │                              ▼
+│  │ customers  │  │  INSERT/UPDATE/DELETE        │ publie
+│  │ accounts … │  │                              ▼
 │  └────────────┘  │                  ┌───────────────────────┐
 └──────────────────┘                  │  topics :             │
-   vous écrivez du SQL ──────────────▶│  pg.public.comptes    │
-   les messages apparaissent          │  pg.public.operations │
+   vous écrivez du SQL ──────────────▶│  banking.postgres.    │
+   les messages apparaissent          │    public.customers   │
    dans Kafka en temps réel           └───────────────────────┘
 ```
 
