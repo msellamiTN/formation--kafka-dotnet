@@ -1,42 +1,46 @@
 # Atelier 04 — Producer applicatif java ☕
 
-> ⏱️ 1 h 30 · J1 après-midi — *« Développer un producer Kafka »* (piste java)
-> Objectif : une API REST bancaire qui produit des transactions dans Kafka —
-> dans **votre** langage, avec une bascule de piste **sans conflit de ports**.
+> ⏱️ 1 h 30 · J1 après-midi — *« Développer un producer Kafka »* (programme officiel)
+> Objectif : une API REST bancaire Spring Boot qui produit des transactions dans
+> le cluster — dans un conteneur sur le réseau docker, comme en production.
 
-## Prérequis
+## Prérequis — cluster 3 nœuds en bonne santé
 
 ```bash
-docker ps --filter name=kafka --format '{{.Status}}'   # healthy requis
+docker ps --filter name=kafka1 --format '{{.Names}} — {{.Status}}'   # healthy requis
+
 docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
+
+# la vérification qui ne ment jamais (leçon de l'atelier 02) :
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --describe --topic banking.transactions | grep PartitionCount
 ```
+
+**Attendu** : `PartitionCount: 3  ReplicationFactor: 3`.
 
 ## 🚦 Environnement d'exécution
 
 | Élément | Valeur |
 |---------|--------|
 | Port applicatif | **8080** |
-| Image | buildée depuis le Dockerfile du lab |
+| Image | buildée depuis le Dockerfile multi-stage du lab |
 | Réseau | `bhf-kafka-network` — broker joint par `kafka1:29092` |
+| Lab source | `day-01-foundations/module-02-producer/lab-1.2a-producer-basic/java` |
 
-> 📌 L'application tourne **en conteneur sur le réseau du cluster** — comme en
-> production. Jamais de localhost entre conteneurs.
+## 1. Lancer le producer java
 
-## 1. Lancer le producer java — Spring Boot + spring-kafka
+### J1. Build et run — tout en docker
 
-### J1. Démarrer l'application dans un conteneur maven
-
-Pas besoin de maven sur la VM — tout se passe en docker :
+Pas besoin de maven sur la VM — le Dockerfile multi-stage fait tout :
 
 ```bash
 cd ~/formation--kafka-dotnet/day-01-foundations/module-02-producer/lab-1.2a-producer-basic/java
 
-# 1. construire l'image — le Dockerfile multi-stage du lab fait TOUT :
-#    étape maven (build du jar) puis étape JRE (runtime léger, pas de maven)
+# 1. construire l'image (étape maven = build du jar, étape JRE = runtime léger)
 docker build -t atelier04-producer-java .
 
-# 2. exécuter le conteneur sur le réseau du cluster
+# 2. exécuter sur le réseau du cluster
 docker run -d --name atelier04-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
@@ -45,38 +49,34 @@ docker run -d --name atelier04-java \
 ```
 
 > 📌 **Lisez le `Dockerfile` du lab avant de builder** — c'est un modèle à
-> réutiliser dans vos projets :
-> - `FROM maven:… AS build` → compile le jar (les deps sont mises en cache
->   dans une couche docker : rebuild rapide si seul le code change)
-> - `FROM eclipse-temurin:17-jre` → image finale **sans maven ni sources** —
->   légère et propre pour la production
-> - `ENTRYPOINT ["java","-jar","/app/app.jar"]` — le jar repackagé, exactement
->   l'artefact que la certification exécute
+> réutiliser : `FROM maven:… AS build` compile le jar (deps en cache docker,
+> rebuild rapide si seul le code change), `FROM eclipse-temurin:17-jre` produit
+> une image finale **sans maven ni sources**, et
+> `ENTRYPOINT ["java","-jar","/app/app.jar"]` lance le jar repackagé.
 >
-> ⏳ Premier build : 3 à 8 minutes (téléchargement deps maven dans le build).
-> Suivez le démarrage : `docker logs -f atelier04-java` — attendez `Started …Application`.
+> ⏳ Premier build : 3 à 8 minutes. Suivez : `docker logs -f atelier04-java` —
+> attendez `Started ProducerBasicApplication`.
 >
-> ⚠️ **Pas de localhost ici** : le conteneur joint `bhf-kafka-network` et parle
-> au broker par son nom docker `kafka1:29092` — jamais `host.docker.internal`
-> (qui n'existe pas nativement sur Linux).
+> ⚠️ **Pas de localhost entre conteneurs** : le broker est joint par son nom
+> docker `kafka1:29092` — jamais `host.docker.internal` (inexistant sur Linux).
 
-### J2. Vérifier la santé
+### J2. Vérifier la santé — avec le réflexe `-w`
 
 ```bash
-curl -s http://localhost:8080/actuator/health
+curl -s -w "\n→ code=%{http_code} temps=%{time_total}s\n" http://localhost:8080/actuator/health
 ```
 
-**Sortie attendue** : `{"status":"UP"}`.
+**Sortie attendue** : `{"status":"UP"}` puis `→ code=200`.
 
-> 💡 Un 404 en JSON est une **bonne** nouvelle : il vient de Spring Boot — l'app
-> répond, c'est juste le chemin qui est faux. L'index complet des endpoints :
-> `curl -s http://localhost:8080/` — l'API expose `/api/v1/transactions`
-> (POST unitaire) et `/api/v1/transactions/batch` (POST batch).
+> 💡 **Diagnostic aveugle = `curl -s` nu** : une connexion refusée affiche… rien.
+> Ajoutez toujours `-w` ou `-v`. Et un 404 en JSON est une **bonne** nouvelle :
+> il vient de Spring Boot — l'app répond, c'est le chemin qui est faux.
+> L'index des endpoints : `curl -s http://localhost:8080/`
 
 ### J3. Produire une transaction
 
 ```bash
-curl -s -X POST http://localhost:8080/api/v1/transactions \
+curl -s -w "\n→ code=%{http_code}\n" -X POST http://localhost:8080/api/v1/transactions \
   -H 'Content-Type: application/json' \
   -d '{
     "fromAccount": "FR763000100012345",
@@ -89,54 +89,112 @@ curl -s -X POST http://localhost:8080/api/v1/transactions \
   }'
 ```
 
-### J4. Lire le code producer (5 min)
+**Sortie attendue** — la réponse riche en métadonnées Kafka :
+
+```json
+{"status":"PRODUCED","topic":"banking.transactions","partition":0,"offset":0,"timestamp":"…"}
+→ code=200
+```
+
+> ⚠️ **`type` est un enum en anglais métier** : `TRANSFER`, `WITHDRAWAL`,
+> `DEPOSIT`, `PAYMENT`, `CARD_PAYMENT`, `INTERNATIONAL_TRANSFER`, `BILL_PAYMENT`.
+> `VIREMENT` n'existe pas → 400 `Cannot deserialize TransactionType`.
+>
+> 🎓 **Lisez `partition` et `offset`** : le service retourne les métadonnées
+> d'acquittement du broker — la preuve d'écriture réelle, pas un accusé applicatif.
+> `acks=all` signifie que les 3 replicas ont confirmé avant cette réponse.
+
+### J4. Produire un batch — l'autre endpoint
+
+```bash
+curl -s -w "\n→ code=%{http_code}\n" -X POST http://localhost:8080/api/v1/transactions/batch \
+  -H 'Content-Type: application/json' \
+  -d '[
+    {"fromAccount":"FR763000100012345","toAccount":"FR763000100011111","amount":45.90,"currency":"EUR","type":"CARD_PAYMENT","description":"Courses","customerId":"CUST-002"},
+    {"fromAccount":"FR763000100012345","toAccount":"FR763000100022222","amount":800.00,"currency":"EUR","type":"BILL_PAYMENT","description":"Électricité","customerId":"CUST-002"},
+    {"fromAccount":"FR763000100033333","toAccount":"FR763000100012345","amount":3200.00,"currency":"EUR","type":"DEPOSIT","description":"Salaire","customerId":"CUST-007"}
+  ]'
+```
+
+**Attendu** : `{"status":"PRODUCED","count":3}` — trois sends parallèles,
+`CompletableFuture.allOf` n'attend que le plus lent.
+
+## 2. La vérification croisée — le moment fort
+
+```bash
+docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
+  --from-beginning --max-messages 4 \
+  --formatter-property print.key=true --formatter-property key.separator=" → "
+```
+
+**Sortie attendue** :
+
+```
+5166d000-… → {"transactionId":"5166d000-…","fromAccount":"FR76…","type":"TRANSFER",…,"riskScore":0,"status":"PENDING"}
+```
+
+### Deux observations à faire verbaliser
+
+1. **Clé = transactionId** — comparez la clé à gauche de la flèche avec le
+   `transactionId` dans le payload : identiques. Le code utilise
+   `tx.getTransactionId()` comme clé (lab 1.2A). La variante 1.2B utilise
+   `customerId` — pour **garantir l'ordre par client**, la leçon de l'atelier 03.
+   Ici la clé est un UUID aléatoire → distribution uniforme, ordre perdu.
+2. **Le message stocké ≠ ce que vous avez POSTé** — l'app a enrichi :
+   `transactionId` (UUID généré), `timestamp` serveur, `riskScore: 0`,
+   `status: "PENDING"`. Le producer est une frontière de confiance, pas un tuyau.
+   Ce `PENDING` n'attend qu'un consumer pour évoluer — transition vers l'atelier 06.
+
+## 3. Lire le code producer (10 min)
 
 ```bash
 cat src/main/java/com/data2ai/kafka/producer/basic/service/*.java | head -60
+cat src/main/java/com/data2ai/kafka/producer/basic/config/*.java
 ```
 
-Retrouvez : le `KafkaTemplate<String, Transaction>`, la sérialisation JSON
-configurée dans `KafkaConfig`, la clé de partitionnement. Même contrat, autre
-langage — les mêmes concepts que le CLI de l'atelier 03, en java.
+Retrouvez-y les concepts du CLI (atelier 03), traduits en java :
 
----
+| Concept CLI | java (spring-kafka) |
+|-------------|---------------------|
+| `--command-property acks=all` | `ProducerConfig.ACKS_CONFIG` dans `KafkaProducerConfig` |
+| `--reader-property parse.key=true` + clé avant `:` | `kafkaTemplate.send(topic, key, payload)` — key explicite |
+| StringSerializer (défaut CLI) | `StringSerializer` pour clé **et** valeur — la sérialisation JSON est faite **à la main** par `ObjectMapper` dans le service |
+| callback d'acquittement | `CompletableFuture<Map>` — `.thenApply(this::toResponse)` |
+| bootstrap interne | `spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP_SERVERS:…}` |
 
-## 2. Les concepts producer à retenir — synthèse
+> 🎓 `KafkaTemplate<String, String>` — pas de magie de sérialisation ici : le
+> service contrôle exactement ce qui part sur le fil. Le protocole est le même
+> que le CLI — un sysadmin Kafka ne sait pas dans quel langage vos producers
+> sont écrits, et n'a pas à le savoir.
 
-| Concept | java (spring-kafka) |
-|---------|---------------------|
-| client | `KafkaTemplate` |
-| sérialisation | `JsonSerializer` configuré dans KafkaConfig |
-| acks | `spring.kafka.producer.acks=all` |
-| callback d'acquittement | `CompletableFuture` du send |
-| bootstrap interne | `kafka1:29092` |
-
-> 🎓 **Le protocole est le même que le CLI de l'atelier 03** — seul le SDK change.
-> Un sysadmin Kafka ne sait pas (et n'a pas à savoir) dans quel langage vos
-> producers sont écrits : retrouvez dans le code les concepts clés/acks/callback
-> que vous avez manipulés en CLI.
-
-## 6. Nettoyage
+## 4. Nettoyage
 
 ```bash
 docker stop atelier04-java 2>/dev/null; docker rm atelier04-java 2>/dev/null
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
-  --delete --topic banking.transactions 2>/dev/null || true
 ```
+
+> 📌 **On ne supprime PAS le topic** : les messages serviront aux ateliers
+> consumer (05/06) — c'est plus réaliste de consommer de vraies transactions
+> d'API que des fixtures. Le port 8080 est libéré pour les prochains labs.
 
 ## ✅ Checklist de validation
 
-- [ ] L'application java a produit une transaction visible dans Kafka
-- [ ] J'ai lu le code producer et retrouvé les concepts du CLI (clé, acks, callback)
-- [ ] Je comprends pourquoi le bootstrap est `kafka1:29092` et pas `localhost:9092`
-- [ ] Conteneurs applicatifs arrêtés, topic supprimé
+- [ ] Application buildée en docker, `Started` visible dans les logs, health UP
+- [ ] Transaction unitaire produite — `partition`/`offset` lus dans la réponse
+- [ ] Batch de 3 produit, `count:3` retourné
+- [ ] Clé = transactionId vérifiée visuellement côté consumer
+- [ ] Enrichissement constaté : transactionId/timestamp/riskScore/status ajoutés par l'app
+- [ ] Concepts CLI ↔ java retrouvés dans le code (acks, clé, callback)
+- [ ] Conteneur arrêté, topic conservé pour les ateliers consumer
 
 ## 🔧 Dépannage
 
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
+| curl ne répond rien du tout | `curl -s` avale les erreurs de connexion | toujours `-w "code=%{http_code}"` — `code=000` = port non publié ou conteneur mort |
 | POST retourne 400 « Cannot deserialize TransactionType » | l'enum est en anglais métier | types valides : TRANSFER, WITHDRAWAL, DEPOSIT, PAYMENT, CARD_PAYMENT, INTERNATIONAL_TRANSFER, BILL_PAYMENT |
-| java : logs vides longtemps | premier build maven — téléchargement | patience, `docker logs -f atelier04-java` |
-| java : `Connection to node -1` | mauvais bootstrap | `KAFKA_BOOTSTRAP_SERVERS=kafka1:29092` — vérifiez l'env var |
-| java : port 8080 occupé | un autre lab tourne | `docker ps` → arrêter l'ancien, ou changer le mapping `-p 8082:8080` |
-| la transaction n'arrive pas dans Kafka | erreur applicative | `docker logs atelier04-java` — la cause y est toujours |
+| POST pend indéfiniment | l'app ne joint pas Kafka — le send n'acquitte jamais | `docker logs atelier04-java` → `Connection to node -1` = bootstrap ou réseau incorrect |
+| `Connection to node -1` dans les logs | mauvais bootstrap | `KAFKA_BOOTSTRAP_SERVERS=kafka1:29092` + conteneur sur `bhf-kafka-network` |
+| port 8080 occupé | un autre lab tourne | `docker ps` → arrêter l'ancien, ou `-p 8082:8080` |
+| logs vides longtemps au build | premier pull maven | patience — les deps sont cachées en couche docker pour les rebuilds |
