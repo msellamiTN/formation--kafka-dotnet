@@ -8,10 +8,14 @@
 ## Prérequis
 
 ```bash
-docker ps --filter name=kafka --format '{{.Status}}'
+docker ps --filter name=kafka1 --format '{{.Names}} — {{.Status}}'
 ```
 
-**Attendu** : `Up X (healthy)`.
+**Attendu** : `kafka1 — Up X (healthy)` (cluster 3 nœuds — voir atelier 01c).
+
+> 📌 **Format unifié** : comme dans l'atelier 01c, toutes les transactions suivent
+> le même modèle métier — clé = identifiant, valeur = JSON :
+> `{"transactionId":"TXN-00001","account":"FR76…","operation":"DEBIT|CREDIT|VIREMENT","amount":…,"currency":"EUR"}`
 
 ## 1. Production simple — le hello world du producer
 
@@ -19,7 +23,8 @@ docker ps --filter name=kafka --format '{{.Status}}'
 docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 
-echo "premier-virement" | docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+echo '{"transactionId":"TXN-00001","account":"FR76300001","operation":"VIREMENT","amount":500.00,"currency":"EUR"}' | \
+  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:29092 --topic banking.transactions
 ```
 
@@ -31,14 +36,16 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --from-beginning --max-messages 1
 ```
 
-**Attendu** : `premier-virement`
+**Attendu** : le JSON de TXN-00001
 
 ## 2. Messages avec clé — le routing devient visible
 
-Le console-producer peut envoyer des clés avec `parse.key` :
+Le console-producer peut envoyer des clés avec `parse.key`. **En vraie core
+banking, la clé c'est le compte** — ce qui doit être ordonné, ce sont les
+opérations d'un même compte :
 
 ```bash
-printf 'CPT-001:virement-100-eur\nCPT-002:virement-250-eur\nCPT-001:virement-75-eur\n' | \
+printf 'FR76300001:{"transactionId":"TXN-00010","account":"FR76300001","operation":"DEBIT","amount":100.00,"currency":"EUR"}\nFR76300002:{"transactionId":"TXN-00011","account":"FR76300002","operation":"CREDIT","amount":250.00,"currency":"EUR"}\nFR76300001:{"transactionId":"TXN-00012","account":"FR76300001","operation":"DEBIT","amount":75.00,"currency":"EUR"}\n' | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
@@ -49,39 +56,46 @@ Consommation avec les clés visibles :
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:29092 --topic banking.transactions \
-  --from-beginning --max-messages 3 \
+  --from-beginning --max-messages 4 \
   --formatter-property print.key=true --formatter-property key.separator=" → "
 ```
 
 **Sortie attendue** (l'ordre des partitions peut varier) :
 
 ```
-CPT-001 → virement-100-eur
-CPT-002 → virement-250-eur
-CPT-001 → virement-75-eur
+null → {"transactionId":"TXN-00001",…}
+FR76300001 → {"transactionId":"TXN-00010",…}
+FR76300002 → {"transactionId":"TXN-00011",…}
+FR76300001 → {"transactionId":"TXN-00012",…}
 ```
 
-### 2.1 La preuve du déterminisme — quelle partition pour quelle clé ?
+> 💡 Le premier message (section 1) n'avait **pas de clé** — `null`. Kafka l'a
+> routé au gré des partitions. Sans clé, pas de garantie d'ordonnancement.
+
+### 2.1 La preuve du déterminisme — quelle partition pour quel compte ?
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --bootstrap-server localhost:29092 --topic banking.transactions \
-  --from-beginning --max-messages 3 \
+  --from-beginning --max-messages 4 \
   --formatter-property print.key=true --formatter-property print.partition=true \
-  --formatter-property key.separator=":" 
+  --formatter-property key.separator=":"
 ```
 
-**Sortie attendue** :
+**Sortie attendue** (le n° exact dépend du hachage, la répétition non) :
 
 ```
-Partition:0	CPT-001:virement-100-eur
-Partition:2	CPT-002:virement-250-eur
-Partition:0	CPT-001:virement-75-eur
+Partition:1	null:{"transactionId":"TXN-00001",…}
+Partition:0	FR76300001:{"transactionId":"TXN-00010",…}
+Partition:2	FR76300002:{"transactionId":"TXN-00011",…}
+Partition:0	FR76300001:{"transactionId":"TXN-00012",…}
 ```
 
 > 🎓 **La règle d'or** : même clé → même partition, **toujours** (`hash(clé) % 3`).
-> Les deux virements de `CPT-001` sont dans la même partition, donc **ordonnés
-> entre eux**. C'est la seule garantie d'ordre que Kafka offre : dans UNE partition.
+> Les deux débits de `FR76300001` sont dans la même partition, donc **ordonnés
+> entre eux** — un solde ne sera jamais calculé dans le désordre. C'est la seule
+> garantie d'ordre que Kafka offre : dans UNE partition. C'est pourquoi on clé
+> par compte, pas par transaction.
 
 ## 3. Créer un fichier producer.properties personnalisé
 
@@ -90,11 +104,12 @@ Le cœur du TP officiel. Créez sur la VM :
 ```bash
 cat > ~/producer.properties <<'EOF'
 # ══ producer.properties — atelier 03 ══════════════════════════════════
-# Bootstrap — les CLI lisent bootstrap.servers ici, plus besoin de le répéter
-bootstrap.servers=localhost:9092
+# Bootstrap — les CLI lisent bootstrap.servers ici, plus besoin de le répéter.
+# Ce fichier sert DANS les conteneurs : listener interne (règle d'or atelier 01c)
+bootstrap.servers=localhost:29092
 
 # Durabilité — le leader attend l'acquittement de tous les replicas ISR.
-# En single-node c'est trivial ; en production c'est LA config anti-perte.
+# Sur notre cluster RF=3, chaque transaction acquittée existe en 3 exemplaires.
 acks=all
 
 # Batchs — regrouper les messages pour le débit.
@@ -117,25 +132,26 @@ EOF
 ```
 
 > 💡 **`enable.idempotence=true` est le défaut depuis Kafka 3.0** — l'écrire est
-> pédagogique : il garantit qu'un retry ne crée jamais de doublon. La paire
-> `batch.size`/`linger.ms` est le compromis latence/débit fondamental.
+> pédagogique : il garantit qu'un retry ne crée jamais de doublon — aucun virement
+> exécuté deux fois. La paire `batch.size`/`linger.ms` est le compromis
+> latence/débit fondamental.
 
 ## 4. Utiliser le fichier — et le prouver
 
 ```bash
 # copier dans le conteneur (le CLI s'y exécute)
-docker cp ~/producer.properties kafka:/tmp/producer.properties
+docker cp ~/producer.properties kafka1:/tmp/producer.properties
 
-printf 'CPT-003:virement-batch-1\nCPT-003:virement-batch-2\n' | \
+printf 'FR76300003:{"transactionId":"TXN-00020","account":"FR76300003","operation":"VIREMENT","amount":1200.00,"currency":"EUR"}\nFR76300003:{"transactionId":"TXN-00021","account":"FR76300003","operation":"CREDIT","amount":300.00,"currency":"EUR"}\n' | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --producer.config /tmp/producer.properties --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
 
-**Sortie attendue** : silence (succès).
+**Sortie attendue** : silence (succès) — et **aucun `--bootstrap-server`** dans
+la commande : c'est le fichier qui le fournit.
 
-**La preuve que la config a été lue** — demandez au producer-performance-test
-d'afficher son comportement avec cette config :
+**La preuve que la config a été lue** — le producer-performance-test avec cette config :
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-producer-perf-test.sh \
@@ -156,8 +172,11 @@ docker exec kafka1 /opt/kafka/bin/kafka-producer-perf-test.sh \
 ## 5. Effet des clés sur la répartition — l'expérience finale
 
 ```bash
-# 30 messages avec 3 clés distinctes, distribution régulière
-for i in $(seq 1 30); do echo "CPT-00$((i % 3 + 1)):msg-$i"; done | \
+# 30 transactions sur 3 comptes distincts, distribution régulière
+for i in $(seq 1 30); do
+  ACC="FR7630000$((i % 3 + 1))"
+  echo "$ACC:{\"transactionId\":\"TXN-001$i\",\"account\":\"$ACC\",\"operation\":\"DEBIT\",\"amount\":$((i * 10)).00,\"currency\":\"EUR\"}"
+done | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --producer.config /tmp/producer.properties --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
@@ -171,12 +190,13 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
 
 **Sortie attendue** : des compteurs **déséquilibrés** par partition — normal :
 ce qui compte n'est pas l'équilibre des partitions mais que **chaque compte
-bancaire garde ses opérations ordonnées**.
+garde ses opérations strictement ordonnées**.
 
-> 💡 Question de réflexion : un seul client « whale » (CPT-999) avec 1000× plus
-> de transactions que les autres — quel problème cela pose-t-il ? (Réponse :
-> hot partition — sa partition devient le goulot. Solution production : clés
-> composées ou salage.)
+> 💡 Question de réflexion : un seul client « whale » (FR77000001) avec 1000×
+> plus de transactions que les autres — quel problème cela pose-t-il ? (Réponse :
+> hot partition — sa partition devient le goulot d'étranglement. Solutions
+> production : clés composées compte+agence, ou salage quand l'ordre global
+> du compte n'est pas exigé.)
 
 ## 6. Nettoyage
 
@@ -188,9 +208,10 @@ rm ~/producer.properties
 
 ## ✅ Checklist de validation
 
-- [ ] Message simple produit et consommé
-- [ ] Clés envoyées avec `parse.key` et lues avec `print.key`
-- [ ] Déterminisme observé : même clé → même partition (print.partition)
+- [ ] Transaction simple produite et consommée (JSON visible)
+- [ ] Clés-comptes envoyées avec `parse.key` et lues avec `print.key`
+- [ ] Déterminisme observé : même compte → même partition (print.partition)
+- [ ] Message sans clé identifié (`null` → routing aléatoire)
 - [ ] `producer.properties` créé, copié dans le conteneur, utilisé par `--producer.config`
 - [ ] Effet de `linger.ms` mesuré sur la latence du perf-test
 - [ ] Environnement nettoyé
@@ -199,8 +220,9 @@ rm ~/producer.properties
 
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
-| la clé n'apparaît pas à la consommation | `print.key` oublié côté consumer | ajouter les deux properties côté consumer |
+| la clé n'apparaît pas à la consommation | `print.key` oublié côté consumer | ajouter les formatter-properties côté consumer |
 | `:` mangé dans les messages | key.separator mal choisi | choisir un séparateur absent des données |
 | producer pipé : messages tronqués/bizarres | `-it` au lieu de `-i` | en pipe : `-i` seul, jamais `-t` |
-| `NoBrokersAvailable` / timeouts | bootstrap incorrect | dans le conteneur c'est `localhost:9092`, pas `kafka1:29092` |
-| perf-test échoue à lire la config | fichier pas copié dans le conteneur | refaire le `docker cp` |
+| `does not support METADATA` | bootstrap sur le listener HOST | dans les conteneurs : `localhost:29092` (règle d'or atelier 01c) |
+| producer sans `--bootstrap-server` timeout | `bootstrap.servers` du fichier incorrect | dans le conteneur c'est `localhost:29092` — vérifier le fichier copié |
+| perf-test échoue à lire la config | fichier pas copié dans le conteneur | refaire le `docker cp` vers **kafka1** |
