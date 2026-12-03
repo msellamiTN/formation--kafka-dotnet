@@ -27,9 +27,8 @@ dans chaque atelier (pas de dépendance visuelle).
 
 ## 🚦 Convention de ports — LA règle anti-conflit de ce recueil
 
-Le repo historique utilise 8080 pour python ET java. Dans ces ateliers, **chaque
-piste a son port figé** — vous pouvez basculer de langage sans jamais arrêter
-l'autre application :
+Dans ces ateliers, les ports sont **figés et documentés** — plus jamais de
+« port already in use » en pleine démo :
 
 | Service / piste | Port | Où |
 |-----------------|------|-----|
@@ -37,12 +36,12 @@ l'autre application :
 | Kafka interne docker | **29092** | clients dans les conteneurs |
 | Kafka UI | **8090** | http://localhost:8090 |
 | Schema Registry (Apicurio) | **8081** | API compatible : `/apis/ccompat/v7` |
-| 🐍 Applications **python** | **8001** | uvicorn `--port 8001` partout |
 | ☕ Applications **java** | **8080** | spring-boot par défaut |
 | ⚙️ Applications **.NET** | **5000** | si piste utilisée |
 
-> 📌 **Bascule de langage sans friction** : python tourne en 8001, java en 8080,
-> simultanément si besoin. Plus jamais « port already in use » en pleine démo.
+> 📌 Les applications tournent **en conteneurs sur le réseau du cluster** —
+> le port 8080 est publié une application à la fois : arrêtez le conteneur d'un
+> atelier avant de lancer le suivant (chaque section nettoyage le fait).
 
 ## Règles de progression garanties
 
@@ -65,9 +64,9 @@ Chaque atelier respecte le même contrat :
 | 01 | Installation & configuration du broker (docker, server.properties) | J1 aprèsmidi | 1 h |
 | 02 | Rétention & segments — Kafka sur disque | J1 aprèsmidi | 45 min |
 | 03 | Producer en ligne de commande + producer.properties | J1 aprèsmidi | 45 min |
-| 04 | Producer applicatif — python 🐍 / java ☕ | J1 aprèsmidi | 1 h 30 |
+| 04 | Producer applicatif — java ☕ | J1 aprèsmidi | 1 h 30 |
 | 05 | Consumer CLI, groupes et rééquilibrage | J2 matin | 45 min |
-| 06 | Consumer applicatif — python 🐍 / java ☕ | J2 matin | 1 h |
+| 06 | Consumer applicatif — java ☕ | J2 matin | 1 h |
 | 07 | Avro & Schema Registry — java ☕ (serializers custom) | J2 matin | 1 h 30 |
 | 08 | Kafka Streams — topologie ventes java ☕ | J2 aprèsmidi | 1 h |
 | 09 | Kafka Connect — pipeline complet | J2 aprèsmidi | 1 h 30 |

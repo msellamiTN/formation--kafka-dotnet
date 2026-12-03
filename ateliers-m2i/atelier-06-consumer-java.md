@@ -1,4 +1,4 @@
-# Atelier 06 — Consumer applicatif : python 🐍 / java ☕
+# Atelier 06 — Consumer applicatif java ☕
 
 > ⏱️ 1 h · J2 matin — *« Consommer les transactions, commit manuel, gestion des offsets »*
 > Objectif : écrire la moitié lecture du pipeline — avec le commit manuel,
@@ -17,14 +17,13 @@ for i in $(seq 1 20); do echo "CPT-00$((i % 3 + 1)):operation-$i"; done | \
   --property parse.key=true --property key.separator=:
 ```
 
-## 🚦 Rappel de la convention ports
+## 🚦 Environnement d'exécution
 
-| Piste | Port | Exécution |
-|-------|------|-----------|
-| 🐍 python | **8001** | conteneur `python` |
-| ☕ java | **8080** | conteneur maven éphémère |
-
----
+| Élément | Valeur |
+|---------|--------|
+| Port applicatif | **8080** |
+| Image | buildée depuis le Dockerfile du lab |
+| Réseau | `bhf-kafka-network` — broker joint par `kafka:29092` |
 
 ## 1. Le concept avant le code — pourquoi le commit manuel ?
 
@@ -42,57 +41,7 @@ commit manuel après traitement :
 
 ---
 
-## 🐍 PISTE PYTHON
-
-### P1. Déployer l'application consumer
-
-```bash
-cd ~/formation--kafka-dotnet
-docker exec -u root python mkdir -p /app/atelier06
-docker cp day-01-foundations/module-03-consumer/lab-1.3a-consumer-basic/python/app python:/app/atelier06/ 2>/dev/null || \
-docker cp day-01-foundations/module-03-consumer/lab-1.3a-consumer-basic/app python:/app/atelier06/
-
-docker exec python pip install --quiet fastapi==0.115.6 uvicorn==0.32.1 confluent-kafka==2.8.0 pydantic==2.10.4
-```
-
-### P2. Lire la configuration consumer dans le code
-
-```bash
-docker exec python find /app/atelier06 -name '*.py' | head -5
-docker exec python grep -rE "group.id|enable.auto.commit|auto.offset" /app/atelier06/ 2>/dev/null | head -5
-```
-
-Retrouvez : `group.id`, et surtout `enable.auto.commit=False` suivi du
-`consumer.commit()` **après** traitement dans la boucle.
-
-### P3. Lancer et observer
-
-```bash
-docker exec -d python sh -c \
-  'cd /app/atelier06 && KAFKA_BOOTSTRAP_SERVERS=kafka:29092 uvicorn app.main:app --host 0.0.0.0 --port 8001'
-sleep 6
-
-# l'API expose-t-elle les transactions consommées ?
-docker exec python curl -s http://localhost:8001/docs -o /dev/null -w '%{http_code}\n'
-```
-
-**Attendu** : `200`. Explorez `/docs` — lancez la consommation selon les endpoints
-exposés (généralement `/api/consumer/start` puis `/api/consumer/transactions` —
-lisez les routes affichées dans Swagger).
-
-### P4. La preuve par le LAG
-
-```bash
-docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
-  --bootstrap-server localhost:9092 --describe --all-groups 2>/dev/null | head -8
-```
-
-**Sortie attendue** : votre groupe python avec `CURRENT-OFFSET` qui avance,
-`LAG` qui fond vers 0.
-
----
-
-## ☕ PISTE JAVA
+## 2. Lancer le consumer java
 
 ### J1. Démarrer le consumer spring-boot
 
@@ -130,14 +79,14 @@ grep -rE "Acknowledgment|acknowledge|MANUAL" src/main/java/ | head -5
 ```
 
 > 🎓 spring-kafka : `AckMode.MANUAL` + `acknowledgment.acknowledge()` après
-> traitement — exactement le pattern python, autre syntaxe. Retrouvez où
+> traitement — le pattern de fiabilité côté consumer. Retrouvez où
 > l'ack est appelé et vérifiez : **après** la logique métier, jamais avant.
 
 ---
 
-## 2. L'expérience de redémarrage — preuve du contrat d'offsets
+## 3. L'expérience de redémarrage — preuve du contrat d'offsets
 
-Quelle que soit votre piste :
+Avec votre application java :
 
 ```bash
 # 1. noter la position du groupe
@@ -163,11 +112,10 @@ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
 > log (cf. atelier 02 !). Le consumer reprend où il en était — ni perte ni
 > relecture intégrale. Le commit d'offset est un marque-page distribué.
 
-## 3. Nettoyage
+## 4. Nettoyage
 
 ```bash
 docker stop atelier06-java 2>/dev/null; docker rm atelier06-java 2>/dev/null
-docker exec python pkill -f 'uvicorn app.main' 2>/dev/null
 docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
   --delete --topic banking.transactions 2>/dev/null || true
 ```
