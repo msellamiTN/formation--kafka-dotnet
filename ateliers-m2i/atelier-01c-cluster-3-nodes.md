@@ -87,11 +87,33 @@ controller.quorum.voters=1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
 En interne docker, les 3 brokers sont joints par `kafka1:29092`, `kafka2:29092`,
 `kafka3:29092` — c'est ce qu'utilisent kafka-ui et vos applications conteneurisées.
 
+## ⚠️ Règle d'or des CLI en cluster — quel bootstrap dans le conteneur ?
+
+Dans toutes les commandes `docker exec kafka1 …` de cet atelier, le bootstrap
+est **`localhost:29092`** — PAS 9092. Voici pourquoi — c'est la leçon
+`advertised.listeners` de l'atelier 01 qui revient en version cluster :
+
+```
+dans le conteneur kafka1 :
+  localhost:9092  → listener PLAINTEXT_HOST — bootstrap OK, MAIS la metadata
+                    annonce localhost:9092/9093/9094 (adresses pour la VM !)
+                    → localhost:9093 DANS kafka1 = le port CONTROLLER de kafka1
+                      → UnsupportedVersionException: does not support METADATA
+                    → localhost:9094 DANS kafka1 = rien → connection refused
+  localhost:29092 → listener PLAINTEXT interne — metadata annonce
+                    kafka1/2/3:29092, résolus par le DNS docker → tout marche
+```
+
+> 🎓 **La règle** : à l'intérieur d'un conteneur, on parle aux brokers par leur
+> listener **interne** ; les adresses `PLAINTEXT_HOST` sont réservées aux clients
+> sur la VM elle-même. Si vous voyez `does not support METADATA` en cluster,
+> c'est presque toujours ce piège — vous avez tapé un controller par mégarde.
+
 ## 3. Le quorum Raft en vie — la preuve par les métadonnées
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-metadata-quorum.sh \
-  --bootstrap-server localhost:9092 describe --status
+  --bootstrap-server localhost:29092 describe --status
 ```
 
 **Sortie attendue** :
@@ -116,11 +138,16 @@ CurrentObservers:   []
 
 ## 4. Créer un topic répliqué — la différence fondamentale
 
-```bash
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
-  --create --topic banking.transactions --partitions 3 --replication-factor 3
+> ⚠️ Si le topic existe déjà en 1 partition / RF=1 (auto-créé par un producer
+> après une création manuelle ratée — vérifiez avec `--describe`), supprimez-le
+> d'abord : `--delete --topic banking.transactions`. Seule la création explicite
+> garantit RF=3.
 
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+```bash
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
+
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --describe --topic banking.transactions
 ```
 
@@ -150,7 +177,7 @@ Topic: banking.transactions  PartitionCount: 3  ReplicationFactor: 3
 ```bash
 i=0; while true; do i=$((i+1)); echo "msg-$i"; sleep 0.3; done | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --producer-property acks=all
 ```
 
@@ -161,7 +188,7 @@ i=0; while true; do i=$((i+1)); echo "msg-$i"; sleep 0.3; done | \
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server localhost:9092 --topic banking.transactions \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier-cluster --from-beginning
 ```
 
@@ -169,13 +196,13 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
 
 ```bash
 # photographier l'avant
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --describe --topic banking.transactions | grep Partition
 
 docker kill kafka2
 
 # observer l'après — quelques secondes plus tard
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --describe --topic banking.transactions | grep Partition
 ```
 
@@ -206,7 +233,7 @@ automatiquement. C'est toute la valeur du protocole.
 docker start kafka2
 sleep 20
 
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
   --describe --topic banking.transactions | grep Partition
 ```
 
@@ -233,7 +260,7 @@ Ouvrez http://localhost:8090 :
 
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
-  --bootstrap-server localhost:9092 \
+  --bootstrap-server localhost:29092 \
   --entity-type topics --entity-name banking.transactions \
   --alter --add-config min.insync.replicas=2
 ```
@@ -273,6 +300,8 @@ cd ~/formation--kafka-dotnet/day-01-foundations/module-01-cluster
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
 | un broker ne devient jamais healthy | config montée invalide ou port host occupé | `docker logs kafka2 --tail 30` ; vérifier qu'aucune autre stack ne tourne |
+| `UnsupportedVersionException: does not support METADATA` | bootstrap 9092 dans le conteneur — la metadata host vous fait taper le controller | **règle d'or** : `localhost:29092` en interne |
+| topic en 1 partition / RF=1 au lieu de 3/3 | création explicite ratée → auto-création par le producer | supprimer le topic, recréer explicitement |
 | `CurrentVoters` ne montre pas [1,2,3] | quorum mal formé — fichiers incohérents | vérifier que les 3 `cluster-broker-*.properties` ont la MÊME ligne voters |
 | le producer s'arrête au kill | `acks` trop faible ou timeout court | c'est l'expérience : avec `acks=0/1` la perte est réelle — comparez ! |
 | l'élection prend > 30 s | heartbeat timeouts par défaut | normal en config par défaut — patience, c'est aussi la leçon |
