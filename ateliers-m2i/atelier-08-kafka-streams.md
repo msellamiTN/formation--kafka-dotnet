@@ -193,4 +193,6 @@ done; true
 | aucune sortie malgré des entrées | JSON mal formé → record empoisonné | lire les logs : les erreurs de désérialisation y sont |
 | les agrégats ne bougent pas | clés JSON incohérentes entre ventes | même `productId` exact — la clé gouverne l'agrégation |
 | `UNKNOWN_TOPIC` au démarrage | topics internes non auto-créés | `auto.create.topics.enable` doit être true — ou les créer |
+| `UnsatisfiedLinkError librocksdbjni / libstdc++` puis `PENDING_ERROR` | image JRE **alpine** (musl) — RocksDB JNI exige **glibc** | base `eclipse-temurin:17-jre` (pas `-alpine`) ; règle : musl ok stateless, glibc obligatoire Streams/Flink |
+| conteneur `Up` mais rien ne se traite | client Streams en état `ERROR`, seul le web Spring vit | `docker logs … \| grep "State transition"` — `PENDING_ERROR` = chercher l'exception au-dessus ; en prod, exposer `KafkaStreams#state()` au health check |
 | port 8080 occupé | autre atelier java actif | stopper l'ancien ou `-p 8082:8080` |
