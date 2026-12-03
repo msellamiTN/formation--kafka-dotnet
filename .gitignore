@@ -32,3 +32,9 @@ node_modules/
 Thumbs.db
 slf4j-api.jar
 *.class
+
+# untracked per user request — kept locally only
+archive/
+.windsurf/
+M2I-Program/
+.github/workflows/
