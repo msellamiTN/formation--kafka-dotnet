@@ -25,7 +25,8 @@ Le topic `banking.transactions` peut exister — il sera recréé si besoin.
 
 ```bash
 # le topic existe-t-il ?
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 \| `Invalid value 1024 for configuration segment.bytes` | plancher imposé : 1 Mio minimum | utiliser `segment.ms` pour la démo (ou 1048576 + beaucoup de données) |
+
   --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 3
 
 # produire 100 transactions réalistes (même format que les ateliers 01c/03)
@@ -120,24 +121,39 @@ baseOffset: 0 lastOffset: 2 count: 3 baseSequence: -1 lastSequence: -1
 
 ## 5. Déclencher un roll de segment
 
-`log.segment.bytes=1G` par défaut : un seul segment ici. Réduisons pour voir :
+`log.segment.bytes=1G` par défaut : un seul segment ici. Deux leviers de rolling
+existent — **la taille** (`segment.bytes`) et **le temps** (`segment.ms`).
+
+> ⚠️ **Kafka moderne impose `segment.bytes ≥ 1048576` (1 Mio)** — l'ancienne
+> astuce de formation `segment.bytes=1024` est rejetée :
+> `InvalidConfigurationException: Value must be at least 1048576`.
+> Remplir 1 Mio × 3 partitions en formation est lent — le levier **temps** est
+> bien plus pratique pour la démo. On utilise donc `segment.ms` :
 
 ```bash
+# un nouveau segment toutes les 5 secondes maximum
 docker exec kafka1 /opt/kafka/bin/kafka-configs.sh \
   --bootstrap-server localhost:29092 \
   --entity-type topics --entity-name banking.transactions \
-  --alter --add-config segment.bytes=1024
+  --alter --add-config segment.ms=5000
 
-# produire assez pour dépasser 1 Ko par partition
-for i in $(seq 101 300); do
-  TXN="TXN-$(printf %05d $i)"
-  ACC="FR76$((RANDOM % 900000 + 100000))"
-  case $((RANDOM % 3)) in 0) OP="DEBIT";; 1) OP="CREDIT";; *) OP="VIREMENT";; esac
-  echo "$ACC:{\"transactionId\":\"$TXN\",\"account\":\"$ACC\",\"operation\":\"$OP\",\"amount\":$((RANDOM % 5000 + 10)).00,\"currency\":\"EUR\"}"
-done | \
-  docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
-  --bootstrap-server localhost:29092 --topic banking.transactions
+# produire par petites vagues espacées — chaque vague dépasse le délai
+for wave in 1 2 3; do
+  for i in $(seq 1 30); do
+    TXN="TXN-$(printf %05d $((wave * 100 + i)))"
+    ACC="FR76$((RANDOM % 900000 + 100000))"
+    case $((RANDOM % 3)) in 0) OP="DEBIT";; 1) OP="CREDIT";; *) OP="VIREMENT";; esac
+    echo "$ACC:{\"transactionId\":\"$TXN\",\"account\":\"$ACC\",\"operation\":\"$OP\",\"amount\":$((RANDOM % 5000 + 10)).00,\"currency\":\"EUR\"}"
+  done | \
+    docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
+    --bootstrap-server localhost:29092 --topic banking.transactions \
+    --reader-property parse.key=true --reader-property key.separator=:
+  echo "── vague $wave produite, pause de 6 s…"
+  sleep 6
+done
 
+# attendre que le roulement temporel s'applique partout, puis observer
+sleep 6
 docker exec kafka1 ls /var/lib/kafka/data/banking.transactions-0/ | grep '\.log'
 ```
 
@@ -151,6 +167,15 @@ docker exec kafka1 ls /var/lib/kafka/data/banking.transactions-0/ | grep '\.log'
 
 > 🎓 **Le nom du nouveau segment = l'offset de son premier message.** Kafka ne
 > réécrit jamais un segment fermé — append-only, c'est la source de sa performance.
+
+> 💡 **Et la taille dans tout ça ?** En production c'est `segment.bytes` qui
+> dimensionne (défaut 1 Gio — compromis entre granularité de rétention et nombre
+> de fichiers ouverts). `segment.ms` (défaut 7 jours) est le filet de sécurité
+> temporel. Les deux déclenchent le roll indépendamment : **le premier atteint
+> gagne**. Si vous voulez voir le roll par taille malgré le plancher d'1 Mio :
+> `--alter --add-config segment.bytes=1048576` puis produisez ~3 000 transactions
+> avec un champ de remplissage — mais les 5 secondes de `segment.ms` ont déjà
+> fait la démonstration.
 
 ## 6. La rétention en action — nettoyage réel
 
