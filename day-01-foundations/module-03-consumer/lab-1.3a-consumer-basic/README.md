@@ -1,5 +1,9 @@
 # LAB 1.3A : API Consumer Basique — Détection de Fraude E-Banking
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.2d — producer.properties](../../module-02-producer/lab-1.2d-producer-properties/README.md) · [🏠 index](../../../README.md) · [lab 1.3b — consumer groups ➡️](../lab-1.3b-consumer-group/README.md)
+
+
 ## ⏱️ Durée estimée : 45 minutes
 
 

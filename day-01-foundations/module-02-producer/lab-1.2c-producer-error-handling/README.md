@@ -1,5 +1,9 @@
 # LAB 1.2C : API Producer avec Gestion d'Erreurs et DLQ - Transactions Échouées
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.2b — cles](../lab-1.2b-producer-keyed/README.md) · [🏠 index](../../../README.md) · [lab 1.2d — producer.properties ➡️](../lab-1.2d-producer-properties/README.md)
+
+
 ## ⏱️ Durée estimée : 60 minutes
 
 

@@ -1,5 +1,9 @@
 # Module 01 - Architecture du Cluster Kafka (KRaft) - Formation Auto-rythmée
 
+<!-- nav-sequence -->
+> [🏠 index](../../README.md) · [lab 1.1a — retention ➡️](lab-1.1a-retention-segments/README.md)
+
+
 ## Durée estimée
 
 > 📖 **Théorie associée** : [Bloc 1.1 — Introduction & Architecture](../../docs/COURS.md) · [🚀 Démarrage cluster](../../docs/DEMARRAGE.md) · 🏠 [Vue d'ensemble Jour 1](../README.md) · [Module 02 — Producer ➡️](../module-02-producer/)

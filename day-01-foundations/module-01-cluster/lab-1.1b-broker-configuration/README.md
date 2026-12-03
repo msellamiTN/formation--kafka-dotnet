@@ -1,5 +1,9 @@
 # TP — Installation et configuration de Kafka 4.0 : le broker sous le capot
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.1a — retention](../lab-1.1a-retention-segments/README.md) · [🏠 index](../../../README.md) · [lab 1.2a — producer basique ➡️](../../module-02-producer/lab-1.2a-producer-basic/README.md)
+
+
 > 🎯 **Programme M2i — Jour 1 après-midi** : *« Installation et configuration de Kafka 4.0 »*
 > et *« Installation et options avancées »*.
 > Objectif : comprendre la configuration d'un broker réel — pas seulement le lancer —

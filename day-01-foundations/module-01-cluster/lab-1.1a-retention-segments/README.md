@@ -1,5 +1,9 @@
 # TP — Politiques de rétention & segments de log
 
+<!-- nav-sequence -->
+> [⬅️ Module 01 — architecture](../README.md) · [🏠 index](../../../README.md) · [lab 1.1b — config broker ➡️](../lab-1.1b-broker-configuration/README.md)
+
+
 > 🎯 **Programme M2i — Jour 1** : *« Politiques de rétention »* et *« Fichiers journaux de Kafka »*.
 > Objectif : **voir de ses propres yeux** comment Kafka organise les données sur disque
 > (segments) et comment la rétention les supprime.

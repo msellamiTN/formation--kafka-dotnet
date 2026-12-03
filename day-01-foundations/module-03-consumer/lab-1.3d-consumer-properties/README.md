@@ -1,5 +1,9 @@
 # LAB 1.3d — `consumer.properties` personnalisé & gestion des offsets
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.3c — commit manuel](../lab-1.3c-consumer-manual-commit/README.md) · [🏠 index](../../../README.md) · [lab 2.1a — Avro ➡️](../../../day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/README.md)
+
+
 > 🎯 **Programme M2i — Jour 2 matin** : *« Créer un fichier consumer.properties personnalisé »*,
 > *« Utiliser l'API du consommateur pour gérer les décalages (offsets) »* et *« Optimiser les
 > requêtes de récupération (fetch) »*.

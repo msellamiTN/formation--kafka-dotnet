@@ -1,5 +1,9 @@
 # 🔌 Module 06 - Kafka Connect : Intégration de Données
 
+<!-- nav-sequence -->
+> [⬅️ module 05 — Streams](../module-05-kafka-streams-ksqldb/README.md) · [🏠 index](../../README.md)
+
+
 | Durée | Niveau | Prérequis |
 |-------|--------|-----------|
 | 2 heures | Intermédiaire | Modules 01-05 complétés |

@@ -1,5 +1,9 @@
 # LAB 1.2d — `producer.properties` personnalisé & console producer
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.2c — erreurs & DLQ](../lab-1.2c-producer-error-handling/README.md) · [🏠 index](../../../README.md) · [lab 1.3a — consumer basique ➡️](../../module-03-consumer/lab-1.3a-consumer-basic/README.md)
+
+
 > 🎯 **Programme M2i — Jour 1 après-midi** : *« Créer un fichier producer.properties personnalisé »*
 > et *« Utilisation du batching »*.
 > Objectif : manipuler l'API producer **sans framework** — la console Kafka lit vos paramètres

@@ -1,5 +1,9 @@
 # LAB 2.1A : API Sérialisation Avancée - E-Banking Transactions
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.3d — consumer.properties](../../../day-01-foundations/module-03-consumer/lab-1.3d-consumer-properties/README.md) · [🏠 index](../../../README.md) · [module 05 — Streams ➡️](../../../day-03-integration/module-05-kafka-streams-ksqldb/README.md)
+
+
 ## ⏱️ Durée estimée : 45 minutes
 
 

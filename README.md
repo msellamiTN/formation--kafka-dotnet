@@ -5,7 +5,7 @@
 
 > 🌐 **Site web** : https://msellamitn.github.io/formation--kafka-dotnet/ — généré automatiquement (MkDocs Material) à chaque push sur `main`.
 >
-> **Programme** : 3 jours — aligné sur le programme officiel M2i « Apache Kafka » | **Scénario fil conducteur** : E-Banking 🏦
+> **Programme officiel M2i BIG-KAFKA** : **2 jours (14 h)** — *« Ingestion de données avec Kafka 4.0 »* | **Scénario fil conducteur** : E-Banking 🏦
 > **Certifié** : Python 74/74 ✅ · .NET 90/90 ✅ · Java 78/78 ✅ (harnais de tests automatisé — `scripts/labtest/`)
 
 ---
@@ -29,56 +29,66 @@
 
 ---
 
-## 📅 Parcours chronologique complet
+## 📅 Parcours — le programme M2i officiel (2 jours / 14 h)
 
-> Ordre strictement incrémental — aligné sur le découpage M2i (matin/après-midi).
+> 🎯 Référence **BIG-KAFKA** — *« Ingestion de données avec Kafka 4.0 »* — **2 jours**.
+> Ordre strictement chronologique : chaque lab suppose les précédents acquis.
+> Les modules hors programme (transactions, tests, observabilité) sont en
+> [compléments](#-modules-complémentaires-hors-programme) — à faire après ou en autonomie.
 
-### 🌅 Jour 1 — Fondamentaux, installation, producers & consumers
+### 🌅 Jour 1 — Matin : fondamentaux & architecture
 
-**Matin — fondamentaux & architecture** · [README Jour 1](./day-01-foundations/README.md)
+| # | Contenu programme M2i | Type | Lien |
+|---|-----------------------|------|------|
+| 1.1 | Fondamentaux : log distribué, brokers/topics/partitions/segments, réplication, **les 5 APIs**, nouveautés 4.0, ZK→KRaft + migration · Installation : hardware, fichiers journaux, chemins écriture/lecture, alternatives & bonnes pratiques | 📖 cours | [Module 01](./day-01-foundations/module-01-cluster/README.md) |
+| 1.1a | 🧪 TP — politiques de rétention, segments sur disque | CLI | [lab-1.1a](./day-01-foundations/module-01-cluster/lab-1.1a-retention-segments/README.md) |
+| — | 🧪 TP programme : *« démonstration d'un pipeline temps réel »* | CLI | prise en main du [module 01](./day-01-foundations/module-01-cluster/README.md) (étapes 4-6) |
 
-| # | Lab | Type | Contenu |
-|---|-----|------|---------|
-| 1.1 | 📖 [Module 01 — Architecture & KRaft](./day-01-foundations/module-01-cluster/README.md) | cours + prise en main | Log distribué, brokers/topics/partitions, réplication, 5 APIs, nouveautés 4.0, migration ZK→KRaft, hardware, alternatives architecturales, bonnes pratiques |
-| 1.1a | 🧪 [Rétention & segments](./day-01-foundations/module-01-cluster/lab-1.1a-retention-segments/README.md) | CLI | Segments sur disque, rotation, `retention.ms` en action, compaction, tombstones |
+### 🌇 Jour 1 — Après-midi : installation/configuration + **Producers**
 
-**Après-midi — installation/configuration (TP) puis producers & consumers**
+| # | Contenu programme M2i | Type | Lien |
+|---|-----------------------|------|------|
+| 1.1b | 🧪 TP — *« installation et configuration de Kafka 4.0 »* | CLI + fichiers | [lab-1.1b](./day-01-foundations/module-01-cluster/lab-1.1b-broker-configuration/README.md) |
+| 1.2a | Architecture producer, `acks` — *« utilisation de l'API Producer sur des exemples »* | 🔵☕🐍 | [lab-1.2a](./day-01-foundations/module-02-producer/lab-1.2a-producer-basic/README.md) |
+| 1.2b | *« partitionnement basé sur les clés »* | 🔵☕🐍 | [lab-1.2b](./day-01-foundations/module-02-producer/lab-1.2b-producer-keyed/README.md) |
+| 1.2c | Gestion d'erreurs & DLQ (renforcement) | 🔵☕🐍 | [lab-1.2c](./day-01-foundations/module-02-producer/lab-1.2c-producer-error-handling/README.md) |
+| 1.2d | *« créer un fichier producer.properties personnalisé »* + *« utilisation du batching »* | CLI | [lab-1.2d](./day-01-foundations/module-02-producer/lab-1.2d-producer-properties/README.md) |
 
-| # | Lab | Type | Contenu |
-|---|-----|------|---------|
-| 1.1b | 🧪 [Configuration du broker](./day-01-foundations/module-01-cluster/lab-1.1b-broker-configuration/README.md) | CLI + fichiers | `server.properties` réel monté, reconfiguration à chaud, `auto.create.topics`, durabilité/scalabilité |
-| 1.2a | 🧪 [Producer basique](./day-01-foundations/module-02-producer/lab-1.2a-producer-basic/README.md) | 🔵☕🐍 | `ProduceAsync`, `acks`, `DeliveryResult`, partitionnement round-robin |
-| 1.2b | 🧪 [Producer avec clé](./day-01-foundations/module-02-producer/lab-1.2b-producer-keyed/README.md) | 🔵☕🐍 | Partitionnement par clé, ordering guarantee, hot partitions |
-| 1.2c | 🧪 [Producer — erreurs & DLQ](./day-01-foundations/module-02-producer/lab-1.2c-producer-error-handling/README.md) | 🔵☕🐍 | Retry, circuit breaker, Dead Letter Queue |
-| 1.2d | 🧪 [`producer.properties` personnalisé](./day-01-foundations/module-02-producer/lab-1.2d-producer-properties/README.md) | CLI | Fichier properties annoté, batching (`linger.ms`/`batch.size`), compression — *exigence explicite du programme* |
-| 1.3a | 🧪 [Consumer basique](./day-01-foundations/module-03-consumer/lab-1.3a-consumer-basic/README.md) | 🔵☕🐍 | Auto-commit, offsets, détection de fraude |
-| 1.3b | 🧪 [Consumer groups](./day-01-foundations/module-03-consumer/lab-1.3b-consumer-group/README.md) | 🔵☕🐍 | Groupes, répartition des partitions, rebalancing CooperativeSticky |
-| 1.3c | 🧪 [Commit manuel](./day-01-foundations/module-03-consumer/lab-1.3c-consumer-manual-commit/README.md) | 🔵☕🐍 | `EnableAutoCommit=false`, idempotence, audit |
-| 1.3d | 🧪 [`consumer.properties` + offsets](./day-01-foundations/module-03-consumer/lab-1.3d-consumer-properties/README.md) | CLI | Fichier properties, `--reset-offsets --dry-run`, `--describe` et LAG |
+### 🌅 Jour 2 — Matin : **Consumers** + schémas Avro
 
-### 📗 Jour 2 — Sérialisation, patterns avancés
+| # | Contenu programme M2i | Type | Lien |
+|---|-----------------------|------|------|
+| 1.3a | Consumer API — *« les partitions et leurs rôles dans l'évolutivité et la tolérance aux pannes »* | 🔵☕🐍 | [lab-1.3a](./day-01-foundations/module-03-consumer/lab-1.3a-consumer-basic/README.md) |
+| 1.3b | Consumer groups, rebalancing, scalability | 🔵☕🐍 | [lab-1.3b](./day-01-foundations/module-03-consumer/lab-1.3b-consumer-group/README.md) |
+| 1.3c | *« utiliser l'API du consommateur pour gérer les décalages »* — commits manuels | 🔵☕🐍 | [lab-1.3c](./day-01-foundations/module-03-consumer/lab-1.3c-consumer-manual-commit/README.md) |
+| 1.3d | *« créer un fichier consumer.properties personnalisé »* + reset d'offsets | CLI | [lab-1.3d](./day-01-foundations/module-03-consumer/lab-1.3d-consumer-properties/README.md) |
+| 2.1a | *« gestion des schémas : introduction à Avro, Schema Registry »* — 🧪 TP : *« définition d'un schéma Avro, enregistrement, production Avro »* | 🔵☕🐍 | [lab-2.1a](./day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/README.md) |
 
-[README Jour 2](./day-02-development/README.md) · module-04-advanced-patterns
+### 🌇 Jour 2 — Après-midi : **Kafka Streams + Kafka Connect**
 
-| # | Lab | Type | Contenu |
-|---|-----|------|---------|
-| 2.1a | 🧪 [Sérialisation & Avro](./day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/README.md) | 🔵☕🐍 | JSON typé, validation, évolution de schéma, **pipeline Avro complet** : schéma v1, Schema Registry (Apicurio `ccompat`), wire format `[0x00][schemaId][payload]`, roundtrip |
-| 2.2 | 🧪 [Producer avancé](./day-02-development/module-04-advanced-patterns/lab-2.2-producer-advanced/README.md) | 🔵☕🐍 | Idempotence, PID + sequence numbers, comparaison côte à côte |
-| 2.2b | 🧪 [Transactions Kafka](./day-02-development/module-04-advanced-patterns/lab-2.2b-transactions/README.md) | 🔵☕🐍 | Exactly-once, `sendOffsetsToTransaction`, atomicité multi-partitions |
-| 2.3a | 🧪 [DLT & retry](./day-02-development/module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/README.md) | 🔵☕🐍 | Dead Letter Topic, backoff exponentiel + jitter |
+| # | Contenu programme M2i | Type | Lien |
+|---|-----------------------|------|------|
+| 3.1 | *« motivations, fondamentaux, exploration d'une application »* — 🧪 TP : *« utilisation de l'API Streams »* + *« création d'une application de traitements temps réel »* | ☕🔵🐍 | [module-05](./day-03-integration/module-05-kafka-streams-ksqldb/README.md) |
+| 3.2 | *« connecteurs couramment utilisés »* + *« différences mode autonome / distribué »* — 🧪 TP : *« configurer et utiliser Connect »* + *« développement d'un connecteur simple »* | Connect API | [module-06](./day-03-integration/module-06-kafka-connect/README.md) · [connecteur custom](./day-03-integration/module-06-kafka-connect/custom-connector/) |
+| — | 🧪 TP final : *« produire des données à Kafka et les consommer en temps réel »* | intégration | pipeline complet Streams du module-05 (sales-events → enrichissement → agrégations) |
 
-### 📘 Jour 3 — Streams, Connect, tests, observabilité
+### 🎓 Modules complémentaires (hors programme)
 
-[README Jour 3](./day-03-integration/README.md)
+> Contenus d'approfondissement présents dans le repo — pas exigés par BIG-KAFKA,
+> précieux en autonomie ou en 3ᵉ journée éventuelle.
 
-| # | Module / lab | Type | Contenu |
-|---|--------------|------|---------|
-| 3.1 | 🧪 [Kafka Streams & ksqlDB](./day-03-integration/module-05-kafka-streams-ksqldb/README.md) | ☕🔵🐍 | KStream/KTable, agrégations, windowing, jointures — [tutoriel Java](./day-03-integration/module-05-kafka-streams-ksqldb/TUTORIAL-JAVA.md) |
-| 3.2 | 🧪 [Kafka Connect](./day-03-integration/module-06-kafka-connect/README.md) | Connect API | Standalone vs distribué, REST API, [SQL Server CDC](./day-03-integration/module-06-kafka-connect/SQLSERVER-CDC-EXAMPLES.md), **[connecteur custom Java `BankingTransactionSourceConnector`](./day-03-integration/module-06-kafka-connect/custom-connector/)** — *« développement d'un connecteur simple » du programme* |
-| 3.3 | 🧪 [Testing Kafka](./day-03-integration/module-07-testing/README.md) | 🔵☕ | Tests unitaires + Testcontainers — tutoriels [.NET](./day-03-integration/module-07-testing/TUTORIAL-DOTNET.md) · [Java](./day-03-integration/module-07-testing/TUTORIAL.md) |
-| 3.4 | 🧪 [Observabilité](./day-03-integration/module-08-observability/README.md) | Prometheus/Grafana | Métriques JMX, consumer lag, tracing distribué |
+| Module | Contenu | Lien |
+|--------|---------|------|
+| Idempotence producer | `EnableIdempotence`, PID, séquences | [lab-2.2](./day-02-development/module-04-advanced-patterns/lab-2.2-producer-advanced/README.md) |
+| Transactions Kafka | exactly-once, atomicité multi-partitions | [lab-2.2b](./day-02-development/module-04-advanced-patterns/lab-2.2b-transactions/README.md) |
+| DLT & retry avancés | backoff exponentiel + jitter | [lab-2.3a](./day-02-development/module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/README.md) |
+| Testing | tests unitaires + Testcontainers | [module-07](./day-03-integration/module-07-testing/README.md) |
+| Observabilité | JMX, Prometheus/Grafana, consumer lag | [module-08](./day-03-integration/module-08-observability/README.md) |
 
----
+> 📌 **Note structurelle** — les dossiers physiques `day-01/02/03` reflètent l'historique
+> du repo (formation 3 jours enrichie). **Seules les tables ci-dessus font foi** pour
+> le déroulé M2i 2 jours : J1 = fondamentaux + producers, J2 = consumers + Avro +
+> Streams + Connect.
 
 ## 🏦 Le scénario fil conducteur
 
@@ -126,8 +136,8 @@ flowchart LR
 
 |   |   |
 | --- | --- |
-| **Dates** | 10 – 12 février 2026 |
-| **Horaires** | 9h00 – 12h00 / 13h30 – 16h30 (6h/jour) |
+| **Durée** | 2 jours — 14 heures (programme M2i) |
+| **Horaires** | 9h00 – 12h00 / 13h30 – 16h30 (7h/jour) |
 | **Formateur** | M. Mokhtar Sellami |
 | **Lieu** | En présentiel — locaux du client |
 

@@ -1,5 +1,9 @@
 # LAB 1.3C : Consumer avec Manual Commit — Audit Réglementaire E-Banking
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.3b — consumer groups](../lab-1.3b-consumer-group/README.md) · [🏠 index](../../../README.md) · [lab 1.3d — consumer.properties ➡️](../lab-1.3d-consumer-properties/README.md)
+
+
 ## ⏱️ Durée estimée : 45 minutes
 
 

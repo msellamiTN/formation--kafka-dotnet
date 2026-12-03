@@ -1,5 +1,9 @@
 # LAB 1.3B : Consumer Group Scaling & Rebalancing — Calcul de Solde E-Banking
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.3a — consumer basique](../lab-1.3a-consumer-basic/README.md) · [🏠 index](../../../README.md) · [lab 1.3c — commit manuel ➡️](../lab-1.3c-consumer-manual-commit/README.md)
+
+
 ## ⏱️ Durée estimée : 60 minutes
 
 

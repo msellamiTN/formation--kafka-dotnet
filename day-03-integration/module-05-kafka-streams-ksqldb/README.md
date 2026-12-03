@@ -1,5 +1,9 @@
 # LAB 3.1 : Kafka Streams & ksqlDB - Stream Processing Avancé
 
+<!-- nav-sequence -->
+> [⬅️ lab 2.1a — Avro](../../day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/README.md) · [🏠 index](../../README.md) · [module 06 — Connect ➡️](../module-06-kafka-connect/README.md)
+
+
 ## ⏱️ Durée estimée : 2 heures
 
 **Navigation** : ⬅️ [Lab 2.3a — Consumer DLT & retry](../../day-02-development/module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/) · 🏠 [Vue d'ensemble Day 03](../README.md) · [Module 06 — Kafka Connect](../module-06-kafka-connect/) ➡️

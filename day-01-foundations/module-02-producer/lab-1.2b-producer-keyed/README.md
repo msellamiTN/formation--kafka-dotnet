@@ -1,5 +1,9 @@
 # LAB 1.2B : API Producer avec Clé - Partitionnement par Client
 
+<!-- nav-sequence -->
+> [⬅️ lab 1.2a — producer basique](../lab-1.2a-producer-basic/README.md) · [🏠 index](../../../README.md) · [lab 1.2c — erreurs & DLQ ➡️](../lab-1.2c-producer-error-handling/README.md)
+
+
 ## ⏱️ Durée estimée : 60 minutes
 
 
