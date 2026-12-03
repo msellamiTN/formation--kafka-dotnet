@@ -187,6 +187,23 @@ aplati + les champs ajoutés par `add.fields` :
 > L'unwrap produit des messages propres pour les consumers métier — mais on perd
 > `before` (sauf `delete.handling.mode=rewrite` qui le conserve en `__before`).
 
+### 6.3b Le replication slot — la marque-page qui garantit tout
+
+```bash
+docker exec postgres-banking psql -U banking -d core_banking -c   "SELECT slot_name, active, restart_lsn, confirmed_flush_lsn FROM pg_replication_slots;"
+```
+
+**Sortie réelle** : `debezium_slot | t | 0/19DE8F0 | 0/19DEE58`
+
+- `confirmed_flush_lsn` → jusqu'où Debezium a accusé réception (WAL purgeable avant)
+- `restart_lsn` → point de reprise si le connecteur redémarre (WAL conservé depuis)
+- `active: t` → le connecteur lit le WAL *en ce moment*
+
+> ⚠️ **Le risque de production** : connecteur arrêté = `restart_lsn` figé = postgres
+> retient le WAL indéfiniment → disque qui gonfle. Métrique à monitorer :
+> `pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)`. Un slot orphelin est une
+> cause classique d'incident espace disque postgres.
+
 ### 6.4 UPDATE et DELETE — complétez la boucle
 
 ```bash
