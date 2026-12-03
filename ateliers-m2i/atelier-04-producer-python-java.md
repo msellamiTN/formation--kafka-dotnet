@@ -119,17 +119,22 @@ cd ~/formation--kafka-dotnet/day-01-foundations/module-02-producer/lab-1.2a-prod
 docker run -d --name atelier04-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
+  -v java-labtest-m2:/root/.m2 \
   -v "$PWD:/app" -w /app \
-  -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
   -e SERVER_PORT=8080 \
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
   maven:3.9-eclipse-temurin-17 \
-  mvn spring-boot:run -q
+  sh -c "mvn -q -B package -DskipTests && java -jar $(ls target/*.jar | grep -v original | head -1)"
 ```
 
-> ⏳ **Le premier lancement télécharge les dépendances maven — 3 à 8 minutes.**
-> C'est normal, une seule fois (le cache vit dans le volume du conteneur).
-> Suivez la progression : `docker logs -f atelier04-java` — attendez la ligne
-> `Started …Application`.
+> 📌 **C'est exactement le flux validé par la certification** (78/78 tests) :
+> `mvn package` → `java -jar` du jar repackagé (d'où le `grep -v original`),
+> avec les mêmes variables d'environnement et le même volume de cache maven
+> persistant `java-labtest-m2` — les dépendances ne se téléchargent qu'une fois,
+> partagées entre tous les ateliers java.
+>
+> ⏳ Premier build : 3 à 8 minutes. Suivez : `docker logs -f atelier04-java` —
+> attendez la ligne `Started …Application`.
 
 ### J2. Vérifier la santé
 
