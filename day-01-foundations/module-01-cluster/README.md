@@ -743,6 +743,74 @@ Kafka est avant tout un système **d'E/S disque séquentielles** — le dimensio
 > l'équipe d'exploitation. Le cluster unique bien répliqué (RF=3, `min.insync.replicas=2`) reste
 > la réponse correcte dans ~80 % des cas.
 
+### 10. L'abstraction des logs — chemins d'écriture et de lecture
+
+**L'idée fondatrice de Kafka** : tout est un *log* — une séquence **append-only, immutable et
+ordonnée** d'enregistrements. Pas une base de données, pas une file de messages classique :
+un journal où chaque écriture s'ajoute à la fin, où chaque message a une position (l'offset),
+et où la lecture ne détruit rien. Toute la plateforme se déduit de cette abstraction :
+la scalabilité (partitions = logs parallèles), la durabilité (réplication = copies du même log),
+le rejeu (les offsets sont persistants), et les consumer groups (positions indépendantes dans
+le même log).
+
+#### Le chemin d'écriture — pourquoi c'est rapide
+
+```
+Producer → leader de partition → page cache OS → segment (.log) — append séquentiel
+                                    │
+                                    └── réplication vers les followers (ISR)
+                                            │
+                                            └── ack renvoyé quand les ISR ont écrit
+```
+
+| Clé de performance | Mécanisme |
+|--------------------|-----------|
+| Écritures **séquentielles** | append en fin de segment — pas de recherche sur disque, débit proche du maximum théorique |
+| **Page cache** plutôt que heap | les écritures vont dans le cache OS — pas de `fsync` à chaque message |
+| Durabilité par **réplication** | c'est la présence du message sur *plusieurs machines* qui le rend safe — pas le fsync local |
+
+#### Le chemin de lecture — le zero-copy
+
+```
+Consumer → offset → .index (position) → segment → page cache → sendfile() → réseau
+```
+
+- L'`.index` mappe offset → position dans le fichier — lecture directe, pas de scan
+- Les lectures récentes (**tail reads**, le cas dominant) sont servies **depuis la page cache** —
+  le disque n'est même pas sollicité
+- **`sendfile()` (zero-copy)** : les bytes passent du page cache à la socket **sans transiter
+  par l'espace utilisateur de la JVM** — c'est pourquoi Kafka sert des dizaines de consumers
+  à plein débit avec un CPU modeste
+
+> 💡 Conséquence architecturale : c'est cette combinaison (séquentiel + page cache + zero-copy)
+> qui explique la recommandation hardware — beaucoup de RAM système, heap modeste, disques rapides.
+
+### 11. Les cinq API Kafka
+
+| API | Rôle | Où vous la pratiquez dans la formation |
+|-----|------|----------------------------------------|
+| **Producer** | publier des enregistrements dans les topics | labs 1.2a/b/c, 2.2 — Java, .NET, Python |
+| **Consumer** | lire les enregistrements, gérer offsets et groupes | labs 1.3a/b/c, 2.3 |
+| **Streams** | traitement en temps réel *dans* Kafka (topologies, état local, fenêtrage) | module-05 |
+| **Connect** | intégration avec les systèmes externes sans code (source/sink) | module-06 + connecteur custom |
+| **Admin** | opérer le cluster : créer/altérer des topics, inspecter groupes et configurations | TPs CLI (`kafka-topics.sh`, `kafka-configs.sh`, `kafka-consumer-groups.sh`) — en Java : `AdminClient` |
+
+> 🧩 Les quatre premières produisent ou consomment des **données** ; l'Admin API manipule les
+> **métadonnées** du cluster. Toutes cinq parlent le même protocole réseau vers les brokers.
+
+### 12. Meilleures pratiques architecturales
+
+| Pratique | Recommandation | Pourquoi |
+|----------|----------------|----------|
+| **Le trio durabilité** | `replication.factor=3` + `min.insync.replicas=2` + `acks=all` | aucune perte tolérée à la panne d'un broker — attention, les trois sont nécessaires *ensemble* |
+| **Partitions** | viser quelques dizaines par topic max ; penser en *parallélisme cible* | chaque partition est un fichier, une unité de rebalance — la sur-partition épuise le broker |
+| **Taille des messages** | rester sous ~100 Ko ; au-delà, référencer (claim-check pattern) | les gros messages détruisent le batching et la page cache |
+| **LAG avant tout** | monitorer le consumer lag comme métrique n°1 | c'est le signal précoce de tout incident de consommation |
+| **Controllers dédiés** | clusters KRaft de production : séparer les nœuds controller des brokers à grande échelle | la stabilité du quorum ne doit pas dépendre de la charge données |
+| **Capacité de rebalance** | provisionner ~30 % de headroom disque/réseau | une reconstruction de réplicas après panne multiplie transitoirement le trafic |
+| **Nommage des topics** | convention stable, ex. `<domaine>.<entité>.<variante>` — exactement le pattern `banking.transactions*` de la formation | la gouvernance commence par l'adressabilité |
+| **Pas de co-localisation** | brokers dédiés — ni applicatifs ni ZooKeeper tiers sur les mêmes hôtes | la page cache est la ressource critique — elle doit être prévisible |
+
 ---
 
 ## Ports et URLs
