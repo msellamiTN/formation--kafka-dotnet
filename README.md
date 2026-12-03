@@ -51,6 +51,7 @@
 | 1.1a | 🧪 TP — *« installation et configuration de Kafka 4.0 »* — premier TP du programme | CLI + fichiers | [lab-1.1a](./day-01-foundations/module-01-cluster/lab-1.1a-broker-configuration/README.md) |
 | 1.1b | 🧪 TP — politiques de rétention, segments sur disque (enrichissement — théorie du matin mise en pratique) | CLI | [lab-1.1b](./day-01-foundations/module-01-cluster/lab-1.1b-retention-segments/README.md) |
 | 1.1c | 🧪 **Atelier capstone** — construire un cluster 3 nœuds KRaft de zéro : properties + compose commentés ligne à ligne, quorum Raft, test de panne en direct | CLI + fichiers | [lab-1.1c](./day-01-foundations/module-01-cluster/lab-1.1c-build-cluster-scratch/README.md) |
+| 1.1d | 🧪 Atelier — installation **binaire** sur Linux : les 3 gestes KRaft à la main (config, random-uuid, format), daemon, preuve end-to-end, systemd | shell | [lab-1.1d](./day-01-foundations/module-01-cluster/lab-1.1d-binary-install-linux/README.md) |
 | 1.2a | Architecture producer, `acks` — *« utilisation de l'API Producer sur des exemples »* | 🔵☕🐍 | [lab-1.2a](./day-01-foundations/module-02-producer/lab-1.2a-producer-basic/README.md) |
 | 1.2b | *« partitionnement basé sur les clés »* | 🔵☕🐍 | [lab-1.2b](./day-01-foundations/module-02-producer/lab-1.2b-producer-keyed/README.md) |
 | 1.2c | Gestion d'erreurs & DLQ (renforcement) | 🔵☕🐍 | [lab-1.2c](./day-01-foundations/module-02-producer/lab-1.2c-producer-error-handling/README.md) |

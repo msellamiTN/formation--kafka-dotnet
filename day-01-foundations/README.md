@@ -48,6 +48,7 @@ flowchart LR
 | **1.1a** | Après-midi | 🧪 TP — installation & configuration du broker — *premier TP du programme* | 45 min | [lab-1.1a-broker-configuration](module-01-cluster/lab-1.1a-broker-configuration/) |
 | **1.1b** | Après-midi | 🧪 TP — rétention & segments sur disque (théorie du matin mise en pratique) | 30 min | [lab-1.1b-retention-segments](module-01-cluster/lab-1.1b-retention-segments/) |
 | **1.1c** | Après-midi | 🧪 Atelier — construire un cluster 3 nœuds de zéro (capstone) | 1 h 15 | [lab-1.1c-build-cluster-scratch](module-01-cluster/lab-1.1c-build-cluster-scratch/) |
+| **1.1d** | Après-midi / autonomie | 🧪 Atelier — installation binaire Linux (KRaft à la main) | 45 min | [lab-1.1d-binary-install-linux](module-01-cluster/lab-1.1d-binary-install-linux/) |
 | **1.2** | Après-midi | Producer — pratique progressive | 1 h 30 | [1.2a basique](module-02-producer/lab-1.2a-producer-basic/) → [1.2b clés](module-02-producer/lab-1.2b-producer-keyed/) → [1.2c erreurs & DLQ](module-02-producer/lab-1.2c-producer-error-handling/) |
 | **1.2d** | Après-midi | 🧪 `producer.properties` personnalisé + batching | 30 min | [lab-1.2d-producer-properties](module-02-producer/lab-1.2d-producer-properties/) |
 | **1.3** | Après-midi | Consumer — pratique progressive | 1 h 30 | [1.3a basique](module-03-consumer/lab-1.3a-consumer-basic/) → [1.3b groupes](module-03-consumer/lab-1.3b-consumer-group/) → [1.3c commit manuel](module-03-consumer/lab-1.3c-consumer-manual-commit/) |

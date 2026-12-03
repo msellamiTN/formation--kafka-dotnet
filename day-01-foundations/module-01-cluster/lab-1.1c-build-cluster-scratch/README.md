@@ -1,7 +1,7 @@
 # TP — Atelier : construire un cluster Kafka 4.x de zéro, fichier par fichier
 
 <!-- nav-sequence -->
-> [⬅️ lab 1.1b — retention](../lab-1.1b-retention-segments/README.md) · [🏠 index](../../../README.md) · [lab 1.2a — producer basique ➡️](../../module-02-producer/lab-1.2a-producer-basic/README.md)
+> [⬅️ lab 1.1b — retention](../lab-1.1b-retention-segments/README.md) · [🏠 index](../../../README.md) · [lab 1.1d — installation binaire ➡️](../lab-1.1d-binary-install-linux/README.md)
 
 > 🎯 **Capstone du module-01** — vous avez *utilisé* le cluster de formation (module-01),
 > *configuré* un broker existant (lab 1.1a) et *exploré* ses segments (lab 1.1b).
