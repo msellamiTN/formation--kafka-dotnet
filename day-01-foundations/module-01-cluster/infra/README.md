@@ -52,7 +52,7 @@ Ce répertoire contient deux modes de déploiement KRaft (Kafka Raft) utilisant 
 Les deux modes utilisent KRaft avec :
 
 - **CLUSTER_ID** : Identifiant unique du cluster (requis pour KRaft)
-- **KAFKA_PROCESS_ROLES** : `broker,controller` (chaque nœud est broker et contrôleur)
+- **Configuration broker** : de vrais fichiers `server.properties` montés dans `/mnt/shared/config` — voir `config/*.properties` (mécanisme « File input » de l'image `apache/kafka`). Éditez le fichier, recréez le conteneur, observez.
 - **KAFKA_CONTROLLER_QUORUM_VOTERS** : Liste des contrôleurs pour le quorum
 - **Healthcheck** : Vérification TCP sur le port 9092 avec `nc -z`
 
@@ -81,15 +81,13 @@ Les trois stacks (`base`, `single-node`, `cluster`) incluent les services suivan
 
 ### Nœud Unique
 
-- `KAFKA_NODE_ID: 1`
-- `KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093`
+- Configuration complète : `config/single-node.properties` (monté en lecture seule)
 - Facteur de réplication : 1
 - Min ISR : 1
 
 ### Cluster
 
-- `KAFKA_NODE_ID: 1/2/3` (par broker)
-- `KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093`
+- Configuration par broker : `config/cluster-broker-{1,2,3}.properties` — seuls `node.id` et `advertised.listeners` diffèrent
 - Facteur de réplication : 3
 - Min ISR : 2
 
