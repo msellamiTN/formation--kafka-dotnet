@@ -1,7 +1,7 @@
 # Module 01 - Architecture du Cluster Kafka (KRaft) - Formation Auto-rythmée
 
 <!-- nav-sequence -->
-> [🏠 index](../../README.md) · [lab 1.1a — retention ➡️](lab-1.1a-retention-segments/README.md)
+> [🏠 index](../../README.md) · [lab 1.1a — config broker ➡️](lab-1.1a-broker-configuration/README.md)
 
 
 ## Durée estimée

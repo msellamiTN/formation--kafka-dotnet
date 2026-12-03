@@ -1,7 +1,7 @@
 # TP — Installation et configuration de Kafka 4.0 : le broker sous le capot
 
 <!-- nav-sequence -->
-> [⬅️ lab 1.1a — retention](../lab-1.1a-retention-segments/README.md) · [🏠 index](../../../README.md) · [lab 1.2a — producer basique ➡️](../../module-02-producer/lab-1.2a-producer-basic/README.md)
+> [⬅️ Module 01 — architecture](../README.md) · [🏠 index](../../../README.md) · [lab 1.1b — retention ➡️](../lab-1.1b-retention-segments/README.md)
 
 
 > 🎯 **Programme M2i — Jour 1 après-midi** : *« Installation et configuration de Kafka 4.0 »*
@@ -129,7 +129,7 @@ banking.transactions-0
 - `__cluster_metadata-0` = **le log Raft KRaft qui remplace ZooKeeper** — toute la
   métadonnée du cluster vit dans cette unique partition.
 - `banking.transactions-0` = la partition 0 du topic métier — explorez-la au
-  TP `lab-1.1a-retention-segments`.
+  TP `lab-1.1b-retention-segments`.
 
 > 🏛️ **Montrez-le du doigt en formation** — `__cluster_metadata-0` *est* ZooKeeper,
 > internalisé. Avant KRaft, cette métadonnée vivait dans un cluster externe entier

@@ -41,14 +41,14 @@
 | # | Contenu programme M2i | Type | Lien |
 |---|-----------------------|------|------|
 | 1.1 | Fondamentaux : log distribué, brokers/topics/partitions/segments, réplication, **les 5 APIs**, nouveautés 4.0, ZK→KRaft + migration · Installation : hardware, fichiers journaux, chemins écriture/lecture, alternatives & bonnes pratiques | 📖 cours | [Module 01](./day-01-foundations/module-01-cluster/README.md) |
-| 1.1a | 🧪 TP — politiques de rétention, segments sur disque | CLI | [lab-1.1a](./day-01-foundations/module-01-cluster/lab-1.1a-retention-segments/README.md) |
 | — | 🧪 TP programme : *« démonstration d'un pipeline temps réel »* | CLI | prise en main du [module 01](./day-01-foundations/module-01-cluster/README.md) (étapes 4-6) |
 
 ### 🌇 Jour 1 — Après-midi : installation/configuration + **Producers**
 
 | # | Contenu programme M2i | Type | Lien |
 |---|-----------------------|------|------|
-| 1.1b | 🧪 TP — *« installation et configuration de Kafka 4.0 »* | CLI + fichiers | [lab-1.1b](./day-01-foundations/module-01-cluster/lab-1.1b-broker-configuration/README.md) |
+| 1.1a | 🧪 TP — *« installation et configuration de Kafka 4.0 »* — premier TP du programme | CLI + fichiers | [lab-1.1a](./day-01-foundations/module-01-cluster/lab-1.1a-broker-configuration/README.md) |
+| 1.1b | 🧪 TP — politiques de rétention, segments sur disque (enrichissement — théorie du matin mise en pratique) | CLI | [lab-1.1b](./day-01-foundations/module-01-cluster/lab-1.1b-retention-segments/README.md) |
 | 1.2a | Architecture producer, `acks` — *« utilisation de l'API Producer sur des exemples »* | 🔵☕🐍 | [lab-1.2a](./day-01-foundations/module-02-producer/lab-1.2a-producer-basic/README.md) |
 | 1.2b | *« partitionnement basé sur les clés »* | 🔵☕🐍 | [lab-1.2b](./day-01-foundations/module-02-producer/lab-1.2b-producer-keyed/README.md) |
 | 1.2c | Gestion d'erreurs & DLQ (renforcement) | 🔵☕🐍 | [lab-1.2c](./day-01-foundations/module-02-producer/lab-1.2c-producer-error-handling/README.md) |
@@ -163,7 +163,7 @@ flowchart LR
 git clone https://github.com/msellamiTN/formation--kafka-dotnet.git
 cd formation--kafka-dotnet
 
-# 2. Démarrer l'infrastructure (broker configuré par fichier monté — cf. lab 1.1b)
+# 2. Démarrer l'infrastructure (broker configuré par fichier monté — cf. lab 1.1a)
 cd day-01-foundations/module-01-cluster
 ./scripts/up.sh
 
@@ -207,7 +207,7 @@ cd day-01-foundations/module-01-cluster/infra/scripts
 | `Broker transport failure` | Kafka non démarré | `docker ps` puis `./scripts/up.sh` |
 | `Connection refused :9092` juste après un recreate | `Started` ≠ prêt — le broker met 5-10 s | attendre `(healthy)` dans `docker ps` |
 | Le console-producer quitte sans rien afficher | `docker exec` sans `-it` | toujours `docker exec -it` pour les outils interactifs |
-| `UnknownTopicOrPartition` | Topic non créé | `./scripts/bootstrap-topics.sh` — ou voulu si `auto.create.topics.enable=false` (lab 1.1b) |
+| `UnknownTopicOrPartition` | Topic non créé | `./scripts/bootstrap-topics.sh` — ou voulu si `auto.create.topics.enable=false` (lab 1.1a) |
 | `cat: /mnt/shared/config/...: No such file` | conteneur antérieur au montage config | `docker compose down && up -d` complet |
 | `Coordinator load in progress` | cluster froid | attendre ~1 min |
 | `Rebalancing in progress` | consumer group instable | attendre la fin du rebalance |
@@ -218,8 +218,8 @@ cd day-01-foundations/module-01-cluster/infra/scripts
 formation-kafka-dotnet/
 ├── day-01-foundations/
 │   ├── module-01-cluster/          # 1.1 cours + infra + prise en main
-│   │   ├── lab-1.1a-retention-segments/       # 🧪 CLI
-│   │   ├── lab-1.1b-broker-configuration/     # 🧪 CLI + server.properties annoté
+│   │   ├── lab-1.1a-broker-configuration/     # 🧪 CLI + server.properties annoté
+│   │   ├── lab-1.1b-retention-segments/       # 🧪 CLI
 │   │   ├── infra/                  # composes + config/ (fichiers montés)
 │   │   └── scripts/                # up/down/validate/bootstrap-topics
 │   ├── module-02-producer/         # 1.2a → 1.2d (tri-langage + CLI)

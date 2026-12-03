@@ -1,7 +1,7 @@
 # LAB 1.2A : API Producer Basique - E-Banking Transactions
 
 <!-- nav-sequence -->
-> [⬅️ lab 1.1b — config broker](../../module-01-cluster/lab-1.1b-broker-configuration/README.md) · [🏠 index](../../../README.md) · [lab 1.2b — cles ➡️](../lab-1.2b-producer-keyed/README.md)
+> [⬅️ lab 1.1a — config broker](../../module-01-cluster/lab-1.1a-broker-configuration/README.md) · [🏠 index](../../../README.md) · [lab 1.2b — cles ➡️](../lab-1.2b-producer-keyed/README.md)
 
 
 ## ⏱️ Durée estimée : 45 minutes
