@@ -63,10 +63,15 @@ docker run -d --name atelier04-java \
 ### J2. Vérifier la santé
 
 ```bash
-curl -s http://localhost:8080/api/v1/health
+curl -s http://localhost:8080/actuator/health
 ```
 
-**Sortie attendue** : un JSON `{"status":"UP",…}`.
+**Sortie attendue** : `{"status":"UP"}`.
+
+> 💡 Un 404 en JSON est une **bonne** nouvelle : il vient de Spring Boot — l'app
+> répond, c'est juste le chemin qui est faux. L'index complet des endpoints :
+> `curl -s http://localhost:8080/` — l'API expose `/api/v1/transactions`
+> (POST unitaire) et `/api/v1/transactions/batch` (POST batch).
 
 ### J3. Produire une transaction
 
