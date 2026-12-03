@@ -1,0 +1,195 @@
+# Atelier 02 — Rétention & segments : Kafka sur disque
+
+> ⏱️ 45 min · J1 après-midi — *« Politiques de rétention, fichiers journaux »* (programme officiel)
+> Objectif : voir de vos yeux comment Kafka organise les données — topics → partitions
+> → segments — et déclencher vous-même un nettoyage de rétention.
+
+## Prérequis
+
+```bash
+docker ps --filter name=kafka --format '{{.Status}}'
+```
+
+**Attendu** : `Up X (healthy)`. Le topic `banking.transactions` de l'atelier 01
+peut exister — il sera recréé si besoin.
+
+## 1. Produire des données à explorer
+
+```bash
+# le topic existe-t-il ?
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 1
+
+# produire 100 messages numérotés
+for i in $(seq 1 100); do echo "transaction-$i"; done | \
+  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions
+```
+
+**Sortie attendue** : aucune (silence = succès pour le producer pipé).
+
+## 2. Le disque — où sont les données ?
+
+```bash
+docker exec kafka ls -la /var/lib/kafka/data/ | head -15
+```
+
+**Sortie attendue** (extrait) :
+
+```
+drwxr-xr-x  2 root root 4096 … banking.transactions-0
+drwxr-xr-x  2 root root 4096 … banking.transactions-1
+drwxr-xr-x  2 root root 4096 … banking.transactions-2
+-rw-r--r--  1 root root    0 … cleaner-offset-checkpoint
+-rw-r--r--  1 root root  133 … meta.properties
+```
+
+> 🎓 **Lecture** : `banking.transactions-0` = topic `banking.transactions`,
+> **partition 0**. Un répertoire par partition — le partitionnement est une
+> structure de dossiers, pas une abstraction. 3 partitions → 3 dossiers.
+
+## 3. À l'intérieur d'une partition : les segments
+
+```bash
+docker exec kafka ls -la /var/lib/kafka/data/banking.transactions-0/
+```
+
+**Sortie attendue** :
+
+```
+-rw-r--r-- 1 root root 10485760 … 00000000000000000000.index
+-rw-r--r-- 1 root root      1523 … 00000000000000000000.log
+-rw-r--r-- 1 root root 10485780 … 00000000000000000000.timeindex
+-rw-r--r-- 1 root root        12 … leader-epoch-checkpoint
+```
+
+| Fichier | Rôle |
+|---------|------|
+| `00000000000000000000.log` | **les messages** — le nom est l'offset de début du segment |
+| `.index` | offset → position dans le .log (lookup rapide) |
+| `.timeindex` | timestamp → position (pour la rétention et les seeks temporels) |
+| `leader-epoch-checkpoint` | continuité de leadership — protection contre les données orphelines |
+
+> 📌 Le triple `.index`/`.timeindex` de 10 Mo est pré-alloué (sparse) — la taille
+> réelle des données est dans le `.log`. Ne vous fiez pas à `ls` pour l'espace utile.
+
+## 4. Lire un segment brut
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-dump-log.sh \
+  --files /var/lib/kafka/data/banking.transactions-0/00000000000000000000.log 2>/dev/null | head -8
+```
+
+**Sortie attendue** — les métadonnées de batch puis vos messages :
+
+```
+baseOffset: 0 lastOffset: 2 count: 3 baseSequence: -1 lastSequence: -1
+  producerId: -1 …
+| offset: 0 CreateTime: … keysize: -1 valuesize: 14 payloadsize: 14
+```
+
+> 🎓 Vous lisez **le format interne de Kafka** — records batchés, offsets,
+> timestamps. C'est exactement ce que répliquent les followers et ce que lisent
+> les consumers. Plus rien de magique.
+
+## 5. Déclencher un roll de segment
+
+`log.segment.bytes=1G` par défaut : un seul segment ici. Réduisons pour voir :
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:9092 \
+  --entity-type topics --entity-name banking.transactions \
+  --alter --add-config segment.bytes=1024
+
+# produire assez pour dépasser 1 Ko par partition
+for i in $(seq 101 300); do echo "transaction-$i-payload-remplissage"; done | \
+  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions
+
+docker exec kafka ls /var/lib/kafka/data/banking.transactions-0/ | grep '\.log'
+```
+
+**Sortie attendue** — **plusieurs** segments :
+
+```
+00000000000000000000.log
+00000000000000000012.log
+00000000000000000029.log
+```
+
+> 🎓 **Le nom du nouveau segment = l'offset de son premier message.** Kafka ne
+> réécrit jamais un segment fermé — append-only, c'est la source de sa performance.
+
+## 6. La rétention en action — nettoyage réel
+
+### 6.1 Configurer une rétention ultra-courte
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-configs.sh \
+  --bootstrap-server localhost:9092 \
+  --entity-type topics --entity-name banking.transactions \
+  --alter --add-config retention.ms=10000,segment.ms=5000
+```
+
+### 6.2 Photographier l'avant
+
+```bash
+docker exec kafka ls /var/lib/kafka/data/banking.transactions-0/ > /tmp/avant.txt
+cat /tmp/avant.txt
+```
+
+### 6.3 Attendre le passage du nettoyeur
+
+Le thread de nettoyage passe selon `log.retention.check.interval.ms` (5 min par
+défaut — patience, ou observez) :
+
+```bash
+# patientez 1-2 min puis comparez
+docker exec kafka ls /var/lib/kafka/data/banking.transactions-0/
+```
+
+**Sortie attendue** : les **anciens segments ont disparu** — il ne reste que
+le segment actif et les plus récents. Seuls les segments **fermés** sont éligibles
+à la suppression : le segment actif ne meurt jamais par rétention.
+
+> ⚠️ **Leçon de production** : la rétention supprime des segments entiers fermés.
+> Une rétention de 10 s ne signifie pas « chaque message vit 10 s » mais
+> « chaque segment fermé dont le plus vieux message dépasse 10 s est supprimé ».
+> Granularité = le segment, pas le message.
+
+## 7. Résolution de l'énigme de l'espace disque
+
+```bash
+docker exec kafka du -sh /var/lib/kafka/data/ 2>/dev/null
+docker exec kafka sh -c 'du -sh /var/lib/kafka/data/banking.transactions-*'
+```
+
+Comparez les partitions : sont-elles équilibrées ? Rappel — sans clé, le producer
+répartit en round-robin par batch ; l'atelier 03 montrera l'effet des clés.
+
+## 8. Restauration — rendre l'environnement propre
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --delete --topic banking.transactions 2>/dev/null || true
+```
+
+## ✅ Checklist de validation
+
+- [ ] J'ai vu les 3 répertoires de partition du topic
+- [ ] J'ai lu les triplets `.log`/`.index`/`.timeindex` et je sais ce que chacun fait
+- [ ] `kafka-dump-log.sh` m'a montré un message brut avec son offset
+- [ ] J'ai provoqué un roll de segment et vu plusieurs fichiers `.log` numérotés par offset
+- [ ] La rétention a supprimé des segments devant moi — segments entiers, fermés uniquement
+- [ ] Topic nettoyé en sortie
+
+## 🔧 Dépannage
+
+| Symptôme | Cause | Réparation |
+|----------|-------|-----------|
+| `ls` montre des .index de 10 Mo mais le topic est « vide » | pré-allocation sparse | regarder le `.log`, pas les index |
+| la rétention ne supprime rien | nettoyeur pas encore passé (5 min) | patience — ou réduire l'intervalle au broker |
+| les segments ne rollent pas | 1 Ko non atteint **par partition** | produire plus — les messages se répartissent sur 3 partitions |
+| un seul .log alors que 200 messages produits | messages trop petits même cumulés | augmenter la taille du payload dans la boucle |
+| `InconsistentClusterIdException` dans les logs broker | storage reformaté par accident | ne jamais reformater un broker qui a des données — lab 1.1d le détaille |

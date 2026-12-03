@@ -1,0 +1,246 @@
+# Atelier 07 — Avro & Schema Registry
+
+> ⏱️ 1 h 30 · J2 matin — *« Formats JSON vs Avro, Schema Registry, compatibilité »*
+> Objectif : comprendre le contrat de données — pourquoi JSON ne suffit pas en
+> production, comment le registry gouverne l'évolution des schémas.
+> **Piste de cet atelier : java ☕** (spring-kafka + serializers Avro custom câblés).
+
+## Prérequis
+
+```bash
+docker ps --filter name=kafka --format '{{.Status}}'          # healthy
+curl -s http://localhost:8081/apis/ccompat/v7/subjects        # attendu : [] ou liste
+```
+
+> 📌 Le registry est **Apicurio** en mode compatible Confluent — l'API est sous
+> `/apis/ccompat/v7`. Toutes les URLs de cet atelier incluent ce préfixe.
+
+## 1. Le problème en une démonstration — JSON n'a pas de contrat
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --create --if-not-exists --topic banking.transactions --partitions 1 --replication-factor 1
+
+# un producer écrit du JSON sain
+echo '{"transactionId":"TX-1","amount":100.0,"currency":"EUR"}' | \
+  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions
+
+# …et RIEN ne l'empêche d'écrire n'importe quoi ensuite :
+echo '{"montant":"cent euros","devise":"EUR"}' | \
+  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions
+
+echo 'ceci-nest-meme-pas-du-json' | \
+  docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions
+```
+
+**Tout est accepté.** Kafka transporte des octets — le contrat est une convention.
+Le Schema Registry transforme cette convention implicite en **contrat vérifié à
+l'écriture**.
+
+## 2. Enregistrer un schéma — l'API du registry
+
+```bash
+curl -s -X POST http://localhost:8081/apis/ccompat/v7/subjects/banking.transactions-value/versions \
+  -H 'Content-Type: application/vnd.schemaregistry.v1+json' \
+  -d '{
+    "schema": "{\"type\":\"record\",\"name\":\"Transaction\",\"namespace\":\"com.data2ai.banking\",\"fields\":[{\"name\":\"transactionId\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"double\"},{\"name\":\"currency\",\"type\":\"string\"},{\"name\":\"timestamp\",\"type\":\"long\"}]}"
+  }'
+```
+
+**Sortie attendue** : `{"id":1}` — le schéma a reçu l'**id global 1**.
+
+```bash
+# relire les versions du sujet
+curl -s http://localhost:8081/apis/ccompat/v7/subjects/banking.transactions-value/versions
+# attendu : [1]
+
+# relire le schéma par id
+curl -s http://localhost:8081/apis/ccompat/v7/schemas/ids/1
+```
+
+> 🎓 **Vocabulaire** : `subject` = le canal de versioning (convention :
+> `<topic>-value`). Chaque évolution crée une **version** nouvelle ; l'**id** est
+> global et c'est lui qui voyage dans chaque message.
+
+## 3. Le wire format — ce qui circule vraiment dans Kafka
+
+```
+┌──────────────┬──────────────────────┬─────────────────────────┐
+│ magic byte   │ schema id — 4 octets │ payload Avro binaire    │
+│    0x00      │   big-endian         │ (sans le schéma !)      │
+└──────────────┴──────────────────────┴─────────────────────────┘
+```
+
+Le message ne contient **pas** le schéma — juste son id. Le consumer télécharge
+le schéma une fois, le cache, et désérialise. C'est pourquoi Avro est si compact.
+
+## 4. Produire et consommer en Avro — l'application java ☕
+
+Le lab du repo embarque des **serializers Avro écrits pour la formation** —
+vous allez les lire puis les voir fonctionner.
+
+### J1. Démarrer l'application dans un conteneur maven
+
+```bash
+cd ~/formation--kafka-dotnet/day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/java
+
+docker run -d --name atelier07-java \
+  --network bhf-kafka-network \
+  -p 8080:8080 \
+  -v "$PWD:/app" -w /app \
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
+  -e SCHEMA_REGISTRY_URL=http://schema-registry:8081/apis/ccompat/v7 \
+  maven:3.9-eclipse-temurin-17 \
+  mvn spring-boot:run -q
+```
+
+> ⏳ Premier run maven : plusieurs minutes de téléchargement de dépendances.
+> `docker logs -f atelier07-java` — attendez `Started EBankingSerializationApplication`.
+
+### J2. Vérifier la santé et le schéma exposé
+
+```bash
+curl -s http://localhost:8080/api/v1/health
+curl -s http://localhost:8080/api/v1/transactions/avro/schema
+```
+
+**Sortie attendue** : health `UP`, et le schéma Avro de la Transaction
+ sérialisé en JSON — **l'application connaît son contrat**.
+
+### J3. Lire le serializer avant de l'utiliser (10 min)
+
+```bash
+cat src/main/java/com/data2ai/kafka/serializer/TransactionSerializer.java
+```
+
+Retrouvez les points clés de l'implémentation câblée dans le lab :
+
+```java
+public byte[] serialize(String topic, Headers headers, Transaction data) {
+    // ⚠️ la signature à 2 args ne peut PAS attacher de headers —
+    // celle-ci (3 args) est la bonne : schema-version voyage DANS le record
+    headers.add("schema-version", "1.0".getBytes(StandardCharsets.UTF_8));
+    …
+}
+```
+
+- validation métier **avant** sérialisation (champs requis, amount > 0)
+- header `schema-version` attaché au record — la versioning visible
+- le pendant `TransactionDeserializer` lit ce header pour choisir le schéma
+
+### J4. Produire une transaction Avro
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/transactions/avro \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "fromAccount": "FR763000100012345",
+    "toAccount": "FR763000100098765",
+    "amount": 1500.00,
+    "currency": "EUR",
+    "type": "VIREMENT",
+    "description": "Virement Avro",
+    "customerId": "CUST-001"
+  }'
+```
+
+**Sortie attendue** : un JSON de confirmation avec `transactionId` — et dans le
+registry, le sujet s'est auto-enregistré :
+
+```bash
+curl -s http://localhost:8081/apis/ccompat/v7/subjects
+```
+
+**Attendu** : un sujet `banking.transactions-value` (ou celui de l'application)
+est listé. Le mode `auto.register` — pratique en dev, **interdit en production**.
+
+### J5. Le roundtrip — preuve complète avec headers
+
+```bash
+curl -s http://localhost:8080/api/v1/transactions/avro/roundtrip
+```
+
+**Sortie attendue** : le détail de l'aller-retour sérialisation → désérialisation,
+avec comparaison de tailles JSON/Avro — typiquement Avro **3 à 10× plus compact**,
+car les noms de champs ne sont pas répétés dans chaque message.
+
+### J6. Inspecter les headers dans Kafka — la preuve tangible
+
+```bash
+docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server localhost:9092 --topic banking.transactions \
+  --from-beginning --max-messages 1 --timeout-ms 5000 \
+  --property print.headers=true 2>/dev/null | tail -2
+```
+
+**Attendu** : la ligne des headers contient `schema-version` — **votre serializer
+custom est dans le chemin de données**, ce n'est pas de la théorie.
+
+## 5. L'évolution de schéma — le cœur du sujet
+
+### 5.1 Une évolution compatible (ajout de champ AVEC défaut)
+
+```bash
+curl -s -X POST http://localhost:8081/apis/ccompat/v7/subjects/banking.transactions-value/versions \
+  -H 'Content-Type: application/vnd.schemaregistry.v1+json' \
+  -d '{
+    "schema": "{\"type\":\"record\",\"name\":\"Transaction\",\"namespace\":\"com.data2ai.banking\",\"fields\":[{\"name\":\"transactionId\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"double\"},{\"name\":\"currency\",\"type\":\"string\"},{\"name\":\"timestamp\",\"type\":\"long\"},{\"name\":\"channel\",\"type\":[\"null\",\"string\"],\"default\":null}]}"
+  }'
+```
+
+**Sortie attendue** : nouvelle version acceptée — le champ `channel` a un
+**défaut** (`null`) : les vieux messages restent lisibles → **BACKWARD compatible**.
+
+### 5.2 Une évolution incompatible (suppression de champs)
+
+```bash
+curl -s -X POST "http://localhost:8081/apis/ccompat/v7/compatibility/subjects/banking.transactions-value/versions/latest" \
+  -H 'Content-Type: application/vnd.schemaregistry.v1+json' \
+  -d '{
+    "schema": "{\"type\":\"record\",\"name\":\"Transaction\",\"namespace\":\"com.data2ai.banking\",\"fields\":[{\"name\":\"transactionId\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"double\"}]}"
+  }'
+```
+
+**Sortie attendue** : `{"is_compatible":false}` — supprimer `currency` et
+`timestamp` casse les consumers existants, le registry **le sait et le dit**.
+
+> 🎓 **Le registry est un gardien, pas une paperasse** : en production, mode
+> strict — le CI/CD teste la compatibilité AVANT déploiement, `auto.register`
+> désactivé. Les règles d'or :
+> - ajouter un champ → toujours avec `default`
+> - ne jamais renommer/supprimer — déprécier
+> - les types ne changent pas, sauf promotions Avro légales (int→long)
+
+## 6. Nettoyage
+
+```bash
+docker stop atelier07-java 2>/dev/null; docker rm atelier07-java 2>/dev/null
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --delete --topic banking.transactions 2>/dev/null || true
+# supprimer le sujet du registry (pédagogique — en prod on ne supprime pas)
+curl -s -X DELETE http://localhost:8081/apis/ccompat/v7/subjects/banking.transactions-value
+```
+
+## ✅ Checklist de validation
+
+- [ ] JSON sans contrat démontré (messages incohérents acceptés)
+- [ ] Schéma enregistré par API, relu par version et par id
+- [ ] Wire format compris : magic + schema-id + payload sans schéma
+- [ ] Serializer java lu — signature 3 args avec headers comprise
+- [ ] Roundtrip Avro exécuté, comparaison de taille JSON/Avro observée
+- [ ] Header `schema-version` vu dans un vrai message Kafka
+- [ ] Évolution compatible acceptée / incompatible rejetée — et je sais pourquoi
+
+## 🔧 Dépannage
+
+| Symptôme | Cause | Réparation |
+|----------|-------|-----------|
+| 404 sur toutes les URLs registry | préfixe manquant | `/apis/ccompat/v7` — pas la racine |
+| java : logs vides longtemps | premier build maven | patience — `docker logs -f atelier07-java` |
+| java : `Connection to node -1` | bootstrap incorrect | `kafka:29092` dans les env vars, pas localhost |
+| sérialisation rejetée côté app | validation métier du serializer | champs requis + `amount > 0` — c'est le custom qui parle |
+| le header n'apparaît pas | mauvaise signature serialize (2 args) | le bug classique — la version à 3 args est la correction du lab |
+| port 8080 déjà pris | autre atelier java en cours | `docker ps` → stopper, ou `-p 8082:8080` |
