@@ -219,6 +219,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:2
 
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
+| `banking.transactions-*` absent du disque malgré production OK | le topic pré-existait en RF=1 d'une vieille création — `--if-not-exists` ignore silencieusement vos paramètres | `--describe` d'abord ; si RF=1 : delete + recreate en RF=3 + reproduire |
 | `ls` montre des .index de 10 Mo mais le topic est « vide » | pré-allocation sparse | regarder le `.log`, pas les index |
 | la rétention ne supprime rien | nettoyeur pas encore passé (5 min) | patience — ou réduire l'intervalle au broker |
 | les segments ne rollent pas | 1 Ko non atteint **par partition** | produire plus — les messages se répartissent sur 3 partitions |
