@@ -72,12 +72,14 @@ Le postgres de la stack démarre avec `wal_level=logical` (c'est **le** prérequ
 CDC). Les scripts d'init ont créé le schéma bancaire. Vérifiez :
 
 ```bash
-docker exec postgres-banking psql -U postgres -d banking -c '\dt' 2>/dev/null || \
-docker exec postgres-banking psql -U postgres -l
+docker exec postgres-banking psql -U banking -d core_banking -c '\dt'
 ```
 
-**Attendu** : des tables métier (comptes/opérations selon les init-scripts) —
-notez leur schéma exact (`public` typiquement) pour la configuration du connecteur.
+**Attendu** : `customers`, `accounts`, `transactions`, `transfers`, `audit_log` —
+le schéma `core_banking` du script `init-scripts/postgres/01-banking-schema.sql`,
+avec données d'exemple (5 clients, 6 comptes) → **le snapshot initial émettra
+des événements immédiatement**. Identifiants : user `banking`, db `core_banking`
+(pas `postgres` — cf. `POSTGRES_USER` du compose).
 
 ## 5. Déployer le connecteur CDC — la configuration est le contrat
 
@@ -93,7 +95,7 @@ cat ~/formation--kafka-dotnet/day-03-integration/module-06-kafka-connect/connect
 | `database.hostname` | `postgres-banking` — nom docker, pas localhost |
 | `plugin.name` | `pgoutput` — le mécanisme de logical decoding natif |
 | `slot.name` | le replication slot — la marque-page CDC côté base |
-| `topic.prefix` | préfixe des topics créés (ex: `pg` → `pg.public.comptes`) |
+| `topic.prefix` | préfixe des topics : `banking.postgres` → `banking.postgres.public.<table>` |
 | `table.include.list` | quelles tables capturer |
 | `key.converter` / `value.converter` | JSON ou Avro pour la sortie Kafka |
 
@@ -109,7 +111,7 @@ curl -s -X POST http://localhost:8083/connectors \
 
 ```bash
 # vérifier l'état — RUNNING exigé
-curl -s http://localhost:8083/connectors/postgres-cdc-connector/status 2>/dev/null || \
+curl -s http://localhost:8083/connectors/postgres-banking-cdc/status 2>/dev/null || \
   curl -s http://localhost:8083/connectors | python3 -m json.tool
 ```
 
@@ -123,18 +125,19 @@ curl -s http://localhost:8083/connectors/postgres-cdc-connector/status 2>/dev/nu
 Debezium commence par photographier l'existant :
 
 ```bash
-docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list | grep -i pg
+docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:29092 --list | grep banking.postgres
 ```
 
-**Attendu** : un topic par table capturée (ex: `pg.public.comptes`).
+**Attendu** : un topic par table capturée — `banking.postgres.public.customers`,
+`…accounts`, `…transactions`, `…transfers` — **déjà remplis** : le snapshot
+initial a lu les lignes d'exemple (`op: "r"` = read).
 
 ### 6.2 INSERT en direct
 
 ```bash
-# écrire dans la base (adaptez la table au schéma réel — voir étape 4)
-docker exec postgres-banking psql -U postgres -d banking -c \
-  "INSERT INTO public.comptes (numero, titulaire, solde) VALUES ('CPT-CDC-001', 'Atelier Connect', 1000.00);" 2>/dev/null || \
-docker exec postgres-banking psql -U postgres -d banking -c '\d public.comptes'
+docker exec postgres-banking psql -U banking -d core_banking -c \
+  "INSERT INTO public.customers (customer_number, first_name, last_name, email, city) "
+  "VALUES ('CUST-CDC-001', 'Atelier', 'Connect', 'atelier.connect@email.fr', 'Paris');"
 ```
 
 ### 6.3 Lire l'événement dans Kafka
@@ -142,31 +145,40 @@ docker exec postgres-banking psql -U postgres -d banking -c '\d public.comptes'
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
-  --bootstrap-server localhost:29092 --topic pg.public.comptes \
+  --bootstrap-server localhost:29092 --topic banking.postgres.public.customers \
   --from-beginning --timeout-ms 8000 | tail -1
 ```
 
-**Sortie attendue** — l'enveloppe Debezium :
+**Sortie attendue** — attention, le connecteur applique `ExtractNewRecordState`
+(transform `unwrap`) : **pas d'enveloppe complète**, le message est l'enregistrement
+aplati + les champs ajoutés par `add.fields` :
 
 ```json
-{"schema":{…},"payload":{"before":null,"after":{"numero":"CPT-CDC-001",…},
- "op":"c","source":{"lsn":…,"table":"comptes"},"ts_ms":…}}
+{"customer_id":"…","customer_number":"CUST-CDC-001","first_name":"Atelier",
+ "last_name":"Connect","city":"Paris",…,
+ "__op":"c","__table":"customers","__source_ts_ms":"…"}
 ```
 
 | Champ | Signification |
 |-------|---------------|
-| `op: "c"` | create — `u` update, `d` delete, `r` read (snapshot) |
-| `before` / `after` | l'état avant/après — null selon l'opération |
-| `source.lsn` | la position dans le WAL — la preuve que c'est du journal |
+| `__op: "c"` | create — `u` update, `d` delete, `r` read (snapshot) |
+| `__table` | la table d'origine |
+| `__source_ts_ms` | timestamp de la source — preuve que c'est du WAL |
+
+> 💡 **Sans `unwrap`**, Debezium enveloppe tout dans `{"before":…,"after":…,"source":{…},"op":…}`.
+> L'unwrap produit des messages propres pour les consumers métier — mais on perd
+> `before` (sauf `delete.handling.mode=rewrite` qui le conserve en `__before`).
 
 ### 6.4 UPDATE et DELETE — complétez la boucle
 
 ```bash
-docker exec postgres-banking psql -U postgres -d banking -c \
-  "UPDATE public.comptes SET solde = 1500.00 WHERE numero = 'CPT-CDC-001';"
+docker exec postgres-banking psql -U banking -d core_banking -c \
+  "UPDATE public.customers SET city = 'Lyon' WHERE customer_number = 'CUST-CDC-001';"
 ```
 
-Reconsommez : `op: "u"` avec **before ET after** — comparez les soldes.
+Reconsommez : `__op: "u"`, le `city` passé à `Lyon`. Avec `unwrap`, pas de
+`before` dans le payload — c'est le prix de l'aplatissement ; la comparaison
+avant/après se fait via le changelog des versions du même `customer_id`.
 
 ## 7. Standalone vs distribué — la question du programme
 
@@ -208,4 +220,7 @@ done 2>/dev/null; true
 | FAILED : `password authentication` | credentials du JSON ≠ ceux du compose | aligner database.user/password avec POSTGRES_USER/PASSWORD |
 | topics absents mais connecteur RUNNING | `table.include.list` ne matche rien | vérifier schéma.table exacts avec `\dt` |
 | aucun événement à l'INSERT | consumer sur mauvais topic ou slot en retard | vérifier `--list` ; les événements arrivent en quelques secondes |
+| `psql: role "postgres" does not exist` | mauvais user | `-U banking -d core_banking` — voir `POSTGRES_USER/POSTGRES_DB` du compose |
+| `curl 8083` vide / connection refused | stack module pas démarrée | `cd day-03-integration/module-06-kafka-connect && docker compose -f docker-compose.module.yml up -d`, puis attendre ~1 min |
+| connecteur `FAILED` « Connection refused » au broker | `BOOTSTRAP_SERVERS` pointe `kafka:` (single-node) | le compose utilise `kafka1:29092,…` sur le cluster 3 nœuds |
 | 8083 ne répond pas après 2 min | worker crashé au boot | `docker logs kafka-connect --tail 30` — souvent le broker pas healthy au démarrage |
