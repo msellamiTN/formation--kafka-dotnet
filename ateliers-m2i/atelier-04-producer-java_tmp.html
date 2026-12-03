@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>atelier-04-producer-java.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="atelier-04--producer-applicatif-java-">Atelier 04 — Producer applicatif java ☕</h1>
+<blockquote>
+<p>⏱️ 1 h 30 · J1 après-midi — <em>« Développer un producer Kafka »</em> (piste java)
+Objectif : une API REST bancaire qui produit des transactions dans Kafka —
+dans <strong>votre</strong> langage, avec une bascule de piste <strong>sans conflit de ports</strong>.</p>
+</blockquote>
+<h2 id="prérequis">Prérequis</h2>
+<pre class="hljs"><code><div>docker ps --filter name=kafka --format <span class="hljs-string">&#x27;{{.Status}}&#x27;</span>   <span class="hljs-comment"># healthy requis</span>
+docker <span class="hljs-built_in">exec</span> kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --create --if-not-exists --topic banking.transactions --partitions 3 --replication-factor 1
+</div></code></pre>
+<h2 id="-environnement-dexécution">🚦 Environnement d'exécution</h2>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Port applicatif</td>
+<td><strong>8080</strong></td>
+</tr>
+<tr>
+<td>Image</td>
+<td>buildée depuis le Dockerfile du lab</td>
+</tr>
+<tr>
+<td>Réseau</td>
+<td><code>bhf-kafka-network</code> — broker joint par <code>kafka:29092</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>📌 L'application tourne <strong>en conteneur sur le réseau du cluster</strong> — comme en
+production. Jamais de localhost entre conteneurs.</p>
+</blockquote>
+<h2 id="1-lancer-le-producer-java--spring-boot--spring-kafka">1. Lancer le producer java — Spring Boot + spring-kafka</h2>
+<h3 id="j1-démarrer-lapplication-dans-un-conteneur-maven">J1. Démarrer l'application dans un conteneur maven</h3>
+<p>Pas besoin de maven sur la VM — tout se passe en docker :</p>
+<pre class="hljs"><code><div><span class="hljs-built_in">cd</span> ~/formation--kafka-dotnet/day-01-foundations/module-02-producer/lab-1.2a-producer-basic/java
+
+<span class="hljs-comment"># 1. construire l&#x27;image — le Dockerfile multi-stage du lab fait TOUT :</span>
+<span class="hljs-comment">#    étape maven (build du jar) puis étape JRE (runtime léger, pas de maven)</span>
+docker build -t atelier04-producer-java .
+
+<span class="hljs-comment"># 2. exécuter le conteneur sur le réseau du cluster</span>
+docker run -d --name atelier04-java \
+  --network bhf-kafka-network \
+  -p 8080:8080 \
+  -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
+  atelier04-producer-java
+</div></code></pre>
+<blockquote>
+<p>📌 <strong>Lisez le <code>Dockerfile</code> du lab avant de builder</strong> — c'est un modèle à
+réutiliser dans vos projets :</p>
+<ul>
+<li><code>FROM maven:… AS build</code> → compile le jar (les deps sont mises en cache
+dans une couche docker : rebuild rapide si seul le code change)</li>
+<li><code>FROM eclipse-temurin:17-jre</code> → image finale <strong>sans maven ni sources</strong> —
+légère et propre pour la production</li>
+<li><code>ENTRYPOINT [&quot;java&quot;,&quot;-jar&quot;,&quot;/app/app.jar&quot;]</code> — le jar repackagé, exactement
+l'artefact que la certification exécute</li>
+</ul>
+<p>⏳ Premier build : 3 à 8 minutes (téléchargement deps maven dans le build).
+Suivez le démarrage : <code>docker logs -f atelier04-java</code> — attendez <code>Started …Application</code>.</p>
+<p>⚠️ <strong>Pas de localhost ici</strong> : le conteneur joint <code>bhf-kafka-network</code> et parle
+au broker par son nom docker <code>kafka:29092</code> — jamais <code>host.docker.internal</code>
+(qui n'existe pas nativement sur Linux).</p>
+</blockquote>
+<h3 id="j2-vérifier-la-santé">J2. Vérifier la santé</h3>
+<pre class="hljs"><code><div>curl -s http://localhost:8080/api/v1/health
+</div></code></pre>
+<p><strong>Sortie attendue</strong> : un JSON <code>{&quot;status&quot;:&quot;UP&quot;,…}</code>.</p>
+<h3 id="j3-produire-une-transaction">J3. Produire une transaction</h3>
+<pre class="hljs"><code><div>curl -s -X POST http://localhost:8080/api/v1/transactions \
+  -H <span class="hljs-string">&#x27;Content-Type: application/json&#x27;</span> \
+  -d <span class="hljs-string">&#x27;{
+    &quot;fromAccount&quot;: &quot;FR763000100012345&quot;,
+    &quot;toAccount&quot;: &quot;FR763000100098765&quot;,
+    &quot;amount&quot;: 2300.00,
+    &quot;currency&quot;: &quot;EUR&quot;,
+    &quot;type&quot;: &quot;VIREMENT&quot;,
+    &quot;description&quot;: &quot;Loyer&quot;,
+    &quot;customerId&quot;: &quot;CUST-002&quot;
+  }&#x27;</span>
+</div></code></pre>
+<h3 id="j4-lire-le-code-producer-5-min">J4. Lire le code producer (5 min)</h3>
+<pre class="hljs"><code><div><span class="hljs-built_in">cat</span> src/main/java/com/data2ai/kafka/producer/basic/service/*.java | <span class="hljs-built_in">head</span> -60
+</div></code></pre>
+<p>Retrouvez : le <code>KafkaTemplate&lt;String, Transaction&gt;</code>, la sérialisation JSON
+configurée dans <code>KafkaConfig</code>, la clé de partitionnement. Même contrat, autre
+langage — les mêmes concepts que le CLI de l'atelier 03, en java.</p>
+<hr>
+<h2 id="2-les-concepts-producer-à-retenir--synthèse">2. Les concepts producer à retenir — synthèse</h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>java (spring-kafka)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>client</td>
+<td><code>KafkaTemplate</code></td>
+</tr>
+<tr>
+<td>sérialisation</td>
+<td><code>JsonSerializer</code> configuré dans KafkaConfig</td>
+</tr>
+<tr>
+<td>acks</td>
+<td><code>spring.kafka.producer.acks=all</code></td>
+</tr>
+<tr>
+<td>callback d'acquittement</td>
+<td><code>CompletableFuture</code> du send</td>
+</tr>
+<tr>
+<td>bootstrap interne</td>
+<td><code>kafka:29092</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🎓 <strong>Le protocole est le même que le CLI de l'atelier 03</strong> — seul le SDK change.
+Un sysadmin Kafka ne sait pas (et n'a pas à savoir) dans quel langage vos
+producers sont écrits : retrouvez dans le code les concepts clés/acks/callback
+que vous avez manipulés en CLI.</p>
+</blockquote>
+<h2 id="6-nettoyage">6. Nettoyage</h2>
+<pre class="hljs"><code><div>docker stop atelier04-java 2&gt;/dev/null; docker <span class="hljs-built_in">rm</span> atelier04-java 2&gt;/dev/null
+docker <span class="hljs-built_in">exec</span> kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 \
+  --delete --topic banking.transactions 2&gt;/dev/null || <span class="hljs-literal">true</span>
+</div></code></pre>
+<h2 id="-checklist-de-validation">✅ Checklist de validation</h2>
+<ul>
+<li><input type="checkbox" id="checkbox0"><label for="checkbox0">L'application java a produit une transaction visible dans Kafka</label></li>
+<li><input type="checkbox" id="checkbox1"><label for="checkbox1">J'ai lu le code producer et retrouvé les concepts du CLI (clé, acks, callback)</label></li>
+<li><input type="checkbox" id="checkbox2"><label for="checkbox2">Je comprends pourquoi le bootstrap est <code>kafka:29092</code> et pas <code>localhost:9092</code></label></li>
+<li><input type="checkbox" id="checkbox3"><label for="checkbox3">Conteneurs applicatifs arrêtés, topic supprimé</label></li>
+</ul>
+<h2 id="-dépannage">🔧 Dépannage</h2>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause</th>
+<th>Réparation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>java : logs vides longtemps</td>
+<td>premier build maven — téléchargement</td>
+<td>patience, <code>docker logs -f atelier04-java</code></td>
+</tr>
+<tr>
+<td>java : <code>Connection to node -1</code></td>
+<td>mauvais bootstrap</td>
+<td><code>KAFKA_BOOTSTRAP_SERVERS=kafka:29092</code> — vérifiez l'env var</td>
+</tr>
+<tr>
+<td>java : port 8080 occupé</td>
+<td>un autre lab tourne</td>
+<td><code>docker ps</code> → arrêter l'ancien, ou changer le mapping <code>-p 8082:8080</code></td>
+</tr>
+<tr>
+<td>la transaction n'arrive pas dans Kafka</td>
+<td>erreur applicative</td>
+<td><code>docker logs atelier04-java</code> — la cause y est toujours</td>
+</tr>
+</tbody>
+</table>
+
+</body>
+</html>
