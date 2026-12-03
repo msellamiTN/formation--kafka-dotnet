@@ -102,14 +102,19 @@ cd ~/formation--kafka-dotnet/day-01-foundations/module-03-consumer/lab-1.3a-cons
 docker run -d --name atelier06-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
+  -v java-labtest-m2:/root/.m2 \
   -v "$PWD:/app" -w /app \
+  -e SERVER_PORT=8080 \
   -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
   maven:3.9-eclipse-temurin-17 \
-  mvn spring-boot:run -q
+  sh -c "mvn -q -B package -DskipTests && java -jar $(ls target/*.jar | grep -v original | head -1)"
 ```
 
-> ⏳ Premier run maven : plusieurs minutes. `docker logs -f atelier06-java` —
-> attendez `Started …Application`.
+> 📌 Même flux validé que l'atelier 04 — `mvn package` puis `java -jar`, cache
+> maven partagé `java-labtest-m2` (déjà chaud si l'atelier 04 est passé : le
+> build sera bien plus rapide).
+>
+> ⏳ `docker logs -f atelier06-java` — attendez `Started …Application`.
 
 ### J2. Observer la consommation dans les logs
 

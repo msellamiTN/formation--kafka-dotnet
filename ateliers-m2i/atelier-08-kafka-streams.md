@@ -59,14 +59,18 @@ cd ~/formation--kafka-dotnet/day-03-integration/module-05-kafka-streams-ksqldb/j
 docker run -d --name atelier08-streams \
   --network bhf-kafka-network \
   -p 8080:8080 \
+  -v java-labtest-m2:/root/.m2 \
   -v "$PWD:/app" -w /app \
+  -e SERVER_PORT=8080 \
   -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
   -e APPLICATION_ID=sales-streams-app-atelier08 \
   maven:3.9-eclipse-temurin-17 \
-  mvn spring-boot:run -q
+  sh -c "mvn -q -B package -DskipTests && java -jar $(ls target/*.jar | grep -v original | head -1)"
 ```
 
-> ⏳ Premier build maven : plusieurs minutes. Suivez : `docker logs -f atelier08-streams`
+> 📌 Même flux validé — `mvn package` → `java -jar`, cache maven partagé.
+>
+> ⏳ Suivez : `docker logs -f atelier08-streams`
 
 ### Vérifier le démarrage
 

@@ -90,15 +90,22 @@ cd ~/formation--kafka-dotnet/day-02-development/module-04-advanced-patterns/lab-
 docker run -d --name atelier07-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
+  -v java-labtest-m2:/root/.m2 \
   -v "$PWD:/app" -w /app \
+  -e SERVER_PORT=8080 \
   -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
-  -e SCHEMA_REGISTRY_URL=http://schema-registry:8081/apis/ccompat/v7 \
+  -e SCHEMA_REGISTRY_URL=http://schema-registry:8081 \
   maven:3.9-eclipse-temurin-17 \
-  mvn spring-boot:run -q
+  sh -c "mvn -q -B package -DskipTests && java -jar $(ls target/*.jar | grep -v original | head -1)"
 ```
 
-> ⏳ Premier run maven : plusieurs minutes de téléchargement de dépendances.
-> `docker logs -f atelier07-java` — attendez `Started EBankingSerializationApplication`.
+> 📌 Flux validé certification : `mvn package` → `java -jar`, cache maven
+> partagé. Notez l'URL du registry **sans préfixe** — c'est la forme validée :
+> le code de l'application ajoute lui-même `/apis/ccompat/v7` si absent
+> (retrouvez ce correctif dans `AvroSerializationService.java` — un marqueur
+> de robustesse face aux configurations réelles).
+>
+> ⏳ `docker logs -f atelier07-java` — attendez `Started EBankingSerializationApplication`.
 
 ### J2. Vérifier la santé et le schéma exposé
 
