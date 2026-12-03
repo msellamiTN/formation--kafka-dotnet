@@ -56,19 +56,19 @@ printf 'P1:{"id":"P1","name":"Laptop","category":"informatique"}\nP2:{"id":"P2",
 ```bash
 cd ~/formation--kafka-dotnet/day-03-integration/module-05-kafka-streams-ksqldb/java
 
+docker build -t atelier08-streams-java .
+
 docker run -d --name atelier08-streams \
   --network bhf-kafka-network \
   -p 8080:8080 \
-  -v java-labtest-m2:/root/.m2 \
-  -v "$PWD:/app" -w /app \
-  -e SERVER_PORT=8080 \
   -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
   -e APPLICATION_ID=sales-streams-app-atelier08 \
-  maven:3.9-eclipse-temurin-17 \
-  sh -c "mvn -q -B package -DskipTests && java -jar $(ls target/*.jar | grep -v original | head -1)"
+  atelier08-streams-java
 ```
 
-> 📌 Même flux validé — `mvn package` → `java -jar`, cache maven partagé.
+> 📌 Même pattern `docker build` + `docker run`. Notez `APPLICATION_ID` :
+> c'est l'identité du consumer group Streams — personnalisée pour l'atelier
+> afin d'avoir vos propres topics internes.
 >
 > ⏳ Suivez : `docker logs -f atelier08-streams`
 

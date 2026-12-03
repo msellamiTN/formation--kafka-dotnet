@@ -116,25 +116,33 @@ Pas besoin de maven sur la VM — tout se passe en docker :
 ```bash
 cd ~/formation--kafka-dotnet/day-01-foundations/module-02-producer/lab-1.2a-producer-basic/java
 
+# 1. construire l'image — le Dockerfile multi-stage du lab fait TOUT :
+#    étape maven (build du jar) puis étape JRE (runtime léger, pas de maven)
+docker build -t atelier04-producer-java .
+
+# 2. exécuter le conteneur sur le réseau du cluster
 docker run -d --name atelier04-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
-  -v java-labtest-m2:/root/.m2 \
-  -v "$PWD:/app" -w /app \
-  -e SERVER_PORT=8080 \
   -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
-  maven:3.9-eclipse-temurin-17 \
-  sh -c "mvn -q -B package -DskipTests && java -jar $(ls target/*.jar | grep -v original | head -1)"
+  atelier04-producer-java
 ```
 
-> 📌 **C'est exactement le flux validé par la certification** (78/78 tests) :
-> `mvn package` → `java -jar` du jar repackagé (d'où le `grep -v original`),
-> avec les mêmes variables d'environnement et le même volume de cache maven
-> persistant `java-labtest-m2` — les dépendances ne se téléchargent qu'une fois,
-> partagées entre tous les ateliers java.
+> 📌 **Lisez le `Dockerfile` du lab avant de builder** — c'est un modèle à
+> réutiliser dans vos projets :
+> - `FROM maven:… AS build` → compile le jar (les deps sont mises en cache
+>   dans une couche docker : rebuild rapide si seul le code change)
+> - `FROM eclipse-temurin:17-jre` → image finale **sans maven ni sources** —
+>   légère et propre pour la production
+> - `ENTRYPOINT ["java","-jar","/app/app.jar"]` — le jar repackagé, exactement
+>   l'artefact que la certification exécute
 >
-> ⏳ Premier build : 3 à 8 minutes. Suivez : `docker logs -f atelier04-java` —
-> attendez la ligne `Started …Application`.
+> ⏳ Premier build : 3 à 8 minutes (téléchargement deps maven dans le build).
+> Suivez le démarrage : `docker logs -f atelier04-java` — attendez `Started …Application`.
+>
+> ⚠️ **Pas de localhost ici** : le conteneur joint `bhf-kafka-network` et parle
+> au broker par son nom docker `kafka:29092` — jamais `host.docker.internal`
+> (qui n'existe pas nativement sur Linux).
 
 ### J2. Vérifier la santé
 

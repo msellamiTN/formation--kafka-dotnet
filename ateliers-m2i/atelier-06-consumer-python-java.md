@@ -99,20 +99,18 @@ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
 ```bash
 cd ~/formation--kafka-dotnet/day-01-foundations/module-03-consumer/lab-1.3a-consumer-basic/java
 
+docker build -t atelier06-consumer-java .
+
 docker run -d --name atelier06-java \
   --network bhf-kafka-network \
   -p 8080:8080 \
-  -v java-labtest-m2:/root/.m2 \
-  -v "$PWD:/app" -w /app \
-  -e SERVER_PORT=8080 \
   -e KAFKA_BOOTSTRAP_SERVERS=kafka:29092 \
-  maven:3.9-eclipse-temurin-17 \
-  sh -c "mvn -q -B package -DskipTests && java -jar $(ls target/*.jar | grep -v original | head -1)"
+  atelier06-consumer-java
 ```
 
-> 📌 Même flux validé que l'atelier 04 — `mvn package` puis `java -jar`, cache
-> maven partagé `java-labtest-m2` (déjà chaud si l'atelier 04 est passé : le
-> build sera bien plus rapide).
+> 📌 Même pattern `docker build` + `docker run` que l'atelier 04 — Dockerfile
+> multi-stage du lab, réseau du cluster, broker joint par `kafka:29092`.
+> Le cache des couches maven de l'atelier 04 accélère ce build.
 >
 > ⏳ `docker logs -f atelier06-java` — attendez `Started …Application`.
 
