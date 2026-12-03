@@ -129,6 +129,34 @@ chaque nouvelle vente P1 met à jour l'agrégat P1. C'est un flux de **mises à 
 > croissantes. Le dernier message d'une clé est la vérité courante — c'est
 > exactement la sémantique du topic compacté.
 
+### 5.3 Bonus — interroger l'état par REST (Interactive Queries)
+
+Le state store local n'est pas qu'un cache interne : `streams.store()` permet de
+le **requêter directement** — l'API du lab l'expose :
+
+```bash
+# l'agrégat complet par produit — sans passer par un topic
+curl -s http://localhost:8080/api/v1/stats/by-product | python3 -m json.tool
+
+# la santé VUE par Streams (pas un ping HTTP naïf)
+curl -s http://localhost:8080/api/v1/health
+
+# n'importe quel store, n'importe quelle clé
+curl -s http://localhost:8080/api/v1/stores/sales-by-product-store/all
+curl -s http://localhost:8080/api/v1/stores/sales-by-product-store/P1
+```
+
+**Attendu** : `{"P1":{"count":…,"totalAmount":…,"totalQuantity":…}, …}` — la
+vérité courante matérialisée, lue *dans* RocksDB local, pas depuis Kafka.
+`health` répond `{"status":"UP","streamsState":"RUNNING"}` — c'est **ça** le
+health check correct d'une app Streams : l'état du client, pas juste le process.
+
+> 🎓 **Interactive Queries** = le feature Streams qui tue des bases de données
+> intermédiaires : inutile de réécrire l'agrégat vers Redis ou Postgres pour
+> l'exposer — le store local EST l'API. Limite en prod : une clé vit sur UNE
+> instance précise — il faut router la requête vers le bon membre du groupe
+> (metadata de `streams.metadataForKey()`).
+
 ## 6. Les topics internes — l'état rendu visible
 
 ```bash
