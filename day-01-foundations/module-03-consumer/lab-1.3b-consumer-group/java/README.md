@@ -1,5 +1,10 @@
 # LAB 1.3B (Java) : Consumer Group Scaling & Rebalancing — Calcul de Solde E-Banking
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 1.3a — consumer basique](../../lab-1.3a-consumer-basic/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [lab 1.3c — commit manuel ➡️](../../lab-1.3c-consumer-manual-commit/java/README.md)
+
+
+
 ## ⏱️ Durée estimée : 60 minutes
 
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)

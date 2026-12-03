@@ -1,5 +1,10 @@
 # LAB 2.1A (Java) : Advanced Serialization - E-Banking Transactions
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 1.3c — commit manuel](../../../../day-01-foundations/module-03-consumer/lab-1.3c-consumer-manual-commit/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [module 05 — Streams ➡️](../../../../day-03-integration/module-05-kafka-streams-ksqldb/java/README.md)
+
+
+
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
 
 ## ⏱️ Estimated Duration: 45 minutes

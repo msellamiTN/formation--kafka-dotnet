@@ -1,5 +1,10 @@
 # LAB 1.2A (Java) : Producer Basique — API E-Banking Transactions
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [lab 1.2b — cles ➡️](../../lab-1.2b-producer-keyed/java/README.md)
+
+
+
 ## ⏱️ Durée estimée : 30 minutes
 
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)

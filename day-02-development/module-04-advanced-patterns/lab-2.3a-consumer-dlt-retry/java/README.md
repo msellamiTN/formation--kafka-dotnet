@@ -1,5 +1,10 @@
 # LAB 2.3A (Java) : Consumer DLT & Retry - E-Banking Transactions
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 2.2b — transactions (complement)](../../lab-2.2b-transactions/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [module 07 — tests (complement) ➡️](../../../../day-03-integration/module-07-testing/java/README.md)
+
+
+
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
 
 ## ⏱️ Estimated Duration: 45 minutes

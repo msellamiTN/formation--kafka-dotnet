@@ -1,5 +1,9 @@
 # LAB 3.4A (Java) : Kafka Metrics Dashboard - Observability
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ module 07 — tests (complement)](../../module-07-testing/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../README.md)
+
+
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
 
 ## ⏱️ Estimated Duration: 60-90 minutes

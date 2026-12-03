@@ -1,5 +1,10 @@
 # LAB 1.3C (Java) : Consumer avec Manual Commit — Audit Réglementaire E-Banking
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 1.3b — consumer groups](../../lab-1.3b-consumer-group/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [lab 2.1a — Avro ➡️](../../../../day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/java/README.md)
+
+
+
 ## ⏱️ Durée estimée : 45 minutes
 
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)

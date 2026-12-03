@@ -1,5 +1,10 @@
 # LAB 1.2C (Java) : Producer Résilient — Retry et Dead Letter Queue
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 1.2b — cles](../../lab-1.2b-producer-keyed/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [lab 1.3a — consumer basique ➡️](../../../module-03-consumer/lab-1.3a-consumer-basic/java/README.md)
+
+
+
 ## ⏱️ Durée estimée : 45 minutes
 
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)

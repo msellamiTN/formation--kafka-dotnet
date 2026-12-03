@@ -1,5 +1,10 @@
 # LAB 1.2B (Java) : Producer avec Clé — Partitionnement Déterministe
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 1.2a — producer basique](../../lab-1.2a-producer-basic/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [lab 1.2c — erreurs & DLQ ➡️](../../lab-1.2c-producer-error-handling/java/README.md)
+
+
+
 ## ⏱️ Durée estimée : 45 minutes
 
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)

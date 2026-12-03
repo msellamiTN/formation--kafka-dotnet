@@ -1,5 +1,10 @@
 # LAB 3.3A (Java) : Kafka Testing - Unit & Integration Tests
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 2.3a — DLT & retry (complement)](../../../day-02-development/module-04-advanced-patterns/lab-2.3a-consumer-dlt-retry/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../README.md) · [module 08 — observabilite (complement) ➡️](../../module-08-observability/java/README.md)
+
+
+
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
 
 ## ⏱️ Estimated Duration: 60 minutes

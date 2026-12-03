@@ -1,5 +1,10 @@
 # LAB 2.2A (Java) : Idempotent Producer - E-Banking Transactions
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ module 05 — Streams](../../../../day-03-integration/module-05-kafka-streams-ksqldb/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [lab 2.2b — transactions (complement) ➡️](../../lab-2.2b-transactions/java/README.md)
+
+
+
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
 
 ## ⏱️ Estimated Duration: 45 minutes

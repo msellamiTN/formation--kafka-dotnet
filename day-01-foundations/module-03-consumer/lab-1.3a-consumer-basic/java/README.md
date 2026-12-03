@@ -1,5 +1,10 @@
 # LAB 1.3A (Java) : Consumer Basique — Détection de Fraude E-Banking
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 1.2c — erreurs & DLQ](../../../module-02-producer/lab-1.2c-producer-error-handling/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [lab 1.3b — consumer groups ➡️](../../lab-1.3b-consumer-group/java/README.md)
+
+
+
 ## ⏱️ Durée estimée : 45 minutes
 
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)

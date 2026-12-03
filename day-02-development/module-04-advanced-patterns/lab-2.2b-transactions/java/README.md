@@ -1,5 +1,10 @@
 # LAB 2.2B (Java) : Kafka Transactions - Exactly-Once Semantics
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 2.2 — idempotence (complement)](../../lab-2.2-producer-advanced/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../../README.md) · [lab 2.3a — DLT & retry (complement) ➡️](../../lab-2.3a-consumer-dlt-retry/java/README.md)
+
+
+
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
 
 ## ⏱️ Estimated Duration: 45 minutes

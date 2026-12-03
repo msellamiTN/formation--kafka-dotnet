@@ -1,5 +1,10 @@
 # LAB 3.1A (Java) : Kafka Streams - Traitement en Temps Réel
 
+<!-- nav-java -->
+> ☕ **Piste Java** : [⬅️ lab 2.1a — Avro](../../../day-02-development/module-04-advanced-patterns/lab-2.1a-serialization/java/README.md) · [📖 lab (multi-langages)](../README.md) · [🏠 index](../../../README.md) · [lab 2.2 — idempotence (complement) ➡️](../../../day-02-development/module-04-advanced-patterns/lab-2.2-producer-advanced/java/README.md)
+
+
+
 > 🧭 **Choix de la piste / autres langages** : [retour au README du lab](../README.md)
 
 ## ⏱️ Durée Estimée : 90-120 minutes
