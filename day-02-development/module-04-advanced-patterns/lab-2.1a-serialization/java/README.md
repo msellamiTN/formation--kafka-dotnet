@@ -194,18 +194,30 @@ public class TransactionSerializer implements Serializer<Transaction> {
     
     @Override
     public byte[] serialize(String topic, Transaction data) {
+        return serializeToBytes(data);
+    }
+
+    // ⚠️ LE point clé : seule cette surcharge donne accès aux headers du record.
+    // La signature à 2 arguments ne peut PAS attacher de headers — un
+    // `new RecordHeaders()` construit ici serait jeté sans jamais atteindre Kafka.
+    @Override
+    public byte[] serialize(String topic, Headers headers, Transaction data) {
         if (data == null) {
             return null;
         }
-        
+        // Les headers sont attachés AU RECORD — vérifiables côté consumer !
+        headers.add("schema-version", "1.0".getBytes(StandardCharsets.UTF_8));
+        headers.add("content-type", "application/json".getBytes(StandardCharsets.UTF_8));
+        return serializeToBytes(data);
+    }
+
+    private byte[] serializeToBytes(Transaction data) {
+        if (data == null) {
+            return null;
+        }
         try {
-            // Validate before serialization
+            // Validate before serialization — le contrat est enforced AVANT le broker
             validateTransaction(data);
-            
-            // Add schema version header
-            Headers headers = new RecordHeaders();
-            headers.add("schema-version", "1.0".getBytes());
-            headers.add("content-type", "application/json".getBytes());
             
             String json = objectMapper.writeValueAsString(data);
             log.debug("Serialized transaction: {} | Size: {} bytes", 
@@ -302,9 +314,15 @@ public class TransactionDeserializer implements Deserializer<Transaction> {
         }
     }
     
-    private String getSchemaVersion(byte[] data) {
-        // In a real implementation, this would read from headers
-        return "1.0";
+    private String getSchemaVersion(Headers headers) {
+        // Lit le header écrit par le serializer — la boucle est bouclée
+        if (headers != null) {
+            Header header = headers.lastHeader("schema-version");
+            if (header != null && header.value() != null) {
+                return new String(header.value(), StandardCharsets.UTF_8);
+            }
+        }
+        return "unknown";
     }
     
     @Override
@@ -313,6 +331,13 @@ public class TransactionDeserializer implements Deserializer<Transaction> {
     }
 }
 ```
+
+> ✅ **Ces classes sont réellement câblées** — `KafkaConfig.java` utilise
+> `TransactionSerializer`/`TransactionDeserializer` comme `VALUE_SERIALIZER`/
+> `VALUE_DESERIALIZER`. Votre validation rejette donc vraiment les transactions
+> invalides avant le broker, et vos headers voyagent avec chaque message.
+> Test : produisez une transaction, consommez-la, et inspectez les headers
+> (`schema-version: 1.0`) — la preuve que VOTRE code est dans le chemin.
 
 ### Step 5: Producer Service (`producer/SerializationProducerService.java`)
 

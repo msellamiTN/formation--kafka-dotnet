@@ -1,6 +1,12 @@
 
 # Formation Apache Kafka pour Développeurs .NET
 
+> 🧭 **Pont théorie ↔ pratique** — chaque bloc de ce cours a son TP correspondant :
+> rétention/segments → [lab-1.1b](../day-01-foundations/module-01-cluster/lab-1.1b-retention-segments/README.md) ·
+> installation & configuration broker → [lab-1.1a](../day-01-foundations/module-01-cluster/lab-1.1a-broker-configuration/README.md) ·
+> construire un cluster de zéro → [lab-1.1c](../day-01-foundations/module-01-cluster/lab-1.1c-build-cluster-scratch/README.md) ·
+> index complet → [README principal](../README.md)
+
 ## Programme Intensif 3 Jours (21 heures) - Version Complète
 
 **Version:** 3.0 - Février 2026  
