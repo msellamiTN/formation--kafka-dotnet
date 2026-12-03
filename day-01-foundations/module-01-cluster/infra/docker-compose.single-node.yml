@@ -42,6 +42,46 @@ services:
       timeout: 10s
       retries: 10
 
+
+  # ── Conduktor Console — UI enterprise (gouvernance, live tail, RBAC) ──
+  # postgres dédié : Conduktor persiste sa config (users, clusters, tags)
+  conduktor-db:
+    image: postgres:14-alpine
+    hostname: conduktor-db
+    container_name: conduktor-db
+    environment:
+      POSTGRES_DB: "conduktor"
+      POSTGRES_USER: "conduktor"
+      POSTGRES_PASSWORD: "change_me"
+      POSTGRES_HOST_AUTH_METHOD: "scram-sha-256"
+    volumes:
+      - conduktor-db-data:/var/lib/postgresql/data
+    networks:
+      - bhf-kafka-network
+
+  conduktor-console:
+    image: conduktor/conduktor-console:1.49.0
+    hostname: conduktor-console
+    container_name: conduktor-console
+    depends_on:
+      - conduktor-db
+    ports:
+      # host :8082 — le 8080 est réservé aux applications java des ateliers
+      - "8082:8080"
+    volumes:
+      - conduktor-data:/var/conduktor
+    environment:
+      CDK_DATABASE_URL: "postgresql://conduktor:change_me@conduktor-db:5432/conduktor"
+      CDK_ORGANIZATION_NAME: "data2ai-formation"
+      CDK_CLUSTERS_0_ID: "formation"
+      CDK_CLUSTERS_0_NAME: "Formation KRaft — single-node"
+      CDK_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:29092"
+      CDK_CLUSTERS_0_SCHEMAREGISTRY_URL: "http://schema-registry:8081/apis/ccompat/v7"
+      CDK_CLUSTERS_0_COLOR: "#6A57C8"
+      CDK_CLUSTERS_0_ICON: "kafka"
+    networks:
+      - bhf-kafka-network
+
   python:
     image: python:3.12
     hostname: python
@@ -100,6 +140,8 @@ services:
       - 8000:8000  # Remove if you do not intend to use Edge Agents
 
 volumes:
+  conduktor-db-data:
+  conduktor-data:
   kafka-data:
   portainer_data:
     name: portainer_data
