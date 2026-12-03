@@ -125,7 +125,7 @@ banking.transactions-0
 - `__cluster_metadata-0` = **le log Raft KRaft qui remplace ZooKeeper** — toute la
   métadonnée du cluster vit dans cette unique partition.
 - `banking.transactions-0` = la partition 0 du topic métier — explorez-la au
-  TP `lab-retention-segments`.
+  TP `lab-1.1a-retention-segments`.
 
 > 🏛️ **Montrez-le du doigt en formation** — `__cluster_metadata-0` *est* ZooKeeper,
 > internalisé. Avant KRaft, cette métadonnée vivait dans un cluster externe entier

@@ -17,12 +17,46 @@
 
 ## 🗓️ Planning de la journée (7 h)
 
-| Bloc | Contenu | Durée | Module / Lab |
-|------|---------|-------|--------------|
-| **1.1** | Introduction & architecture — théorie | 1 h 30 | [Module 01 — Cluster](module-01-cluster/) · [Bloc cours](../docs/COURS.md) |
-| **1.2** | Premier Producer — pratique | 2 h | [Module 02](module-02-producer/) : [1.2a](module-02-producer/lab-1.2a-producer-basic/) → [1.2b](module-02-producer/lab-1.2b-producer-keyed/) → [1.2c](module-02-producer/lab-1.2c-producer-error-handling/) |
-| **1.3** | Premier Consumer — pratique | 2 h 30 | [Module 03](module-03-consumer/) : [1.3a](module-03-consumer/lab-1.3a-consumer-basic/) → [1.3b](module-03-consumer/lab-1.3b-consumer-group/) → [1.3c](module-03-consumer/lab-1.3c-consumer-manual-commit/) |
-| **1.4** | Récapitulatif & Q&A | 1 h | [Bloc cours 1.4](../docs/COURS.md) |
+> 🧭 **Ordre strictement chronologique** — chaque lab suppose les précédents acquis.
+> Aligné sur le programme M2i : *J1 matin = fondamentaux + installation/architecture,
+> J1 après-midi = installation/configuration (TP) + Producers*.
+
+```mermaid
+flowchart LR
+    subgraph MATIN["🌅 J1 matin — fondamentaux & installation"]
+        T["📖 1.1 théorie<br/>architecture, KRaft,<br/>rétention, APIs"]
+        A["🧪 1.1a rétention<br/>& segments"]
+        B["🧪 1.1b configuration<br/>broker"]
+        T --> A --> B
+    end
+    subgraph MIDI["🌇 J1 après-midi — producers & consumers"]
+        P1["🧪 1.2a→1.2c<br/>producer progressif"]
+        P2["🧪 1.2d<br/>producer.properties"]
+        C1["🧪 1.3a→1.3c<br/>consumer progressif"]
+        C2["🧪 1.3d<br/>consumer.properties"]
+        P1 --> P2 --> C1 --> C2
+    end
+    B --> P1
+    style MATIN fill:#e1f5ff,stroke:#0288d1
+    style MIDI fill:#fff3e0,stroke:#f57c00
+```
+
+| Bloc | Horaire M2i | Contenu | Durée | Labs dans l'ordre |
+|------|-------------|---------|-------|-------------------|
+| **1.1** | Matin | Introduction & architecture — théorie (fondamentaux, log, rétention, réplication, 5 APIs, KRaft, nouveautés 4.0) | 1 h 30 | [Module 01](module-01-cluster/) · [Bloc cours](../docs/COURS.md) |
+| **1.1a** | Matin | 🧪 TP — rétention & segments sur disque | 30 min | [lab-1.1a-retention-segments](module-01-cluster/lab-1.1a-retention-segments/) |
+| **1.1b** | Après-midi | 🧪 TP — installation & configuration du broker | 45 min | [lab-1.1b-broker-configuration](module-01-cluster/lab-1.1b-broker-configuration/) |
+| **1.2** | Après-midi | Producer — pratique progressive | 1 h 30 | [1.2a basique](module-02-producer/lab-1.2a-producer-basic/) → [1.2b clés](module-02-producer/lab-1.2b-producer-keyed/) → [1.2c erreurs & DLQ](module-02-producer/lab-1.2c-producer-error-handling/) |
+| **1.2d** | Après-midi | 🧪 `producer.properties` personnalisé + batching | 30 min | [lab-1.2d-producer-properties](module-02-producer/lab-1.2d-producer-properties/) |
+| **1.3** | Après-midi | Consumer — pratique progressive | 1 h 30 | [1.3a basique](module-03-consumer/lab-1.3a-consumer-basic/) → [1.3b groupes](module-03-consumer/lab-1.3b-consumer-group/) → [1.3c commit manuel](module-03-consumer/lab-1.3c-consumer-manual-commit/) |
+| **1.3d** | Après-midi | 🧪 `consumer.properties` + reset d'offsets | 30 min | [lab-1.3d-consumer-properties](module-03-consumer/lab-1.3d-consumer-properties/) |
+| **1.4** | Fin | Récapitulatif & Q&A | 30 min | [Bloc cours 1.4](../docs/COURS.md) |
+
+> ⛓️ **Pourquoi cet ordre est incrémental** — la rétention (1.1a) suppose un cluster qui
+> tourne (module-01) ; la configuration broker (1.1b) suppose d'avoir vu les segments
+> qu'elle gouverne ; le `producer.properties` (1.2d) généralise les réglages découverts
+> un par un en 1.2a→c ; le `consumer.properties` (1.3d) réutilise les mêmes mécanismes
+> côté lecture. Ne pas réordonner.
 
 ## 📚 Théorie ↔ pratique
 
