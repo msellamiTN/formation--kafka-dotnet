@@ -8,6 +8,7 @@ services:
       - "29092:29092"
     environment:
       KAFKA_NODE_ID: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
@@ -40,6 +41,7 @@ services:
       - "29094:29092"
     environment:
       KAFKA_NODE_ID: 2
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
@@ -72,6 +74,7 @@ services:
       - "29096:29092"
     environment:
       KAFKA_NODE_ID: 3
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
