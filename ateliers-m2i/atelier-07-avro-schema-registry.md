@@ -146,7 +146,7 @@ curl -s -X POST http://localhost:8080/api/v1/transactions/avro \
     "toAccount": "FR763000100098765",
     "amount": 1500.00,
     "currency": "EUR",
-    "type": "VIREMENT",
+    "type": "TRANSFER",
     "description": "Virement Avro",
     "customerId": "CUST-001"
   }'
@@ -244,6 +244,7 @@ curl -s -X DELETE http://localhost:8081/apis/ccompat/v7/subjects/banking.transac
 
 | Symptôme | Cause | Réparation |
 |----------|-------|-----------|
+| POST avro → 400 | 'VIREMENT' n'existe pas dans l'enum | types valides : TRANSFER, WITHDRAWAL, DEPOSIT, PAYMENT, CARD_PAYMENT, INTERNATIONAL_TRANSFER, BILL_PAYMENT |
 | 404 sur toutes les URLs registry | préfixe manquant | `/apis/ccompat/v7` — pas la racine |
 | java : logs vides longtemps | premier build maven | patience — `docker logs -f atelier07-java` |
 | java : `Connection to node -1` | bootstrap incorrect | `kafka1:29092` dans les env vars, pas localhost |
