@@ -34,6 +34,12 @@ wait_ready() {
     return 1
 }
 
+wipe_kafka_data() {
+    for v in $(docker volume ls -q --filter "name=${PROJECT_NAME}_kafka"); do
+        docker volume rm "$v" >/dev/null 2>&1 || true
+    done
+}
+
 # Parse command line arguments
 MODE=${1:-single-node}
 
@@ -45,7 +51,7 @@ if [ "$MODE" = "cluster" ]; then
 elif [ "$MODE" = "single-node" ]; then
     COMPOSE_FILE="$SINGLE_NODE_FILE"
     CONTAINERS="kafka kafka-ui schema-registry python jupyterlab"
-    WAIT_FOR="kafka kafka-ui schema-registry jupyterlab"
+    WAIT_FOR="kafka kafka-ui schema-registry python jupyterlab"
     echo "Starting Kafka KRaft SINGLE NODE..."
 else
     echo "Usage: $0 [single-node|cluster]"
@@ -54,46 +60,45 @@ else
     exit 1
 fi
 
-# ── Bascule automatique : si l'AUTRE stack tourne, l'arrêter d'abord ──────
-# Les deux modes publient les mêmes ports (9092/8090/8081) et utilisent des
-# noms de conteneurs distincts — on détecte le mode concurrent par ses brokers.
-if [ "$MODE" = "cluster" ]; then
-    OTHER_BROKERS="kafka"
-    OTHER_COMPOSE="$SINGLE_NODE_FILE"
-    OTHER_LABEL="single-node"
-else
-    OTHER_BROKERS="kafka1"
-    OTHER_COMPOSE="$CLUSTER_FILE"
-    OTHER_LABEL="cluster"
-fi
-
-switching=0
-for b in $OTHER_BROKERS; do
-    if docker ps --format '{{.Names}}' | grep -qx "$b"; then
-        switching=1
-    fi
+# ── Détection des restes de stack — dans TOUS les états (running ET stoppés) ──
+# Un conteneur stoppé (docker kill en atelier, crash, reboot) bloque le compose
+# exactement comme un running. docker ps -a est donc obligatoire partout.
+single_leftover=0
+cluster_leftover=0
+docker ps -a --format '{{.Names}}' | grep -qx "kafka"  && single_leftover=1 || true
+for b in kafka1 kafka2 kafka3; do
+    docker ps -a --format '{{.Names}}' | grep -qx "$b" && cluster_leftover=1 || true
 done
 
-if [ "$switching" = "1" ]; then
-    echo "🔀 bascule détectée — arrêt propre de la stack $OTHER_LABEL…"
-    docker compose -p "$PROJECT_NAME" -f "$OTHER_COMPOSE" down --remove-orphans 2>/dev/null || true
-    for v in $(docker volume ls -q --filter "name=${PROJECT_NAME}_kafka"); do
-        docker volume rm "$v" >/dev/null 2>&1 || true
-    done
+# ── Cas 1 : l'AUTRE mode traîne → bascule ──
+if [ "$MODE" = "cluster" ] && [ "$single_leftover" = "1" ]; then
+    echo "🔀 bascule détectée — arrêt propre de la stack single-node…"
+    docker compose -p "$PROJECT_NAME" -f "$SINGLE_NODE_FILE" down --remove-orphans 2>/dev/null || true
+    wipe_kafka_data
+    echo "   ✔ arrêtée — données kafka remises à zéro (clean slate, comme down.sh)"
+    echo ""
+fi
+if [ "$MODE" = "single-node" ] && [ "$cluster_leftover" = "1" ]; then
+    echo "🔀 bascule détectée — arrêt propre de la stack cluster…"
+    docker compose -p "$PROJECT_NAME" -f "$CLUSTER_FILE" down --remove-orphans 2>/dev/null || true
+    wipe_kafka_data
     echo "   ✔ arrêtée — données kafka remises à zéro (clean slate, comme down.sh)"
     echo ""
 fi
 
-# ── Redémarrage idempotent : si le mode demandé tourne déjà ────────────
-# up.sh signifie "je veux cette stack, point final" — pas "erreur si elle
-# existe". On arrête proprement l'existant avant de repartir.
-FIRST_CONTAINER="${CONTAINERS%% *}"
-if docker ps --format '{{.Names}}' | grep -qx "$FIRST_CONTAINER"; then
-    echo "🔁 la stack $MODE tourne déjà — redémarrage propre…"
+# ── Cas 2 : le mode demandé tourne (même partiellement) → redémarrage idempotent ──
+# up.sh signifie "je veux cette stack, point final" — pas "erreur si elle existe".
+# Un reste partiel (ex: kafka2 tué dans l'atelier de tolérance de panne) déclenche
+# aussi le redémarrage propre.
+if { [ "$MODE" = "cluster" ] && [ "$cluster_leftover" = "1" ]; } || \
+   { [ "$MODE" = "single-node" ] && [ "$single_leftover" = "1" ]; }; then
+    echo "🔁 la stack $MODE existe déjà — redémarrage propre…"
     docker compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" down --remove-orphans 2>/dev/null || true
-    for v in $(docker volume ls -q --filter "name=${PROJECT_NAME}_kafka"); do
-        docker volume rm "$v" >/dev/null 2>&1 || true
+    # suppression défensive : les conteneurs stoppés hors projet compose
+    for c in $CONTAINERS; do
+        docker rm -f "$c" 2>/dev/null || true
     done
+    wipe_kafka_data
     echo "   ✔ arrêtée — redémarrage sur données fraîches"
     echo ""
 fi
