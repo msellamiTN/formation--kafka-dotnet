@@ -147,7 +147,7 @@ docker cp ~/producer.properties kafka1:/tmp/producer.properties
 
 printf 'FR76300003:{"transactionId":"TXN-00020","account":"FR76300003","operation":"VIREMENT","amount":1200.00,"currency":"EUR"}\nFR76300003:{"transactionId":"TXN-00021","account":"FR76300003","operation":"CREDIT","amount":300.00,"currency":"EUR"}\n' | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
-  --producer.config /tmp/producer.properties --topic banking.transactions \
+  --bootstrap-server localhost:29092 --command-config /tmp/producer.properties --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 ```
 
@@ -159,7 +159,7 @@ la commande : c'est le fichier qui le fournit.
 ```bash
 docker exec kafka1 /opt/kafka/bin/kafka-producer-perf-test.sh \
   --topic banking.transactions --num-records 1000 --record-size 100 \
-  --throughput -1 --producer.config /tmp/producer.properties 2>/dev/null | tail -3
+  --throughput -1 --bootstrap-server localhost:29092 --command-config /tmp/producer.properties 2>/dev/null | tail -3
 ```
 
 **Sortie attendue** (les chiffres varient) :
@@ -181,14 +181,14 @@ for i in $(seq 1 30); do
   echo "$ACC:{\"transactionId\":\"TXN-001$i\",\"account\":\"$ACC\",\"operation\":\"DEBIT\",\"amount\":$((i * 10)).00,\"currency\":\"EUR\"}"
 done | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
-  --producer.config /tmp/producer.properties --topic banking.transactions \
+  --bootstrap-server localhost:29092 --command-config /tmp/producer.properties --topic banking.transactions \
   --reader-property parse.key=true --reader-property key.separator=:
 
 # compter les messages par partition
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
-  --from-beginning --formatter-property print.partition=true 2>/dev/null | \
+  --from-beginning --formatter-property print.partition=true | \
   grep -o 'Partition:[0-9]' | sort | uniq -c
 ```
 
@@ -216,7 +216,7 @@ rm ~/producer.properties
 - [ ] Clés-comptes envoyées avec `parse.key` et lues avec `print.key`
 - [ ] Déterminisme observé : même compte → même partition (print.partition)
 - [ ] Message sans clé identifié (`null` → routing aléatoire)
-- [ ] `producer.properties` créé, copié dans le conteneur, utilisé par `--producer.config`
+- [ ] `producer.properties` créé, copié dans le conteneur, utilisé par `--bootstrap-server localhost:29092 --command-config`
 - [ ] Effet de `linger.ms` mesuré sur la latence du perf-test
 - [ ] Environnement nettoyé
 

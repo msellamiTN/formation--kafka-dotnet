@@ -179,7 +179,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 1 --timeout-ms 5000 \
-  --formatter-property print.headers=true 2>/dev/null | tail -2
+  --formatter-property print.headers=true | tail -2
 ```
 
 **Attendu** : la ligne des headers contient `schema-version` — **votre serializer

@@ -53,7 +53,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic banking.transactions \
   --group atelier05 --from-beginning --max-messages 10 \
-  --formatter-property print.partition=true 2>/dev/null
+  --formatter-property print.partition=true
 ```
 
 **Sortie attendue** : des messages marqués `Partition:0`, `Partition:1` **et**
@@ -197,8 +197,8 @@ docker cp ~/consumer.properties kafka1:/tmp/consumer.properties
 
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
-  --consumer.config /tmp/consumer.properties \
-  --topic banking.transactions --max-messages 3 2>/dev/null
+  --bootstrap-server localhost:29092 --command-config /tmp/consumer.properties \
+  --topic banking.transactions --max-messages 3
 ```
 
 > 🎓 **Piège classique à retenir** : l'apprenant change `auto.offset.reset` en
@@ -239,4 +239,4 @@ rm ~/consumer.properties
 | messages lus dans le désordre | **c'est normal entre partitions** | l'ordre n'est garanti que DANS une partition |
 | rebalance lent à se résoudre | session.timeout.ms (45 s défaut) | patience — ou `group.protocol=consumer` (KIP-848) |
 | `does not support METADATA` | bootstrap sur le listener HOST | dans les conteneurs : `localhost:29092` — y compris dans le consumer.properties |
-| timeout avec `--consumer.config` | bootstrap.servers du fichier incorrect | le fichier sert dans le conteneur : `localhost:29092`, pas 9092 |
+| timeout malgré le `--command-config` | bootstrap.servers du fichier incorrect | le fichier sert dans le conteneur : `localhost:29092`, pas 9092 — et `--bootstrap-server` reste requis en ligne de commande |

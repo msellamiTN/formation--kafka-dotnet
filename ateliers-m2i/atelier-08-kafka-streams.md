@@ -106,7 +106,7 @@ printf 'P1:{"productId":"P1","amount":1200.00,"quantity":1}\nP2:{"productId":"P2
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic large-sales \
-  --from-beginning --timeout-ms 8000 2>/dev/null
+  --from-beginning --timeout-ms 8000
 ```
 
 **Attendu** : uniquement les ventes au-dessus du seuil — le `branch` a filtré.
@@ -118,7 +118,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic sales-by-product \
   --from-beginning --timeout-ms 8000 \
-  --formatter-property print.key=true --formatter-property key.separator=" → " 2>/dev/null
+  --formatter-property print.key=true --formatter-property key.separator=" → "
 ```
 
 **Attendu** : des lignes par clé produit avec des cumuls **qui évoluent** —

@@ -143,7 +143,7 @@ docker exec postgres-banking psql -U postgres -d banking -c '\d public.comptes'
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
   --bootstrap-server localhost:29092 --topic pg.public.comptes \
-  --from-beginning --timeout-ms 8000 2>/dev/null | tail -1
+  --from-beginning --timeout-ms 8000 | tail -1
 ```
 
 **Sortie attendue** — l'enveloppe Debezium :
