@@ -77,7 +77,7 @@ Chaque atelier respecte le même contrat :
 
 ```bash
 cd day-01-foundations/module-01-cluster/infra
-./scripts/up.sh                       # toute la stack single-node
+./scripts/up.sh cluster               # le cluster 3 nœuds — socle de TOUS les ateliers
 docker ps --format '{{.Names}} {{.Status}}'
 # attendu : kafka (healthy), kafka-ui, python, schema-registry, jupyterlab, portainer
 ```

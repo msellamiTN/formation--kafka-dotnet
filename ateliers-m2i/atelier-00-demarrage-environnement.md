@@ -152,5 +152,5 @@ docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:2
 | `kafka` redémarre en boucle | config montée invalide | `docker logs kafka1 --tail 30` → corriger `config/cluster-broker-1.properties` → `--force-recreate kafka1` |
 | kafka-ui absent de `docker ps` | variables KAFKA_CLUSTERS mal formées dans le compose | vérifier la section kafka-ui de `docker-compose.cluster.yml` (pas d'indentation cassée) |
 | `Connection to node -1` en boucle | broker pas encore prêt | attendre healthy — c'est normal les 20 premières secondes |
-| `port is already allocated` | l'autre stack (cluster) tourne encore | `./scripts/up.sh` gère la bascule automatiquement — ou `./scripts/down.sh all` |
+| `port is already allocated` | le single-node tourne encore | `./scripts/up.sh cluster` gère la bascule automatiquement — ou `./scripts/down.sh all` |
 | kafka healthy mais UI ne le voit pas | bootstrap interne | les conteneurs parlent à `kafka1:29092`, pas 9092 — vérifier le compose |
