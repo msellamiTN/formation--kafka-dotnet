@@ -175,14 +175,29 @@ Topic: banking.transactions  PartitionCount: 3  ReplicationFactor: 3
 ### 5.1 Terminal A — production continue
 
 ```bash
-i=0; while true; do i=$((i+1)); echo "msg-$i"; sleep 0.3; done | \
+i=0; while true; do
+  i=$((i+1))
+  TXN="TXN-$(printf %05d $i)"
+  ACC="FR76$((RANDOM % 900000 + 100000))"
+  case $((RANDOM % 3)) in 0) OP="DEBIT";; 1) OP="CREDIT";; *) OP="VIREMENT";; esac
+  AMT="$((RANDOM % 5000 + 10)).$((RANDOM % 100))"
+  echo "$TXN:{\"transactionId\":\"$TXN\",\"account\":\"$ACC\",\"operation\":\"$OP\",\"amount\":$AMT,\"currency\":\"EUR\"}"
+  sleep 0.3
+done | \
   docker exec -i kafka1 /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:29092 --topic banking.transactions \
+  --property parse.key=true --property key.separator=: \
   --producer-property acks=all
 ```
 
+> 📌 **Clé = transactionId, valeur = JSON** : la clé détermine la partition
+> (même clé → même partition → ordre garanti par transaction). Les virements
+> d'un même compte se distribuent selon la clé — regardez les montants et
+> comptes défiler côté consumer.
+
 > 📌 Notez `acks=all` — le producer exige l'acquittement de **tous** les replicas
-> synchronisés. C'est la config qui rend la survie possible.
+> synchronisés. C'est la config qui rend la survie possible : aucune transaction
+> acquittée ne sera perdue quand kafka2 tombera.
 
 ### 5.2 Terminal B — consommation continue
 
