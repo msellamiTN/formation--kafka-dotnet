@@ -58,15 +58,15 @@ Broker endpoints :
 flowchart TB
     subgraph QUORUM["Quorum Raft — 3 contrôleurs s'élisent"]
         direction LR
-        C1[kafka1 :9093<br/>voter 1]
-        C2[kafka2 :9093<br/>voter 2]
-        C3[kafka3 :9093<br/>voter 3]
+        C1["kafka1 :9093<br/>voter 1"]
+        C2["kafka2 :9093<br/>voter 2"]
+        C3["kafka3 :9093<br/>voter 3"]
         C1 <-.->|élection<br/>métadonnées| C2
         C2 <-.-> C3
         C1 <-.-> C3
     end
     subgraph DATA["Données — partitions répliquées"]
-        P[Topic banking.transactions<br/>3 partitions × RF 3]
+        P["Topic banking.transactions<br/>3 partitions × RF 3"]
     end
     QUORUM --> DATA
     CLI[CLI in-container] -->|bootstrap<br/>localhost:29092| C1

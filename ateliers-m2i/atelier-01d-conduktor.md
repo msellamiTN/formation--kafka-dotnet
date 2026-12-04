@@ -32,7 +32,7 @@ cd day-01-foundations/module-01-cluster
 ```mermaid
 flowchart LR
     BROWSER((navigateur<br/>localhost:8082)) --> CONSOLE[conduktor-console]
-    CONSOLE --> DB[(conduktor-db<br/>postgres : interne)]
+    CONSOLE --> DB["(conduktor-db<br/>postgres : interne)"]
     CONSOLE -->|CDK_CLUSTERS_0_BOOTSTRAPSERVERS<br/>kafka1,2,3:29092| KC
     CONSOLE -->|/apis/ccompat/v7| SR[schema-registry]
     subgraph KC["cluster"]

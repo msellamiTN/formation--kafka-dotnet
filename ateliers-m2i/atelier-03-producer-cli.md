@@ -41,7 +41,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
 
 ```mermaid
 flowchart LR
-    MSG["clé = FR76300003<br/>(le compte)"] --> H[fonction de hachage<br/>murmur2]
+    MSG["clé = FR76300003<br/>(le compte)"] --> H["fonction de hachage<br/>murmur2"]
     H -->|hash % 3| P0[partition 0]
     H -->|hash % 3| P1[partition 1]
     H -->|hash % 3| P2[partition 2]

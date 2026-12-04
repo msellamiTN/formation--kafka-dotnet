@@ -37,12 +37,12 @@ docker ps --filter name=kafka --format '{{.Status}}'   # healthy requis
 ```mermaid
 flowchart LR
     subgraph PG["postgres-banking"]
-        TBL[(customers<br/>accounts<br/>transactions<br/>transfers)]
-        WAL[(WAL — wal_level=logical<br/>slot: debezium_slot<br/>publication: dbz_publication)]
+        TBL["(customers<br/>accounts<br/>transactions<br/>transfers)"]
+        WAL["(WAL — wal_level=logical<br/>slot: debezium_slot<br/>publication: dbz_publication)"]
         TBL --> WAL
     end
-    WAL -->|pgoutput<br/>logical decoding| DBZ[kafka-connect<br/>Debezium PostgresConnector<br/>+ SMT unwrap]
-    DBZ -->|banking.postgres.public.&lt;table&gt;| TOPICS[("topics CDC<br/>messages aplatis<br/>__op / __table / __source_ts_ms")]
+    WAL -->|pgoutput<br/>logical decoding| DBZ["kafka-connect<br/>Debezium PostgresConnector<br/>+ SMT unwrap"]
+    DBZ -->|"banking.postgres.public.{table}"| TOPICS[("topics CDC<br/>messages aplatis<br/>__op / __table / __source_ts_ms")]
     TOPICS --> CONS((consumers<br/>métier))
 ```
 

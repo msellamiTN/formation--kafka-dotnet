@@ -32,7 +32,7 @@ docker exec kafka1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:2
 flowchart LR
     subgraph APP["atelier04-java (conteneur)"]
         EP["POST /api/v1/transactions<br/>POST /api/v1/transactions/batch"]
-        KT[KafkaTemplate<br/>spring-kafka]
+        KT["KafkaTemplate<br/>spring-kafka"]
         EP --> KT
     end
     KT -->|KAFKA_BOOTSTRAP_SERVERS<br/>kafka1:29092| K1

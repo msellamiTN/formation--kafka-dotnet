@@ -16,17 +16,17 @@ flowchart LR
     subgraph VM["Votre VM de formation"]
         direction TB
         subgraph KC["Cluster Kafka KRaft (3 nœuds)"]
-            K1[kafka1<br/>broker+controller]
-            K2[kafka2<br/>broker+controller]
-            K3[kafka3<br/>broker+controller]
+            K1["kafka1<br/>broker+controller"]
+            K2["kafka2<br/>broker+controller"]
+            K3["kafka3<br/>broker+controller"]
             K1 <--> K2
             K2 <--> K3
             K1 <--> K3
         end
-        SR[schema-registry<br/>Apicurio :8081]
+        SR["schema-registry<br/>Apicurio :8081"]
         UI[kafka-ui :8080]
         CDK[conduktor-console :8082]
-        CDB[(conduktor-db<br/>postgres)]
+        CDB["(conduktor-db<br/>postgres)"]
     end
     YOU((vous)) -->|CLI dans les conteneurs| K1
     YOU -->|navigateur| UI

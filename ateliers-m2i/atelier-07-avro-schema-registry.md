@@ -201,16 +201,33 @@ car les noms de champs ne sont pas répétés dans chaque message.
 
 ### J6. Inspecter les headers dans Kafka — la preuve tangible
 
+⚠️ **Le bon topic compte** : le serializer à headers (`schema-version`,
+`content-type`) est câblé sur le chemin **JSON** (`POST /api/v1/transactions` →
+`banking.transactions`). Le chemin Avro (`AvroSerializationService`) envoie un
+`ProducerRecord` nu — pas de headers custom : sur `.avro` vous lirez
+`NO_HEADERS`, et c'est *correct*.
+
 ```bash
+# produire d'abord un message JSON — le serializer ajoute ses headers
+curl -s -X POST http://localhost:8080/api/v1/transactions \
+  -H 'Content-Type: application/json' \
+  -d '{"fromAccount":"FR763000100012345","toAccount":"FR763000100098765","amount":250.00,"currency":"EUR","type":"TRANSFER","description":"Headers demo","customerId":"CUST-001"}'
+
+# puis lire les headers — sur banking.transactions (JSON), pas .avro
 docker exec kafka1 /opt/kafka/bin/kafka-console-consumer.sh \
   --command-property group.protocol=consumer \
-  --bootstrap-server localhost:29092 --topic banking.transactions.avro \
+  --bootstrap-server localhost:29092 --topic banking.transactions \
   --from-beginning --max-messages 1 --timeout-ms 5000 \
   --formatter-property print.headers=true | tail -2
 ```
 
-**Attendu** : la ligne des headers contient `schema-version` — **votre serializer
-custom est dans le chemin de données**, ce n'est pas de la théorie.
+**Attendu** : `schema-version:1.0,content-type:application/json` — **votre
+serializer custom est dans le chemin de données**, ce n'est pas de la théorie.
+
+> 🎓 **Deux stratégies de versioning côte à côte** : le chemin JSON transporte la
+> version du schéma dans un **header** ; le chemin Avro la transporte dans le
+> **payload** (magic byte + schema id, §3). Même but, deux emplacements — c'est
+> pourquoi `.avro` affiche `NO_HEADERS` sans que rien ne soit cassé.
 
 ## 5. L'évolution de schéma — le cœur du sujet
 
@@ -281,4 +298,5 @@ curl -s -X DELETE http://localhost:8081/apis/ccompat/v7/subjects/banking.transac
 | java : `Connection to node -1` | bootstrap incorrect | `kafka1:29092` dans les env vars, pas localhost |
 | sérialisation rejetée côté app | validation métier du serializer | champs requis + `amount > 0` — c'est le custom qui parle |
 | le header n'apparaît pas | mauvaise signature serialize (2 args) | le bug classique — la version à 3 args est la correction du lab |
+| `NO_HEADERS` sur `.avro` | normal — headers custom = chemin JSON uniquement | lire `banking.transactions` après un `POST /api/v1/transactions` |
 | port 8080 déjà pris | autre atelier java en cours | `docker ps` → stopper, ou `-p 8082:8080` |
